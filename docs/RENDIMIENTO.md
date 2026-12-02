@@ -1,13 +1,13 @@
-# Rendimiento y dispositivos de gama baja
+# Rendimiento y dispositivos de gama media
 
 **Contexto:** la mayoría de los estudiantes son de secundaria y de una
-universidad pública. El dispositivo típico no es una laptop nueva ni un iPhone
-de gama alta: es un Android de gama baja o media, con 2–3 GB de RAM, CPU
-modesta, pantalla chica y conectividad limitada.
+universidad pública. No se puede asumir que todos tengan un celular de gama
+alta, pero tampoco hay que diseñar para el peor dispositivo posible: el
+objetivo razonable es **gama media para arriba**, con equipos de 3–4 GB de RAM
+y algunos años de uso.
 
-Por eso WebMIPS64 se diseña **low-end first**: primero se garantiza una
-experiencia usable en ese dispositivo; después se agregan mejoras para
-escritorio.
+WebMIPS64 se diseña para ese perfil: **liviano y predecible**, sin depender de
+hardware de alta gama, pero sin recortar la experiencia educativa.
 
 ---
 
@@ -15,18 +15,44 @@ escritorio.
 
 ### Primario
 
-- Android 9 o superior.
-- 2–3 GB de RAM.
-- CPU de 4 u 8 núcleos de gama baja/media.
+- Android 10 o superior.
+- 3–4 GB de RAM.
+- CPU de gama media (por ejemplo, un equipo de 2019–2022).
 - Pantalla de 360×640 a 412×915.
 - Chrome o WebView actualizado.
-- Red 3G/4G lenta o Wi-Fi compartida; datos limitados.
+- Wi-Fi o 4G; datos limitados en algunos casos.
 
 ### Secundario
 
 - iPhone con Safari 15.4 o superior.
 - Tablet Android o iPad.
-- Notebook de gama baja con Chrome/Firefox.
+- Notebook de gama baja/media con Chrome o Firefox.
+
+### Dispositivo de referencia
+
+El equipo de referencia para las pruebas es un **Poco X4 Pro 5G** (Xiaomi):
+
+- Snapdragon 695 5G, 8 núcleos (2× A78 2.2 GHz + 6× A55 1.7 GHz).
+- Adreno 619.
+- 6 u 8 GB de RAM, 128/256 GB UFS 2.2.
+- Pantalla AMOLED 6.67", 1080×2400, 120 Hz.
+- Android 11/MIUI 13 de fábrica; Chrome actualizado.
+- 5.000 mAh.
+
+Es un equipo de gama media sólido. La app debe funcionar con comodidad en él.
+Para estimar el resto del parque, se prueba también con CPU 4× más lenta y en
+un Android de 2 GB para el perfil conservador.
+
+### Perfil conservador
+
+No es el objetivo principal, pero conviene que la app siga siendo usable en:
+
+- equipos de 2 GB de RAM;
+- Android Go o WebView antiguo;
+- conexiones 2G/3G o modo ahorro de datos.
+
+En esos casos se activa un perfil conservador automático, con menos historial y
+menos snapshots, pero sin perder las funciones esenciales.
 
 ### No objetivo inicial
 
@@ -38,22 +64,21 @@ escritorio.
 
 ## 2. Presupuesto de rendimiento
 
-Los números son objetivos de ingeniería, no promesas. Se miden con Lighthouse
-en “Slow 4G” y CPU 4× más lenta, y en al menos un dispositivo Android real de
-2 GB.
+Los números son objetivos de ingeniería. Se miden con Lighthouse en “Slow 4G”
+y CPU 4× más lenta, y en al menos un Android real de gama media.
 
 | Métrica | Objetivo | Límite aceptable |
 |---|---:|---:|
-| JS inicial (shell, gzip) | ≤ 150 KB | 250 KB |
-| Chunk del editor (gzip) | ≤ 120 KB | 180 KB |
+| JS inicial (shell, gzip) | ≤ 200 KB | 300 KB |
+| Chunk del editor (gzip) | ≤ 150 KB | 200 KB |
 | Worker del simulador (gzip) | ≤ 30 KB | 50 KB |
-| Total primera carga útil (gzip) | ≤ 350 KB | 500 KB |
-| Time to Interactive en Slow 4G + 4× CPU | ≤ 4 s | 6 s |
+| Total primera carga útil (gzip) | ≤ 450 KB | 600 KB |
+| Time to Interactive en Slow 4G + 4× CPU | ≤ 3,5 s | 5 s |
 | Tarea larga en main thread | ≤ 50 ms | 100 ms |
 | Actualización de UI durante ejecución | 30 fps | 20 fps |
-| Memoria de la pestaña | ≤ 80 MB | 150 MB |
-| Snapshots de máquina del tiempo | 100 | 300 |
-| Entradas de historial visible | 50 | 200 |
+| Memoria de la pestaña | ≤ 120 MB | 180 MB |
+| Snapshots de máquina del tiempo | 200 | 500 |
+| Entradas de historial visible | 100 | 200 |
 | 10.000 ciclos | ≤ 1 s | 3 s |
 | 100.000 ciclos | ≤ 10 s | 30 s |
 
@@ -65,21 +90,19 @@ la posibilidad de ensamblar, ejecutar y ver registros/memoria.
 ## 3. Estrategia de bundle
 
 1. **Sin dockview en móvil.** El layout se implementa con CSS Grid/Flex y tabs.
-   Dockview agrega peso y complejidad que no se justifican en pantallas chicas.
+   Dockview queda para escritorio solo si se justifica.
 2. **Code splitting por panel.** El editor, ciclos, pipeline y terminal se
    cargan con `import()` cuando se abren por primera vez.
-3. **Sin kit de UI pesado.** Componentes propios, CSS y unos pocos iconos SVG.
-4. **Iconos tree-shakeados.** Solo los iconos usados; nada de paquetes completos.
+3. **Sin kit de UI pesado.** Componentes propios, CSS y pocos iconos SVG.
+4. **Iconos tree-shakeados.** Solo los usados; nada de paquetes completos.
 5. **Fuentes del sistema por defecto.** `system-ui` y `ui-monospace`; las
-   tipografías de Vonsim son opcionales y se cargan solo si el usuario lo pide o
-   si hay buena conexión.
+   tipografías de Vonsim son opcionales.
 6. **Sin imágenes decorativas.** Logo SVG pequeño.
 7. **PWA con precache del shell y los ejemplos.** No se cachean artefactos
    grandes ni todos los chunks.
-8. **Brotli/gzip en el servidor.** GitHub Pages ya comprime; el build debe
-   producir tamaños razonables.
+8. **Brotli/gzip en el servidor.** GitHub Pages ya comprime.
 9. **Sin source maps públicos** en producción (o subirlos aparte).
-10. **Target de build conservador.** Apuntar a Chrome 80+/Safari 14+ y evitar
+10. **Target de build conservador.** Apuntar a Chrome 90+/Safari 14+ y evitar
     sintaxis que requiera polyfills pesados. `BigInt` es obligatorio y está
     soportado desde Chrome 67/Safari 14.
 
@@ -95,7 +118,7 @@ la posibilidad de ensamblar, ejecutar y ver registros/memoria.
 4. **Snapshots bajo demanda.** Solo se envía al UI lo que la vista activa
    necesita; memoria y pantalla se piden al abrir el panel.
 5. **Transferables.** `ArrayBuffer` para memoria/pantalla cuando se transfieran.
-6. **Historial acotado.** En gama baja, 50 entradas visibles y 100 snapshots.
+6. **Historial acotado.** En gama media, 100 entradas visibles y 200 snapshots.
 7. **Sin ejecución en segundo plano.** Si la pestaña no está visible, no se
    simula sin acción del usuario.
 8. **Límite de ciclos por corrida.** F4 tiene un tope configurable y muestra
@@ -121,40 +144,37 @@ la posibilidad de ensamblar, ejecutar y ver registros/memoria.
 
 ---
 
-## 6. Perfil “gama baja” automático
+## 6. Perfiles automáticos
 
 Se detecta al arrancar:
 
-- `navigator.deviceMemory <= 2`;
-- `navigator.hardwareConcurrency <= 4`;
-- `navigator.connection.saveData === true`;
+- `navigator.deviceMemory`;
+- `navigator.hardwareConcurrency`;
+- `navigator.connection.saveData`;
 - `effectiveType` en `slow-2g`, `2g` o `3g`;
-- ancho de pantalla < 480 px.
+- ancho de pantalla.
 
-Si se detecta gama baja, se aplica un perfil conservador:
-
-| Ajuste | Gama baja | Escritorio |
-|---|---|---|
-| Historial visible | 50 | 200 |
-| Snapshots | 100 | 1.000 |
-| FPS de actualización | 20 | 60 |
-| Animaciones | mínimas | normales |
-| Fuentes web | no | opcional |
-| Pipeline | compacto | completo |
-| Ciclos | lista compacta | grilla completa |
-| Memoria | solo escritas | completa |
-| Precarga de paneles | no | sí |
+| Ajuste | Conservador (2 GB / ahorro de datos) | Gama media | Escritorio |
+|---|---|---|---|
+| Historial visible | 50 | 100 | 200 |
+| Snapshots | 100 | 200 | 1.000 |
+| FPS de actualización | 20 | 30 | 60 |
+| Animaciones | mínimas | normales | normales |
+| Fuentes web | no | opcional | opcional |
+| Pipeline | compacto | completo | completo |
+| Ciclos | lista compacta | grilla | grilla |
+| Memoria | solo escritas | completa | completa |
+| Precarga de paneles | no | selectiva | sí |
 
 El usuario puede cambiar el perfil en Ajustes. La detección es una ayuda, no una
-condena: un dispositivo con poca RAM puede seguir usando el modo completo si el
-usuario lo elige.
+restricción.
 
 ---
 
 ## 7. Qué no se recorta
 
-Aunque el dispositivo sea de gama baja, el simulador debe seguir siendo útil
-para la materia:
+Aunque el dispositivo sea modesto, el simulador debe seguir siendo útil para la
+materia:
 
 - ensamblar y ejecutar;
 - paso a paso y multi-paso;
@@ -183,8 +203,9 @@ Se simplifica la **presentación**, no el modelo de simulación.
 
 ### Manuales
 
-- Al menos un Android de 2 GB real, con Chrome actualizado.
-- Un Android de gama media.
+- Un Android de gama media real (3–4 GB), con Chrome actualizado.
+- El Poco X4 Pro 5G como referencia principal de gama media.
+- Un Android de 2 GB para el perfil conservador.
 - Un iPhone.
 - Un tablet.
 - Prueba con datos móviles y con modo ahorro de datos.
@@ -192,7 +213,7 @@ Se simplifica la **presentación**, no el modelo de simulación.
 ### Benchmarks del core
 
 - 1.000, 10.000 y 100.000 ciclos en Node y en el dispositivo.
-- Programas de la cátedra: `factorial`, `gcd`, `ordenar`, `haxpy`, `tux`.
+- Programas de la cátedra: `factorial`, `gcd`, `ordenar`, `daxpy`, `tux`.
 - Comparar con el oráculo para asegurar que la optimización no cambia el
   comportamiento.
 
@@ -203,8 +224,8 @@ Se simplifica la **presentación**, no el modelo de simulación.
 | Riesgo | Mitigación |
 |---|---|
 | Bundle inicial demasiado grande | Code splitting, sin dockview, fuentes del sistema |
-| CodeMirror pesado en gama baja | Carga diferida, configuración mínima, fuente del sistema |
-| `BigInt` lento en CPUs viejas | Lotes, límites de ciclos, optimización futura con pares de 32 bits |
+| CodeMirror pesado en gama media | Carga diferida, configuración mínima, fuente del sistema |
+| `BigInt` lento en CPUs modestas | Lotes, límites de ciclos, optimización futura con pares de 32 bits |
 | Poca RAM | Topes de historial/snapshots, datos bajo demanda |
 | Red lenta | PWA, compresión, precache del shell, ejemplos pequeños |
 | WebView viejo | Target conservador, pruebas en Android real |
@@ -217,5 +238,5 @@ Se simplifica la **presentación**, no el modelo de simulación.
 
 **La versión móvil no es una versión “reducida” del simulador: es la versión
 principal para la mayoría de los estudiantes.** El escritorio es el caso
-mejorado. Por eso el orden de implementación será mobile-first y las pruebas de
-rendimiento se hacen primero en el perfil de gama baja.
+mejorado. El orden de implementación es mobile-first y las pruebas de
+rendimiento se hacen primero en gama media real.

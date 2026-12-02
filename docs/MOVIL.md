@@ -10,9 +10,11 @@ los controles principales siempre accesibles. WebMIPS64 va a seguir la misma
 idea, adaptada a un simulador de pipeline con más paneles.
 
 **Supuesto de dispositivo:** la mayoría de los estudiantes usa un Android de
-gama baja o media (2–3 GB de RAM, CPU modesta, pantalla chica, red limitada).
-El diseño es **low-end first**. Los presupuestos concretos de bundle, memoria y
-rendimiento están en [`RENDIMIENTO.md`](RENDIMIENTO.md).
+gama media o superior (3–4 GB de RAM, CPU de gama media, pantalla chica, red
+limitada). No se asume gama alta, pero tampoco se diseña para el peor equipo
+posible. El equipo de referencia es un **Poco X4 Pro 5G** (Snapdragon 695,
+6–8 GB de RAM). Los presupuestos concretos de bundle, memoria y rendimiento
+están en [`RENDIMIENTO.md`](RENDIMIENTO.md).
 
 ---
 

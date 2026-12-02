@@ -437,7 +437,7 @@ al UI solo el snapshot solicitado.
 | Máquina del tiempo costosa o incompleta | Media | Medio | Snapshots binarios en worker, límite configurable, tests de restore |
 | UI con demasiados paneles y complejidad | Media | Medio | Perspectivas, paneles colapsables, layout responsive, MVP por fases |
 | Rendimiento en bucles largos | Media | Bajo/Medio | Lotes, throttling de UI, optimización de `BigInt` si hace falta |
-| Dispositivos de gama baja | Alta | Alto | Perfil low-end, code splitting, topes de historial/snapshots, pruebas en Android de 2 GB |
+| Dispositivos de gama media | Alta | Alto | Presupuesto conservador, code splitting, topes de historial/snapshots, pruebas en Android de gama media |
 | Licencia AGPL de Vonsim | Baja si no se copia código | Alto | Inspiración visual, código propio, revisión legal |
 | Licencia del fork de Andoni | Media | Alto | Confirmar autoría/permiso; conservar NOTICE y atribuciones |
 | Deriva entre QtMips64 y WebMIPS64 | Alta a largo plazo | Medio | Oráculo C++ y suite de paridad en CI |
@@ -665,12 +665,13 @@ interface EngineApi {
 ### 11.7 Responsive y móvil
 
 El soporte móvil es un requisito de primera clase. El diseño detallado está en
-[`MOVIL.md`](MOVIL.md) y los presupuestos de rendimiento para gama baja en
+[`MOVIL.md`](MOVIL.md) y los presupuestos de rendimiento para gama media en
 [`RENDIMIENTO.md`](RENDIMIENTO.md).
 
-Supuesto principal: la mayoría de los estudiantes usa Android de gama baja o
-media, con 2–3 GB de RAM y conectividad limitada. Por eso el orden de
-implementación y las pruebas son **low-end first**.
+Supuesto principal: la mayoría de los estudiantes usa Android de gama media,
+con 3–4 GB de RAM y conectividad limitada; no se asume gama alta. El orden de
+implementación y las pruebas es **mobile-first**, con un perfil conservador
+para equipos de 2 GB o modo ahorro de datos.
 
 - Escritorio: layout completo con paneles.
 - Tablet: dos columnas; paneles inferiores colapsables.
@@ -726,7 +727,7 @@ implementación y las pruebas son **low-end first**.
 - Máquina del tiempo.
 - Bitácora de eventos.
 - API de programa, registros, memoria y terminal.
-- Perfil low-end: topes de historial/snapshots, actualización throttleada y
+- Perfil conservador: topes de historial/snapshots, actualización throttleada y
   transferencia de datos bajo demanda.
 
 ### Fase 3 — Shell y editor (1,5–2 semanas)
@@ -758,12 +759,13 @@ implementación y las pruebas son **low-end first**.
 - Documentación de usuario.
 - Deploy en GitHub Pages.
 - Pruebas cross-browser.
-- Lighthouse mobile y prueba real en Android de 2 GB.
+- Lighthouse mobile y prueba real en Android de gama media (referencia: Poco
+  X4 Pro 5G) más un equipo de 2 GB para el perfil conservador.
 
 ### Fase 6 — Endurecimiento (1 semana)
 
 - Paridad amplia con QtMips64.
-- Optimización de rendimiento en gama baja (incluido `BigInt` si hace falta).
+- Optimización de rendimiento en gama media (incluido `BigInt` si hace falta).
 - Corrección de bugs.
 - Release 1.0.
 
