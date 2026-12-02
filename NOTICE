@@ -1,0 +1,43 @@
+WebMIPS64
+=========
+
+Copyright 2026 WebMIPS64 contributors
+
+This product is licensed under the GNU Affero General Public License v3.0
+(see LICENSE).
+
+-------------------------------------------------------------------------------
+Third-party work
+-------------------------------------------------------------------------------
+
+QtMips64
+  Source:  https://github.com/AndoniZubimendi/QtMips64
+  License: Apache License 2.0
+  Use:     portable simulation engine (src/core) as the behavioural oracle,
+           example programs and documentation.
+
+tsmips64
+  Source:  https://github.com/Tahuri/tk-winmips64
+  License: Apache License 2.0
+  Use:     reference TypeScript port of the WinMIPS64 engine.
+
+WinMIPS64
+  Source:  https://github.com/mcarrickscott/WinMIPS64
+  License: Apache License 2.0
+  Use:     original simulator, instruction set, example programs and
+           documentation, via QtMips64 and tsmips64.
+
+Vonsim
+  Source:  https://github.com/vonsim/vonsim
+  License: GNU Affero General Public License v3.0
+  Use:     visual and UX reference only. No Vonsim source code is copied into
+           this repository.
+
+-------------------------------------------------------------------------------
+Modifications
+-------------------------------------------------------------------------------
+
+- tools/oracle/: C++ tool that links QtMips64/src/core and emits a stable
+  per-cycle state trace for differential testing.
+- testdata/: curated programs, inputs, manifest and golden traces generated
+  from the QtMips64 oracle.

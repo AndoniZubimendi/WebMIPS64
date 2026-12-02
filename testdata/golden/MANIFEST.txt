@@ -1,0 +1,92 @@
+# name | program | flags | input | max | sha256 | bytes
+isa/int_arith.default | testdata/programs/isa/int_arith.s | (none) | - | 2000 | 3fa91583c647a4b69a367701e0eae24a7a7c47a5c8bf43bae834ddb42f01ba16 | 61239
+isa/int_arith.smallmem | testdata/programs/isa/int_arith.s | --codebits 8 --databits 4 | - | 2000 | 0fd8854c67cb19360f948ab8cf379df8fe1b08150eefbddf8db0b260231bb3a1 | 51731
+isa/int_arith.bigmem | testdata/programs/isa/int_arith.s | --codebits 13 --databits 11 | - | 5000 | b1b8cc5d5fac714e5ec4c964c9fef01edf79845529cec1698eb45cd9eb26c6db | 110415
+isa/shifts.default | testdata/programs/isa/shifts.s | (none) | - | 2000 | 7442a37688b60fd7e0530ff9b3a371798b3685fd7da01714c35015c21d86085b | 50092
+isa/set.default | testdata/programs/isa/set.s | (none) | - | 2000 | 2cd1973e3220b9be68ccd662df4d3cdf821ce03d7644783ee1456cf62a549589 | 41732
+isa/muldiv.default | testdata/programs/isa/muldiv.s | (none) | - | 2000 | ed15cda170e9f18b00255478b10cd7fa5c903d31cbdcd91a9250323821dccf8e | 171776
+isa/mov_cond.default | testdata/programs/isa/mov_cond.s | (none) | - | 2000 | ed7db0834602430f2be4e732ab36e1f6dd7c47e5701ae0376f7546ea6c5c5d45 | 47305
+isa/logic_imm.default | testdata/programs/isa/logic_imm.s | (none) | - | 2000 | 7a2fa82ccfb4fbb229d2c9cae57b39a00cb8fdabd514c6cd7c614cf12e266c9c | 38965
+memory/widths.default | testdata/programs/memory/widths.s | (none) | - | 2000 | 0971c1c7c2e47c8a1601d78da39eb7620a0b1a114f1158d0fef282389f70b19b | 69638
+fp/arith.default | testdata/programs/fp/arith.s | (none) | - | 2000 | a042a02b25088a17ef655056e1c83ed80bda8d599948b66e1c2187c55332162f | 114128
+fp/arith.lat_min | testdata/programs/fp/arith.s | --add 2 --mul 2 --div 10 | - | 2000 | 9bdad6e7c81ae48ca025b6cf3266a5849ee44bf3689dd7391b80c061f058886a | 73465
+fp/arith.lat_max | testdata/programs/fp/arith.s | --add 8 --mul 8 --div 30 | - | 2000 | e8ef72cd7971b5dc64123665f2b6ffcdf274bd8127634a31d1703465ad9b425f | 133160
+fp/compare.default | testdata/programs/fp/compare.s | (none) | - | 2000 | 1c804f42c474e0d31bacd08e18483f88647496f0c28a6f7642c4f590328e0a94 | 66844
+fp/convert.default | testdata/programs/fp/convert.s | (none) | - | 2000 | 9655af775aa26949fc653acecdd12dedf35ae491260277047238c3f87bee8df6 | 44514
+control/branch_basic.default | testdata/programs/control/branch_basic.s | (none) | - | 2000 | b621972643cdf30a2221f7a25d15f1ba081cf5b7b8084b63c474ace84e4baeea | 83519
+control/branch_basic.delay | testdata/programs/control/branch_basic.s | --delayslot 1 | - | 2000 | 2ff4c49601f7974bdd268c7c9d449d4c9a6e1acb49cd2ba62a4889c563a4cd74 | 80690
+control/delay_slot.off | testdata/programs/control/delay_slot.s | (none) | - | 2000 | a47f1386acad4dcffff3726a7344b8ca9ec77e6252298998ff17b40334044c14 | 41779
+control/delay_slot.on | testdata/programs/control/delay_slot.s | --delayslot 1 | - | 2000 | 50c56738ab6e8d5f8ec95fd373cec3c78483eefa9cb9f5ce0b3fbc62838e55e5 | 41757
+control/calls_nested.default | testdata/programs/control/calls_nested.s | (none) | - | 2000 | cdf6bfe6e924bfc4a2552d40f39de96bafcd0657e0e104db49110a9cf34b7f43 | 75135
+control/calls_nested.delay | testdata/programs/control/calls_nested.s | --delayslot 1 | - | 2000 | 90cbd2869eb18e19f1a33a0eec573defab4cd0c39dea1ae2766d4b67e11782a4 | 69560
+control/jalr.default | testdata/programs/control/jalr.s | (none) | - | 2000 | 79cdb6ac8c5404787b6a2b4371351f72c20d2f8d70261a2d6735d1f9365b2fd2 | 47269
+control/jalr.delay | testdata/programs/control/jalr.s | --delayslot 1 | - | 2000 | a8f691a8ed19286d17ef412691565f1ab2b4d911f24f167da16a0625eb3a90f7 | 44481
+control/btb_loop.default | testdata/programs/control/btb_loop.s | (none) | - | 2000 | ef258457ec99c8c20af7f975e2edf4feee494ae75a8a79061124eb93da70b802 | 97149
+control/btb_loop.btb | testdata/programs/control/btb_loop.s | --btb 1 | - | 2000 | a87bb50f343eb15c19a466e6120ff91239cb6c0cae39dfd902ee90c334f8f60e | 97149
+control/btb_loop.btb_nofwd | testdata/programs/control/btb_loop.s | --btb 1 --forwarding 0 | - | 2000 | 4d4cb7f917474e2f8ffa4a1fd716583c479ce22d943160a1e395fed2b2bb8d89 | 116597
+hazards/raw_load_use.fwd | testdata/programs/hazards/raw_load_use.s | --forwarding 1 | - | 2000 | 94a9826ffdce8c16125d0cfc258d40923d8cb39be39f9aa2d98d955976e2f4eb | 33381
+hazards/raw_load_use.nofwd | testdata/programs/hazards/raw_load_use.s | --forwarding 0 | - | 2000 | 28877dc1e17b92e873e7591bc98f514423b150a9b72e77b87ba668d40792f4cd | 36155
+hazards/waw_dmul_load.fwd | testdata/programs/hazards/waw_dmul_load.s | --forwarding 1 | - | 2000 | 02083d5e599352f9f9ffca71a1c84b0fd395a9b5048f237e6b9bdd4157300e24 | 47261
+hazards/waw_dmul_load.nofwd | testdata/programs/hazards/waw_dmul_load.s | --forwarding 0 | - | 2000 | 0174f99c38f4aeb0198637ed99a7241953effad45a14bc766e02b4604f620492 | 47261
+hazards/id_wb_overlap.fwd | testdata/programs/hazards/id_wb_overlap.s | --forwarding 1 | - | 2000 | 3c41ddee64a1e3010973b81184c6ef72a63060874efddda5338bcf5af99f749e | 36149
+hazards/id_wb_overlap.nofwd | testdata/programs/hazards/id_wb_overlap.s | --forwarding 0 | - | 2000 | 724c20a74704a3785ab68f050f213f8260df4143fbc175c9c2dedc8c1ddb4510 | 36149
+hazards/structural_fp.default | testdata/programs/hazards/structural_fp.s | (none) | - | 2000 | ddd3a5da066e0b6ac840c10b43bd19d3bac96362c98afdf029d39040b474d03f | 47299
+errors/overflow_dadd.default | testdata/programs/errors/overflow_dadd.s | (none) | - | 2000 | 2accf0183a4daf7370f7f46c414624f31984037569b49d56b43589d9e69483ae | 27900
+errors/overflow_daddi.default | testdata/programs/errors/overflow_daddi.s | (none) | - | 2000 | e930e182042ccbcf726e2176e6f937dea607e0f5433887870b48ae6b7c922520 | 27881
+errors/overflow_dsub.default | testdata/programs/errors/overflow_dsub.s | (none) | - | 2000 | b9a10effe69e8a69b9fbabb2b6398da60b2465ca0c78357f69aa8e18caa13ca3 | 36229
+errors/div_zero.default | testdata/programs/errors/div_zero.s | (none) | - | 2000 | 56d4f1709d605b3c5a4fe7180742a49741bacd5186befd0fb224a1b3b917603f | 27882
+errors/divu_zero.default | testdata/programs/errors/divu_zero.s | (none) | - | 2000 | 897d010459856a455fd4efe1bb0b08b5215f7a35754a55defeac6629d74661d1 | 27883
+errors/misaligned_load.default | testdata/programs/errors/misaligned_load.s | (none) | - | 2000 | 60b331857a5b7fd5b7c0121204647d13c7ce967282a4e196f36743d652dea1fe | 25076
+errors/misaligned_store.default | testdata/programs/errors/misaligned_store.s | (none) | - | 2000 | feac6dda817d27b50908dc6c96f7cabe43ab724c18553f764bf5c8d0db782152 | 25076
+errors/misaligned_half.default | testdata/programs/errors/misaligned_half.s | (none) | - | 2000 | b35464ae428faa4c4392c504f593ef4ab5fa4d74f2c78cdff1c143df7d28ee10 | 25076
+errors/bad_data_addr.default | testdata/programs/errors/bad_data_addr.s | (none) | - | 2000 | b1f3383ea4e35fec370e8c93a2318b40810ba21314f4552566d2629963d85e27 | 25080
+errors/bad_code_addr.default | testdata/programs/errors/bad_code_addr.s | (none) | - | 2000 | acd8c360565f4f017a9050c82297bd022d95dc49872a924b02f6a9fda64296c5 | 22330
+errors/uninitialized.default | testdata/programs/errors/uninitialized.s | (none) | - | 2000 | 3d5c3f35528527c9962af5b5dc6b58127e193e5a10304cc14306ef29e15198d7 | 30604
+errors/fp_div_zero.default | testdata/programs/errors/fp_div_zero.s | (none) | - | 2000 | 3cf1a1d343baaab06d6ea40ed17bc5debaa97f67a1a9400adb25336751b8767c | 97072
+errors/delay_slot_unpredictable.delay | testdata/programs/errors/delay_slot_unpredictable.s | --delayslot 1 | - | 2000 | 0311ce741a080c3c5e9612d32f7b4dad4bb012b8c3608f5d46b94bdad7509bce | 19584
+parser/local_labels.default | testdata/programs/parser/local_labels.s | (none) | - | 2000 | a25062dd175f64bf804a256c3fc0840f448a48f45a9529eb2c327ec62dd56e16 | 91659
+parser/global_directive.default | testdata/programs/parser/global_directive.s | (none) | - | 2000 | ea99f55ce452a90311b816914567ea48d2480a460b47c846220f694455782f24 | 27830
+parser/directives.default | testdata/programs/parser/directives.s | (none) | - | 2000 | 52bbad2965a07ff05f7a84b0b9593d887771f11463d0c37bfe7d2ad2ce0e9a72 | 47434
+parser/errors/bad_mnemonic.default | testdata/programs/parser/errors/bad_mnemonic.s | (none) | - | 2000 | 739a5f0d2a92cc1fe035b0ab445e2f95480670141d28a80bdd9e19dcc5ba89a3 | 218
+parser/errors/bad_operand.default | testdata/programs/parser/errors/bad_operand.s | (none) | - | 2000 | 39369d743b33b19d99958eec3715b72f1a3899ca6ad1771b1373e6c8aa745ae8 | 234
+parser/errors/undefined_label.default | testdata/programs/parser/errors/undefined_label.s | (none) | - | 2000 | ce791ceaf6d2ba18c1974e2e964909ef28ff67e3fa9173e44637750620ae8107 | 207
+parser/errors/duplicate_label.default | testdata/programs/parser/errors/duplicate_label.s | (none) | - | 2000 | 03321aec21154bfa5cf8701218922b338296b2ce17edced543fcb235361f8165 | 195
+parser/errors/bad_global.default | testdata/programs/parser/errors/bad_global.s | (none) | - | 2000 | a5f1628fc64b3fda643f1d40a784f61e03846b7ce749d4327945a03d889c6661 | 210
+io/terminal_output.default | testdata/programs/io/terminal_output.s | (none) | - | 2000 | e2ccbf38a7e9ef36fa7d80d2827986a8bb1055a0547cab48ea1d8bd727165a2c | 75364
+io/terminal_clear_text.default | testdata/programs/io/terminal_clear_text.s | (none) | - | 2000 | 8b2f22789199e2e8e915f05db20cf45546c1171acbe15bcdf498ee044b549417 | 47308
+io/terminal_clear_graphics.default | testdata/programs/io/terminal_clear_graphics.s | (none) | - | 2000 | 785b152b519eec4d06e3568b9aa7806682aafbd7c3f8327e62845607b43bc296 | 66783
+io/terminal_input_int.positive | testdata/programs/io/terminal_input_int.s | (none) | testdata/inputs/terminal_int.txt | 2000 | b473b638e6b250af267c849f66c30de250ae7c862a72d498a2b96fee105aa2be | 47321
+io/terminal_input_int.negative | testdata/programs/io/terminal_input_int.s | (none) | testdata/inputs/terminal_int_negative.txt | 2000 | 9bac541044146e9f3f2a441236ec566404c07f9150d3f5bb838d8190c0433b5f | 47330
+io/terminal_input_double.default | testdata/programs/io/terminal_input_double.s | (none) | testdata/inputs/terminal_double.txt | 2000 | d6209585f6b613c1ebe6cba9acd917d6e68d4780815e791130e14f9dae600b73 | 47345
+io/terminal_input_char.default | testdata/programs/io/terminal_input_char.s | (none) | testdata/inputs/terminal_char.txt | 2000 | c452a262c5dd94d9cb7f78fc199cfe3664ec64508d2c6b440ff022d4793ea477 | 47297
+io/graphics.default | testdata/programs/io/graphics.s | (none) | - | 2000 | 9c56530f9c5d81f315d7f96bc31d7b5eff3fcd784897fa4a835b397268e15748 | 94635
+examples/hola.summary | testdata/programs/examples/hola.s | --summary | - | 500000 | b063d41bd37650c5f821d84bd1d8828c680675ca492624e5085b55c34b4e9511 | 14306
+examples/suma.summary | testdata/programs/examples/suma.s | --summary | - | 500000 | 3767d741280d6dc5b572b70ffc938976b1f0fb9aa9fe2fc1c0e68224d35246e3 | 14326
+examples/impares.summary | testdata/programs/examples/impares.s | --summary | - | 500000 | f82e4f7f697636694a9110c2e6da0fc02072bfba088f1e4d5c273e175e4df1b5 | 14242
+examples/factorial.summary | testdata/programs/examples/factorial.s | --summary | - | 500000 | 7171da391c51901e0a9f8ab0a3f6f39e293d2eb6c0808f785fdc9ffe2c7d2261 | 15513
+examples/gcd.summary | testdata/programs/examples/gcd.s | --summary | - | 500000 | 96964a646c8b61df4f5a35ab466705cd3c429bd724b9df63f9aed5d0dff65ece | 14182
+examples/ordenar.summary | testdata/programs/examples/ordenar.s | --summary | - | 500000 | f170fa01cde5d8b8b001e294b5b20a277bfd1d58b9a5d92c0011a0f8c3e3845b | 14763
+examples/hailstone.summary | testdata/programs/examples/hailstone.s | --summary | - | 500000 | b9b9dbdc2d93d72bb478a77651dbb7cbf7a56504d830bd5dc75c0abf70106cfe | 14563
+examples/war.summary | testdata/programs/examples/war.s | --summary | - | 500000 | 13f033399c9d47e23cbfba30ecac12fcdc32f23c5c35b40bd72878cb87ff1cfd | 14045
+examples/stall.summary | testdata/programs/examples/stall.s | --summary | - | 500000 | 5c67cf7a172238a51c26b0c3359b476f553594fa8abdbc1b54b1110afdbc6a51 | 14120
+examples/ilp.summary | testdata/programs/examples/ilp.s | --summary | - | 500000 | 4f62d2e59371cf192446b909c3270bc1baaf6be009d1e51c34a4ec8345568b8d | 14691
+examples/daxpy.summary | testdata/programs/examples/daxpy.s | --summary | - | 500000 | e6190bfc9916dcc849813323e694621f2e3930532ee9ca68c3ac6dafac9ca744 | 14483
+examples/tux.summary | testdata/programs/examples/tux.s | --summary | - | 500000 | f7749ef258b0c79c5f711366d2dfcd453d4ebd6b226566c415e15e9656d1a61f | 18820
+examples/eco.summary | testdata/programs/examples/eco.s | --summary | testdata/inputs/terminal_int.txt | 500000 | ea50180f9529cc77bd72cd39633f928fdd57a5140061569c09c3fc4b8c749443 | 14312
+examples/impares.nofwd | testdata/programs/examples/impares.s | --summary --forwarding 0 | - | 500000 | 762820a80b2d205e2ebef3028e173b684264fcacd070aa8c86dfdb410db88fe1 | 14242
+examples/impares.btb | testdata/programs/examples/impares.s | --summary --btb 1 | - | 500000 | 9627bf3f6c4395639bda7ba7203b7ae3736200c2c0bf362860f2dc1b81a07ae9 | 14242
+examples/factorial.nofwd | testdata/programs/examples/factorial.s | --summary --forwarding 0 | - | 500000 | f03cf2dcc401e2f5465ac7df45794bff41570152a3a35e6d5e0525ba9bc69cde | 15518
+examples/daxpy.nofwd | testdata/programs/examples/daxpy.s | --summary --forwarding 0 | - | 500000 | f87e6d332f3d3a3f6bf617e701e94f22b25c967a636a7e5d184c2388e4c811bd | 14482
+parser/register_names.default | testdata/programs/parser/register_names.s | (none) | - | 2000 | 101bcc5968f188836efe6dac1d71fc93d9ac479a032b6cea3ac1299e3e7cc0a0 | 55671
+parser/strings.default | testdata/programs/parser/strings.s | (none) | - | 2000 | e59f20ae7e2e5f8b9f6739c950053562c90d6362e7bb7eaaed20133466dcc959 | 39001
+io/terminal_unsigned.default | testdata/programs/io/terminal_unsigned.s | (none) | - | 2000 | 41120d4f4915ccf8707c96e6e20fd17f3ac0711d859fe1b4562f8b1430c95c41 | 41788
+io/graphics_oob.default | testdata/programs/io/graphics_oob.s | (none) | - | 2000 | 892c54089df36d024c3ca961407abccbd2bccb819f06850000ffcea89a7d762a | 61216
+parser/errors/org_backwards.default | testdata/programs/parser/errors/org_backwards.s | (none) | - | 2000 | 368142814c0635a915b0ee815fa84db53bff821fff4fd26c62a1bbb8dd5bd0d4 | 201
+parser/errors/align_invalid.default | testdata/programs/parser/errors/align_invalid.s | (none) | - | 2000 | a23d0788c4c3826d243ad8ac5257a886c356d9bde39da88428915e8f60e84fd7 | 214
+parser/errors/space_too_large.default | testdata/programs/parser/errors/space_too_large.s | (none) | - | 2000 | 0aa1380b892d08a3334a827a152fe87a6057a8972cea67a62d86a00452209ce6 | 210
+parser/errors/imm_range.default | testdata/programs/parser/errors/imm_range.s | (none) | - | 2000 | ce791ceaf6d2ba18c1974e2e964909ef28ff67e3fa9173e44637750620ae8107 | 207
+parser/errors/bad_register.default | testdata/programs/parser/errors/bad_register.s | (none) | - | 2000 | eac3a5de90166e19dcdd8a9752a9e1bfc3638555d9b72241db864be4e08be254 | 230
+parser/errors/halt_operand.default | testdata/programs/parser/errors/halt_operand.s | (none) | - | 2000 | 77b984f7e5f138324de22cb63f175f5026ee49d3ab1beeab4ff5f23bf7bcaab8 | 215
+examples/impares.delay | testdata/programs/examples/impares.s | --summary --delayslot 1 | - | 500000 | 995a4f349c08601d57082b132e62828430c868ab1c56f75f953cf1e797b6e4dc | 14241
+examples/impares.btb_nofwd | testdata/programs/examples/impares.s | --summary --btb 1 --forwarding 0 | - | 500000 | 527ead8c8e6c88a3fe5b008282da42050b6ac223cd8f472bbedf6b5b15257008 | 14242
+examples/impares.delay_nofwd | testdata/programs/examples/impares.s | --summary --delayslot 1 --forwarding 0 | - | 500000 | 2b1c44cf429b269e6d5533467403682dcae5712cf519d97f34f8de15da786876 | 14241

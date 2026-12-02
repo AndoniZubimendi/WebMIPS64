@@ -1,0 +1,76 @@
+# WebMIPS64
+
+Simulador educativo de MIPS64 para navegador, basado en el motor de
+[QtMips64](../QtMips64/) y en el port TypeScript de
+[tsmips64](../tsmips64/). La interfaz toma como referencia visual a
+[Vonsim](https://vonsim.github.io/), usado también en la misma cátedra.
+
+## Estado
+
+- **Core TypeScript funcionando** en `packages/core/`.
+- **Paridad 91/91** contra el oráculo de QtMips64.
+- **67/67 instrucciones** y **14/14 directivas** cubiertas por el corpus.
+- **Soporte móvil** definido como requisito de primera clase.
+- Todavía no hay aplicación web.
+
+Documentación:
+
+- [Relevamiento y estudio de factibilidad](docs/RELEVAMIENTO.md)
+- [Diseño de soporte móvil](docs/MOVIL.md)
+- [Cobertura del corpus de pruebas](testdata/COVERAGE.md)
+- [Oráculo de comportamiento](tools/oracle/README.md)
+- [Core TypeScript](packages/core/README.md)
+
+## Estructura
+
+```text
+webmips/
+├── packages/core/        motor TypeScript (ensamblador, pipeline, memoria, E/S)
+├── tools/
+│   ├── oracle/           oráculo C++ sobre QtMips64/src/core
+│   └── generate-golden.py generador de trazas
+├── testdata/
+│   ├── manifest.json     casos de verificación
+│   ├── programs/         programas propios + ejemplos heredados
+│   ├── inputs/           entradas para la terminal
+│   └── golden/           trazas de referencia comprimidas
+└── docs/                 relevamiento y documentación de diseño
+```
+
+## Comandos
+
+```sh
+npm install
+
+# Compilar el oráculo (requiere CMake, Ninja y un compilador C++20)
+npm run oracle:build
+
+# Generar o verificar las trazas golden
+npm run golden
+npm run golden:check
+
+# Tests del core (incluye la comparación contra el oráculo)
+npm test
+npm run typecheck
+```
+
+## Estrategia
+
+1. Reutilizar el motor TypeScript de `tsmips64` como base.
+2. Usar el core C++ de QtMips64 como oráculo de comportamiento.
+3. Portar el motor a TypeScript hasta que produzca las mismas trazas.
+4. Construir una interfaz nueva con React, TypeScript, Vite, Tailwind y
+   CodeMirror 6, inspirada en Vonsim.
+5. Desplegar como aplicación estática/PWA, sin backend.
+
+## Licencia
+
+WebMIPS64 se distribuye bajo **GNU Affero General Public License v3.0**
+(`LICENSE`). Es la licencia más restrictiva de los proyectos que se usan como
+base o referencia:
+
+- QtMips64 y tsmips64: Apache-2.0, compatible con AGPL-3.0.
+- Vonsim: AGPL-3.0, usado como referencia visual y de experiencia de usuario.
+- WinMIPS64: Apache-2.0.
+
+Las atribuciones están en [`NOTICE`](NOTICE).

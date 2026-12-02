@@ -1,0 +1,22 @@
+{
+  "name": "webmips64",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p packages/core/tsconfig.json --noEmit",
+    "oracle:build": "cmake -S tools/oracle -B build/oracle -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build/oracle",
+    "golden": "python3 tools/generate-golden.py",
+    "golden:check": "python3 tools/generate-golden.py --check"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

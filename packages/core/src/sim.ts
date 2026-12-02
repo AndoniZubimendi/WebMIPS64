@@ -1,0 +1,839 @@
+// Copyright 2026 tk-winmips64 contributors
+// SPDX-License-Identifier: Apache-2.0
+//
+// Core simulator orchestrator, ported from the non-UI logic of the original
+// WinMIPS64 C++ document/view classes (WinMIPS64Doc.cpp / IOView.cpp).
+
+import {
+  type Config,
+  DEFAULT_CONFIG,
+  type Message,
+  type OkResult,
+  type RunResult,
+  type StepResult,
+  type StepStatus,
+  type StoppedBy,
+} from './api-types';
+import {
+  BRANCH_MISPREDICTED_STALL,
+  BRANCH_TAKEN_STALL,
+  colWHITE,
+  cpuRUNNING,
+  createPipeline,
+  createProcessor,
+  createResult,
+  DATA_ERR,
+  DATA_MISALIGNED,
+  DIVIDE_BY_ZERO,
+  fROM_REGISTER,
+  gSXY,
+  HALTED,
+  INTEGER_OVERFLOW,
+  LOADS,
+  maxAddLatency,
+  maxCodeBits,
+  maxDataBits,
+  maxDivLatency,
+  maxMulLatency,
+  minAddLatency,
+  minCodeBits,
+  minDataBits,
+  minDivLatency,
+  minMulLatency,
+  NO_SUCH_CODE_MEMORY,
+  NO_SUCH_DATA_MEMORY,
+  OK,
+  type Pipeline,
+  type Processor,
+  RAW,
+  type Result,
+  STALLED,
+  STORES,
+  STRUCTURAL,
+  type SymbolEntry,
+  UNPREDICTABLE_DELAY_SLOT,
+  UNPREDICTABLE_DIVISION,
+  WAITING_FOR_INPUT,
+  WAR,
+  WAW,
+  wRITTEN,
+} from './types';
+import { cAtoi64, cAtof, f64, formatCf, u64 } from './int64';
+import {
+  initPipeline,
+  initProcessor,
+  pack,
+  pack32,
+  unpack,
+} from './memory';
+import {
+  openit,
+  type AsmError,
+  type AssemblerState,
+} from './asm';
+import {
+  FlatHist,
+  histClear,
+  type HistStore,
+  UIHist,
+  updateHistory,
+} from './history';
+import { clockTick } from './pipeline';
+import {
+  getProgramView,
+  getSnapshotView,
+  type ProgramView,
+  type SnapshotView,
+} from './view';
+
+export const DefaultHistoryCap = 200;
+
+export function validateConfig(c: Config): string | null {
+  if (c.codeBits < minCodeBits || c.codeBits > maxCodeBits) {
+    return `codeBits must be in ${minCodeBits}..${maxCodeBits}`;
+  }
+  if (c.dataBits < minDataBits || c.dataBits > maxDataBits) {
+    return `dataBits must be in ${minDataBits}..${maxDataBits}`;
+  }
+  if (c.addLatency < minAddLatency || c.addLatency > maxAddLatency) {
+    return `addLatency must be in ${minAddLatency}..${maxAddLatency}`;
+  }
+  if (c.mulLatency < minMulLatency || c.mulLatency > maxMulLatency) {
+    return `mulLatency must be in ${minMulLatency}..${maxMulLatency}`;
+  }
+  if (c.divLatency < minDivLatency || c.divLatency > maxDivLatency) {
+    return `divLatency must be in ${minDivLatency}..${maxDivLatency}`;
+  }
+  if (c.delaySlot && c.btb) {
+    return 'delay slot and branch target buffer are mutually exclusive';
+  }
+  return null;
+}
+
+export function sanitizeConfig(c: Config): Config {
+  const d: Config = { ...DEFAULT_CONFIG };
+  if (c.codeBits >= minCodeBits && c.codeBits <= maxCodeBits) d.codeBits = c.codeBits;
+  if (c.dataBits >= minDataBits && c.dataBits <= maxDataBits) d.dataBits = c.dataBits;
+  if (c.addLatency >= minAddLatency && c.addLatency <= maxAddLatency) d.addLatency = c.addLatency;
+  if (c.mulLatency >= minMulLatency && c.mulLatency <= maxMulLatency) d.mulLatency = c.mulLatency;
+  if (c.divLatency >= minDivLatency && c.divLatency <= maxDivLatency) d.divLatency = c.divLatency;
+  d.delaySlot = c.delaySlot;
+  d.forwarding = c.forwarding;
+  d.btb = c.btb && !c.delaySlot;
+  d.registersAsNumbers = c.registersAsNumbers;
+  return d;
+}
+
+export function messageText(m: Message): string {
+  switch (m.code) {
+    case 'raw_stall':
+      return `RAW Stall in ${m.stage} (${m.reg})`;
+    case 'waw_stall':
+      return `WAW Stall in ${m.stage} (${m.reg})`;
+    case 'war_stall':
+      return `WAR Stall in ${m.stage} (${m.reg})`;
+    case 'branch_taken_stall':
+      return 'Branch Taken Stall';
+    case 'branch_mispredicted_stall':
+      return 'Branch Misprediction Stall';
+    case 'structural_stall':
+      return `Structural Stall in ${m.stage}`;
+    case 'no_such_code_memory':
+      return 'No such code memory!';
+    case 'integer_overflow':
+      return 'Integer overflow!';
+    case 'divide_by_zero':
+      return 'Division by Zero in DIV!';
+    case 'uninitialized_memory':
+      return 'Uninitialised memory in MEM!';
+    case 'no_such_data_memory':
+      return 'No such data memory!';
+    case 'data_misaligned':
+      return 'Fatal Error - misaligned memory LOAD/STORE!';
+    case 'waiting_input':
+      return 'Waiting for input';
+  }
+  return m.code;
+}
+
+export class Sim {
+  cfg: Config;
+  CODESIZE = 0;
+  DATASIZE = 0;
+  ADD_LATENCY = 4;
+  MUL_LATENCY = 7;
+  DIV_LATENCY = 24;
+
+  cpu: Processor;
+  pipe: Pipeline;
+
+  codelines: string[] = [];
+  datalines: string[] = [];
+  assembly: string[] = [];
+  mnemonic: string[] = [];
+
+  codeTable: SymbolEntry[] = [];
+  dataTable: SymbolEntry[] = [];
+  codeptr = 0;
+  dataptr = 0;
+  CODEORDATA = 0;
+
+  cycles = 0;
+  instructions = 0;
+  loads = 0;
+  stores = 0;
+  branchTakenStalls = 0;
+  branchMispredictStalls = 0;
+  rawStalls = 0;
+  wawStalls = 0;
+  warStalls = 0;
+  structuralStalls = 0;
+
+  multi = 5;
+  stalls = 0;
+  restart = false;
+
+  hist: UIHist;
+  histCap: number;
+  trace: FlatHist | null = null;
+
+  ioLine: number[] = [];
+  loaded = false;
+  source = '';
+  haveSrc = false;
+  lastMsgs: Message[] = [];
+  lastRes: Result;
+
+  constructor(cfg: Config = DEFAULT_CONFIG, histCap = DefaultHistoryCap) {
+    this.histCap = histCap;
+    this.cfg = sanitizeConfig(cfg);
+    this.cpu = createProcessor();
+    this.pipe = createPipeline();
+    this.lastRes = createResult();
+    this.hist = new UIHist(this.histCap);
+    this.setup(this.cfg);
+  }
+
+  setHistoryCap(n: number): void {
+    if (n < 2) n = 2;
+    this.histCap = n;
+    this.hist = new UIHist(n);
+    histClear(this.hist);
+  }
+
+  private setup(cfg: Config): void {
+    this.cfg = cfg;
+    this.CODESIZE = 1 << cfg.codeBits;
+    this.DATASIZE = 1 << cfg.dataBits;
+    this.ADD_LATENCY = cfg.addLatency;
+    this.MUL_LATENCY = cfg.mulLatency;
+    this.DIV_LATENCY = cfg.divLatency;
+
+    initProcessor(this.cpu, this.CODESIZE, this.DATASIZE);
+    initPipeline(this.pipe, this.ADD_LATENCY, this.MUL_LATENCY, this.DIV_LATENCY);
+
+    this.codelines = new Array(this.CODESIZE / 4).fill('');
+    this.assembly = new Array(this.CODESIZE / 4).fill('');
+    this.mnemonic = new Array(this.CODESIZE / 4).fill('');
+    this.datalines = new Array(this.DATASIZE / 8).fill('');
+
+    this.clear();
+    this.loaded = false;
+    this.lastMsgs = [];
+  }
+
+  histStores(f: (h: HistStore) => void): void {
+    f(this.hist);
+    if (this.trace !== null) {
+      f(this.trace);
+    }
+  }
+
+  clear(): void {
+    this.cycles = 0;
+    this.instructions = 0;
+    this.loads = 0;
+    this.stores = 0;
+    this.branchTakenStalls = 0;
+    this.branchMispredictStalls = 0;
+    this.rawStalls = 0;
+    this.wawStalls = 0;
+    this.warStalls = 0;
+    this.structuralStalls = 0;
+    this.cpu.PC = 0;
+    this.histStores(histClear);
+    this.multi = 5;
+    this.stalls = 0;
+  }
+
+  onFileReset(): void {
+    initPipeline(this.pipe, this.ADD_LATENCY, this.MUL_LATENCY, this.DIV_LATENCY);
+    this.cpu.PC = 0;
+    for (let i = 0; i < 64; i++) {
+      this.cpu.rreg[i].val = 0n;
+      this.cpu.wreg[i].val = 0n;
+      this.cpu.rreg[i].source = fROM_REGISTER;
+      this.cpu.wreg[i].source = fROM_REGISTER;
+    }
+    this.cpu.cstat.fill(0);
+    this.cpu.status = cpuRUNNING;
+    this.clear();
+    this.cpu.mm.fill(0);
+    this.cpu.screen.fill(colWHITE);
+    this.cpu.Terminal = new Uint8Array(0);
+    this.cpu.nlines = 0;
+    this.cpu.drawit = false;
+    this.cpu.keyboard = 0;
+    this.cpu.fp_cc = false;
+    this.lastMsgs = [];
+    this.ioLine = [];
+  }
+
+  onFullReset(): void {
+    this.datalines.fill('');
+    this.cpu.data.fill(0);
+    this.cpu.dstat.fill(0);
+    this.onFileReset();
+  }
+
+  openfile(src: string | null): [number, AsmError[]] {
+    this.onFileReset();
+    this.cpu.data.fill(0);
+    this.cpu.dstat.fill(0);
+    this.cpu.code.fill(0);
+    this.cpu.cstat.fill(0);
+    this.cpu.mm.fill(0);
+    this.cpu.screen.fill(colWHITE);
+    this.cpu.Terminal = new Uint8Array(0);
+    this.cpu.nlines = 0;
+    this.cpu.drawit = false;
+    this.cpu.keyboard = 0;
+    this.codelines.fill('');
+    this.assembly.fill('');
+    this.mnemonic.fill('');
+    this.datalines.fill('');
+
+    if (src === null) {
+      return [1, []];
+    }
+
+    const state: AssemblerState = {
+      CODEORDATA: this.CODEORDATA,
+      codeptr: this.codeptr,
+      dataptr: this.dataptr,
+      CODESIZE: this.CODESIZE,
+      DATASIZE: this.DATASIZE,
+      codeTable: this.codeTable,
+      dataTable: this.dataTable,
+      codelines: this.codelines,
+      datalines: this.datalines,
+      assembly: this.assembly,
+      mnemonic: this.mnemonic,
+      declaredGlobals: [],
+      scope: '',
+      currentLineNumber: 0,
+      currentLine: '',
+      cpu: this.cpu,
+    };
+
+    const res = openit(state, src);
+    this.codeTable = state.codeTable;
+    this.dataTable = state.dataTable;
+    this.codeptr = state.codeptr;
+    this.dataptr = state.dataptr;
+    return res;
+  }
+
+  setConfig(cfg: Config): string | null {
+    const err = validateConfig(cfg);
+    if (err !== null) return err;
+    const old = this.cfg;
+    if (
+      cfg.codeBits !== old.codeBits ||
+      cfg.dataBits !== old.dataBits ||
+      cfg.addLatency !== old.addLatency ||
+      cfg.mulLatency !== old.mulLatency ||
+      cfg.divLatency !== old.divLatency
+    ) {
+      this.setup(cfg);
+      if (this.haveSrc) {
+        this.load(this.source);
+      }
+      return null;
+    }
+    this.cfg = { ...cfg };
+    if (
+      cfg.forwarding !== old.forwarding ||
+      cfg.delaySlot !== old.delaySlot ||
+      cfg.btb !== old.btb
+    ) {
+      this.onFileReset();
+    }
+    return null;
+  }
+
+  load(src: string): AsmError[] {
+    this.source = src;
+    this.haveSrc = true;
+    const [res, errs] = this.openfile(src);
+    this.loaded = res === 0;
+    if (res !== 0 && errs.length === 0) {
+      return [{ line: 0, code: 'syntax', text: '' }];
+    }
+    return errs;
+  }
+
+  reset(full: boolean): OkResult {
+    if (full) {
+      this.onFullReset();
+    } else {
+      this.onFileReset();
+    }
+    return { ok: true };
+  }
+
+  private regLabel(r: number): string {
+    if (r < 32) return 'R' + r.toString();
+    return 'F' + (r - 32).toString();
+  }
+
+  private checkStalls(status: number, stage: string, rawreg: number, msgs: Message[]): Message[] {
+    switch (status) {
+      case RAW:
+        this.rawStalls++;
+        msgs.push({ code: 'raw_stall', stage, reg: this.regLabel(rawreg) });
+        break;
+      case WAW:
+        this.wawStalls++;
+        msgs.push({ code: 'waw_stall', stage, reg: this.regLabel(rawreg) });
+        break;
+      case WAR:
+        this.warStalls++;
+        msgs.push({ code: 'war_stall', stage, reg: this.regLabel(rawreg) });
+        break;
+    }
+    return msgs;
+  }
+
+  processResult(r: Result): Message[] {
+    let msgs: Message[] = [];
+    if (r.WB === OK || r.WB === HALTED) {
+      this.instructions++;
+    }
+    if (!this.cfg.delaySlot && r.ID === BRANCH_TAKEN_STALL) {
+      this.branchTakenStalls++;
+      msgs.push({ code: 'branch_taken_stall' });
+    }
+    if (r.ID === BRANCH_MISPREDICTED_STALL) {
+      this.branchMispredictStalls++;
+      msgs.push({ code: 'branch_mispredicted_stall' });
+    }
+    if (r.MEM === LOADS || r.MEM === DATA_ERR) {
+      this.loads++;
+    }
+    if (r.MEM === STORES) {
+      this.stores++;
+    }
+
+    msgs = this.checkStalls(r.ID, 'ID', r.idrr, msgs);
+    msgs = this.checkStalls(r.EX, 'EX', r.exrr, msgs);
+    msgs = this.checkStalls(r.ADDER[0], 'ADD', r.addrr, msgs);
+    msgs = this.checkStalls(r.MULTIPLIER[0], 'MUL', r.mulrr, msgs);
+    msgs = this.checkStalls(r.DIVIDER, 'DIV', r.divrr, msgs);
+    msgs = this.checkStalls(r.MEM, 'MEM', r.memrr, msgs);
+
+    if (r.MEM !== RAW) {
+      const st = (v: number, stage: string) => {
+        if (v === STALLED) {
+          this.structuralStalls++;
+          msgs.push({ code: 'structural_stall', stage });
+        }
+      };
+      // QtMips64 no cuenta el STALLED de ID como estructural: es
+      // backpressure de un atasco de datos en una etapa posterior.
+      st(r.EX, 'EX');
+      st(r.DIVIDER, 'FP-DIV');
+      st(r.MULTIPLIER[this.MUL_LATENCY - 1], 'FP-MUL');
+      st(r.ADDER[this.ADD_LATENCY - 1], 'FP-ADD');
+    }
+
+    if (r.IF === NO_SUCH_CODE_MEMORY) {
+      msgs.push({ code: 'no_such_code_memory' });
+    }
+    if (r.ID === UNPREDICTABLE_DELAY_SLOT) {
+      msgs.push({ code: 'unpredictable_delay_slot' });
+    }
+    if (r.EX === INTEGER_OVERFLOW) {
+      msgs.push({ code: 'integer_overflow' });
+    }
+    if (r.DIVIDER === DIVIDE_BY_ZERO) {
+      msgs.push({ code: 'divide_by_zero' });
+    }
+    if (r.DIVIDER === UNPREDICTABLE_DIVISION) {
+      msgs.push({ code: 'unpredictable_division' });
+    }
+    if (r.MEM === DATA_ERR) {
+      msgs.push({ code: 'uninitialized_memory' });
+    }
+    if (r.MEM === NO_SUCH_DATA_MEMORY) {
+      msgs.push({ code: 'no_such_data_memory' });
+    }
+    if (r.MEM === DATA_MISALIGNED) {
+      msgs.push({ code: 'data_misaligned' });
+    }
+    return msgs;
+  }
+
+  private isFatalResult(r: Result): boolean {
+    return r.IF === NO_SUCH_CODE_MEMORY ||
+      r.ID === UNPREDICTABLE_DELAY_SLOT ||
+      r.EX === INTEGER_OVERFLOW ||
+      r.DIVIDER === UNPREDICTABLE_DIVISION ||
+      r.MEM === NO_SUCH_DATA_MEMORY ||
+      r.MEM === DATA_MISALIGNED;
+  }
+
+  updateIO(): number {
+    const cpu = this.cpu;
+    const fn = pack32(cpu.mm, 0);
+    let status = 0;
+    if (fn === 0) {
+      return status;
+    }
+    const fp = pack(cpu.mm, 8);
+    const enc = new TextEncoder();
+
+    const appendTerminal = (text: string | Uint8Array) => {
+      const bytes = typeof text === 'string' ? enc.encode(text) : text;
+      const combined = new Uint8Array(cpu.Terminal.length + bytes.length);
+      combined.set(cpu.Terminal);
+      combined.set(bytes, cpu.Terminal.length);
+      cpu.Terminal = combined;
+    };
+
+    switch (fn) {
+      case 1:
+        appendTerminal(fp.toString() + '\n');
+        break;
+      case 2:
+        appendTerminal(BigInt.asIntN(64, fp).toString() + '\n');
+        break;
+      case 3:
+        appendTerminal(formatCf(f64(fp)) + '\n');
+        break;
+      case 4:
+        if (fp < BigInt(cpu.datasize)) {
+          const start = Number(fp);
+          const out: number[] = [];
+          for (let i = start; i < cpu.data.length && cpu.data[i] !== 0; i++) {
+            out.push(cpu.data[i]);
+          }
+          appendTerminal(new Uint8Array(out));
+        }
+        break;
+      case 5: {
+        const y = Number((fp >> 32n) & 255n);
+        const x = Number((fp >> 40n) & 255n);
+        cpu.drawit = true;
+        if (x < gSXY && y < gSXY) {
+          cpu.screen[gSXY * y + x] = Number(fp & 0xffffffffn) >>> 0;
+        }
+        break;
+      }
+      case 6:
+        cpu.Terminal = new Uint8Array(0);
+        cpu.nlines = 0;
+        break;
+      case 7:
+        cpu.screen.fill(colWHITE);
+        cpu.drawit = false;
+        break;
+      case 8:
+        cpu.keyboard = 1;
+        status = 1;
+        break;
+      case 9:
+        cpu.keyboard = 2;
+        status = 1;
+        break;
+    }
+
+    let nlines = 0;
+    let ncols = 0;
+    for (let i = 0; i < cpu.Terminal.length; i++) {
+      if (cpu.Terminal[i] === 10) { // '\n'
+        nlines++;
+        ncols = 0;
+      } else {
+        ncols++;
+      }
+    }
+    cpu.nlines = nlines;
+    cpu.ncols = ncols;
+    cpu.mm[0] = 0;
+    cpu.mm[1] = 0;
+    cpu.mm[2] = 0;
+    cpu.mm[3] = 0;
+    return status;
+  }
+
+  oneCycle(): number {
+    if (this.cpu.status === HALTED) {
+      return HALTED;
+    }
+    const res = createResult();
+    const status = clockTick(
+      this.pipe,
+      this.cpu,
+      this.cfg.forwarding,
+      this.cfg.delaySlot,
+      this.cfg.btb,
+      res
+    );
+    this.cycles = (this.cycles + 1) >>> 0;
+    this.lastMsgs = this.processResult(res);
+
+    if (res.MEM !== RAW) {
+      if (res.ID === STALLED) res.ID = STRUCTURAL;
+      if (res.EX === STALLED) res.EX = STRUCTURAL;
+      if (res.DIVIDER === STALLED) res.DIVIDER = STRUCTURAL;
+      if (res.MULTIPLIER[this.MUL_LATENCY - 1] === STALLED) {
+        res.MULTIPLIER[this.MUL_LATENCY - 1] = STRUCTURAL;
+      }
+      if (res.ADDER[this.ADD_LATENCY - 1] === STALLED) {
+        res.ADDER[this.ADD_LATENCY - 1] = STRUCTURAL;
+      }
+    }
+
+    this.histStores((h) => updateHistory(h, this.pipe, this.cpu, res, this.cycles));
+    this.lastRes = res;
+
+    if (this.isFatalResult(res)) {
+      this.cpu.status = HALTED;
+      return HALTED;
+    }
+
+    if (this.updateIO() !== 0) {
+      return WAITING_FOR_INPUT;
+    }
+    if (status === HALTED) {
+      this.cpu.status = HALTED;
+      return HALTED;
+    }
+    return status;
+  }
+
+  runStatus(): StepStatus {
+    if (this.cpu.status === HALTED) return 'halted';
+    if (this.cpu.keyboard !== 0) return 'waiting_input';
+    return 'ok';
+  }
+
+  messages(): Message[] {
+    const m: Message[] = [...this.lastMsgs];
+    if (this.cpu.keyboard !== 0) {
+      m.push({ code: 'waiting_input' });
+    }
+    return m;
+  }
+
+  cycle(): number {
+    const ret = this.oneCycle();
+    if (ret === HALTED && this.cpu.status === HALTED && this.lastMsgs.length === 0) {
+      this.lastMsgs = [];
+    }
+    return ret;
+  }
+
+  step(): StepResult {
+    if (!this.loaded || this.cpu.keyboard !== 0) {
+      return { status: this.runStatus(), messages: this.messages() };
+    }
+    if (this.cpu.status === HALTED) {
+      this.lastMsgs = [];
+    }
+    this.cycle();
+    return { status: this.runStatus(), messages: this.messages() };
+  }
+
+  stepN(n: number): StepResult {
+    if (!this.loaded || this.cpu.keyboard !== 0) {
+      return { status: this.runStatus(), messages: this.messages() };
+    }
+    if (n < 1) n = 1;
+    if (this.cpu.status === HALTED) {
+      this.lastMsgs = [];
+    }
+    let status = 0;
+    for (let i = 0; i < n - 1; i++) {
+      status = this.cycle();
+      if (status !== 0) break;
+    }
+    if (status === 0) {
+      this.cycle();
+    }
+    return { status: this.runStatus(), messages: this.messages() };
+  }
+
+  runTo(maxCycles: number): RunResult {
+    if (!this.loaded) {
+      return { cycles: 0, status: this.runStatus(), stoppedBy: 'error', messages: this.messages() };
+    }
+    if (this.cpu.keyboard !== 0) {
+      return { cycles: 0, status: this.runStatus(), stoppedBy: 'input', messages: this.messages() };
+    }
+    if (maxCycles < 1) maxCycles = 1;
+    if (this.cpu.status === HALTED) {
+      this.lastMsgs = [];
+    }
+    let lapsed = 0;
+    let status = 0;
+    let stopped: StoppedBy | '' = '';
+    while (true) {
+      lapsed++;
+      status = this.cycle();
+      if (status !== 0) break;
+      if (!(this.stalls !== 0 || ((this.cpu.cstat[this.cpu.PC] & 1) === 0 && this.cpu.status !== HALTED))) {
+        break;
+      }
+      if (lapsed >= maxCycles) {
+        stopped = 'limit';
+        break;
+      }
+    }
+    this.restart = status === WAITING_FOR_INPUT;
+    if (stopped === '') {
+      if (status === WAITING_FOR_INPUT) {
+        stopped = 'input';
+      } else if (status === HALTED || this.cpu.status === HALTED) {
+        stopped = 'halted';
+      } else {
+        stopped = 'breakpoint';
+      }
+    }
+    return {
+      cycles: lapsed,
+      status: this.runStatus(),
+      stoppedBy: stopped,
+      messages: this.messages(),
+    };
+  }
+
+  sendInput(text: string): OkResult {
+    if (this.cpu.keyboard === 0) {
+      throw new Error('not waiting for input');
+    }
+    const keys: number[] = [];
+    for (let i = 0; i < text.length; i++) {
+      keys.push(text.charCodeAt(i));
+    }
+    keys.push(13); // Enter
+    for (const nChar of keys) {
+      if (this.cpu.keyboard === 0) break;
+      if (this.cpu.keyboard === 2) { // just take one character, do not echo
+        this.cpu.mm[8] = nChar & 0xff;
+        this.cpu.keyboard = 0;
+      }
+      if (this.cpu.keyboard === 1) {
+        if (nChar === 13) {
+          const ioStr = new TextDecoder().decode(new Uint8Array(this.ioLine));
+          let v = 0n;
+          if (ioStr.includes('.')) {
+            v = u64(cAtof(ioStr));
+          } else {
+            v = BigInt.asUintN(64, cAtoi64(ioStr));
+          }
+          unpack(v, this.cpu.mm, 8);
+          this.ioLine = [];
+          const combined = new Uint8Array(this.cpu.Terminal.length + 1);
+          combined.set(this.cpu.Terminal);
+          combined[this.cpu.Terminal.length] = 10;
+          this.cpu.Terminal = combined;
+          this.cpu.keyboard = 0;
+        } else if (nChar === 8) { // backspace
+          if (this.ioLine.length > 0) {
+            this.ioLine.pop();
+            if (this.cpu.Terminal.length > 0) {
+              this.cpu.Terminal = this.cpu.Terminal.subarray(0, this.cpu.Terminal.length - 1);
+            }
+            this.cpu.ncols--;
+          }
+        } else {
+          this.ioLine.push(nChar);
+          const combined = new Uint8Array(this.cpu.Terminal.length + 1);
+          combined.set(this.cpu.Terminal);
+          combined[this.cpu.Terminal.length] = nChar;
+          this.cpu.Terminal = combined;
+          this.cpu.ncols++;
+        }
+      }
+    }
+    return { ok: true };
+  }
+
+  toggleBreakpoint(addr: number): OkResult {
+    const a = addr & ~3;
+    if (a >= this.cpu.cstat.length) {
+      return { ok: true };
+    }
+    if ((this.cpu.cstat[a] & 1) === 0) {
+      this.cpu.cstat[a] |= 1;
+    } else {
+      this.cpu.cstat[a] &= 0xfe;
+    }
+    return { ok: true };
+  }
+
+  setReg(i: number, hex: string | bigint): OkResult {
+    const v = typeof hex === 'string' ? BigInt('0x' + hex) : hex;
+    if (i <= 0 || i > 31 || this.cpu.rreg[i].source !== fROM_REGISTER) {
+      return { ok: false };
+    }
+    this.cpu.rreg[i].val = BigInt.asUintN(64, v);
+    this.cpu.wreg[i].val = BigInt.asUintN(64, v);
+    return { ok: true };
+  }
+
+  setFReg(i: number, f: number): OkResult {
+    if (i < 0 || i > 31 || this.cpu.rreg[i + 32].source !== fROM_REGISTER) {
+      return { ok: false };
+    }
+    const val = u64(f);
+    this.cpu.rreg[i + 32].val = val;
+    this.cpu.wreg[i + 32].val = val;
+    return { ok: true };
+  }
+
+  setMem(addr: number, hex: string | bigint): OkResult {
+    const a = addr & ~7;
+    if (a + 8 > this.cpu.data.length) {
+      return { ok: false };
+    }
+    const v = typeof hex === 'string' ? BigInt('0x' + hex) : hex;
+    unpack(v, this.cpu.data, a);
+    for (let i = 0; i < 8; i++) {
+      this.cpu.dstat[a + i] = wRITTEN;
+    }
+    return { ok: true };
+  }
+
+  setMemDouble(addr: number, f: number): OkResult {
+    return this.setMem(addr, u64(f));
+  }
+
+  mnem(addr: number): string {
+    const idx = Math.floor(addr / 4);
+    if (idx < this.mnemonic.length) {
+      return this.mnemonic[idx];
+    }
+    return '';
+  }
+
+  program(): ProgramView {
+    return getProgramView(this);
+  }
+
+  snapshot(): SnapshotView {
+    return getSnapshotView(this);
+  }
+}

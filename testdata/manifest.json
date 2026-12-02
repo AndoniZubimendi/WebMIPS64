@@ -1,0 +1,765 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "isa/int_arith.default",
+      "program": "testdata/programs/isa/int_arith.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "isa/int_arith.smallmem",
+      "program": "testdata/programs/isa/int_arith.s",
+      "flags": [
+        "--codebits",
+        "8",
+        "--databits",
+        "4"
+      ],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "isa/int_arith.bigmem",
+      "program": "testdata/programs/isa/int_arith.s",
+      "flags": [
+        "--codebits",
+        "13",
+        "--databits",
+        "11"
+      ],
+      "input": null,
+      "max": 5000
+    },
+    {
+      "name": "isa/shifts.default",
+      "program": "testdata/programs/isa/shifts.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "isa/set.default",
+      "program": "testdata/programs/isa/set.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "isa/muldiv.default",
+      "program": "testdata/programs/isa/muldiv.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "isa/mov_cond.default",
+      "program": "testdata/programs/isa/mov_cond.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "isa/logic_imm.default",
+      "program": "testdata/programs/isa/logic_imm.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "memory/widths.default",
+      "program": "testdata/programs/memory/widths.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "fp/arith.default",
+      "program": "testdata/programs/fp/arith.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "fp/arith.lat_min",
+      "program": "testdata/programs/fp/arith.s",
+      "flags": [
+        "--add",
+        "2",
+        "--mul",
+        "2",
+        "--div",
+        "10"
+      ],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "fp/arith.lat_max",
+      "program": "testdata/programs/fp/arith.s",
+      "flags": [
+        "--add",
+        "8",
+        "--mul",
+        "8",
+        "--div",
+        "30"
+      ],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "fp/compare.default",
+      "program": "testdata/programs/fp/compare.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "fp/convert.default",
+      "program": "testdata/programs/fp/convert.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "control/branch_basic.default",
+      "program": "testdata/programs/control/branch_basic.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "control/branch_basic.delay",
+      "program": "testdata/programs/control/branch_basic.s",
+      "flags": [
+        "--delayslot",
+        "1"
+      ],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "control/delay_slot.off",
+      "program": "testdata/programs/control/delay_slot.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "control/delay_slot.on",
+      "program": "testdata/programs/control/delay_slot.s",
+      "flags": [
+        "--delayslot",
+        "1"
+      ],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "control/calls_nested.default",
+      "program": "testdata/programs/control/calls_nested.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "control/calls_nested.delay",
+      "program": "testdata/programs/control/calls_nested.s",
+      "flags": [
+        "--delayslot",
+        "1"
+      ],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "control/jalr.default",
+      "program": "testdata/programs/control/jalr.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "control/jalr.delay",
+      "program": "testdata/programs/control/jalr.s",
+      "flags": [
+        "--delayslot",
+        "1"
+      ],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "control/btb_loop.default",
+      "program": "testdata/programs/control/btb_loop.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "control/btb_loop.btb",
+      "program": "testdata/programs/control/btb_loop.s",
+      "flags": [
+        "--btb",
+        "1"
+      ],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "control/btb_loop.btb_nofwd",
+      "program": "testdata/programs/control/btb_loop.s",
+      "flags": [
+        "--btb",
+        "1",
+        "--forwarding",
+        "0"
+      ],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "hazards/raw_load_use.fwd",
+      "program": "testdata/programs/hazards/raw_load_use.s",
+      "flags": [
+        "--forwarding",
+        "1"
+      ],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "hazards/raw_load_use.nofwd",
+      "program": "testdata/programs/hazards/raw_load_use.s",
+      "flags": [
+        "--forwarding",
+        "0"
+      ],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "hazards/waw_dmul_load.fwd",
+      "program": "testdata/programs/hazards/waw_dmul_load.s",
+      "flags": [
+        "--forwarding",
+        "1"
+      ],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "hazards/waw_dmul_load.nofwd",
+      "program": "testdata/programs/hazards/waw_dmul_load.s",
+      "flags": [
+        "--forwarding",
+        "0"
+      ],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "hazards/id_wb_overlap.fwd",
+      "program": "testdata/programs/hazards/id_wb_overlap.s",
+      "flags": [
+        "--forwarding",
+        "1"
+      ],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "hazards/id_wb_overlap.nofwd",
+      "program": "testdata/programs/hazards/id_wb_overlap.s",
+      "flags": [
+        "--forwarding",
+        "0"
+      ],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "hazards/structural_fp.default",
+      "program": "testdata/programs/hazards/structural_fp.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "errors/overflow_dadd.default",
+      "program": "testdata/programs/errors/overflow_dadd.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "errors/overflow_daddi.default",
+      "program": "testdata/programs/errors/overflow_daddi.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "errors/overflow_dsub.default",
+      "program": "testdata/programs/errors/overflow_dsub.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "errors/div_zero.default",
+      "program": "testdata/programs/errors/div_zero.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "errors/divu_zero.default",
+      "program": "testdata/programs/errors/divu_zero.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "errors/misaligned_load.default",
+      "program": "testdata/programs/errors/misaligned_load.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "errors/misaligned_store.default",
+      "program": "testdata/programs/errors/misaligned_store.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "errors/misaligned_half.default",
+      "program": "testdata/programs/errors/misaligned_half.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "errors/bad_data_addr.default",
+      "program": "testdata/programs/errors/bad_data_addr.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "errors/bad_code_addr.default",
+      "program": "testdata/programs/errors/bad_code_addr.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "errors/uninitialized.default",
+      "program": "testdata/programs/errors/uninitialized.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "errors/fp_div_zero.default",
+      "program": "testdata/programs/errors/fp_div_zero.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "errors/delay_slot_unpredictable.delay",
+      "program": "testdata/programs/errors/delay_slot_unpredictable.s",
+      "flags": [
+        "--delayslot",
+        "1"
+      ],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "parser/local_labels.default",
+      "program": "testdata/programs/parser/local_labels.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "parser/global_directive.default",
+      "program": "testdata/programs/parser/global_directive.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "parser/directives.default",
+      "program": "testdata/programs/parser/directives.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "parser/errors/bad_mnemonic.default",
+      "program": "testdata/programs/parser/errors/bad_mnemonic.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "parser/errors/bad_operand.default",
+      "program": "testdata/programs/parser/errors/bad_operand.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "parser/errors/undefined_label.default",
+      "program": "testdata/programs/parser/errors/undefined_label.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "parser/errors/duplicate_label.default",
+      "program": "testdata/programs/parser/errors/duplicate_label.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "parser/errors/bad_global.default",
+      "program": "testdata/programs/parser/errors/bad_global.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "io/terminal_output.default",
+      "program": "testdata/programs/io/terminal_output.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "io/terminal_clear_text.default",
+      "program": "testdata/programs/io/terminal_clear_text.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "io/terminal_clear_graphics.default",
+      "program": "testdata/programs/io/terminal_clear_graphics.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "io/terminal_input_int.positive",
+      "program": "testdata/programs/io/terminal_input_int.s",
+      "flags": [],
+      "input": "testdata/inputs/terminal_int.txt",
+      "max": 2000
+    },
+    {
+      "name": "io/terminal_input_int.negative",
+      "program": "testdata/programs/io/terminal_input_int.s",
+      "flags": [],
+      "input": "testdata/inputs/terminal_int_negative.txt",
+      "max": 2000
+    },
+    {
+      "name": "io/terminal_input_double.default",
+      "program": "testdata/programs/io/terminal_input_double.s",
+      "flags": [],
+      "input": "testdata/inputs/terminal_double.txt",
+      "max": 2000
+    },
+    {
+      "name": "io/terminal_input_char.default",
+      "program": "testdata/programs/io/terminal_input_char.s",
+      "flags": [],
+      "input": "testdata/inputs/terminal_char.txt",
+      "max": 2000
+    },
+    {
+      "name": "io/graphics.default",
+      "program": "testdata/programs/io/graphics.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "examples/hola.summary",
+      "program": "testdata/programs/examples/hola.s",
+      "flags": [
+        "--summary"
+      ],
+      "input": null,
+      "max": 500000
+    },
+    {
+      "name": "examples/suma.summary",
+      "program": "testdata/programs/examples/suma.s",
+      "flags": [
+        "--summary"
+      ],
+      "input": null,
+      "max": 500000
+    },
+    {
+      "name": "examples/impares.summary",
+      "program": "testdata/programs/examples/impares.s",
+      "flags": [
+        "--summary"
+      ],
+      "input": null,
+      "max": 500000
+    },
+    {
+      "name": "examples/factorial.summary",
+      "program": "testdata/programs/examples/factorial.s",
+      "flags": [
+        "--summary"
+      ],
+      "input": null,
+      "max": 500000
+    },
+    {
+      "name": "examples/gcd.summary",
+      "program": "testdata/programs/examples/gcd.s",
+      "flags": [
+        "--summary"
+      ],
+      "input": null,
+      "max": 500000
+    },
+    {
+      "name": "examples/ordenar.summary",
+      "program": "testdata/programs/examples/ordenar.s",
+      "flags": [
+        "--summary"
+      ],
+      "input": null,
+      "max": 500000
+    },
+    {
+      "name": "examples/hailstone.summary",
+      "program": "testdata/programs/examples/hailstone.s",
+      "flags": [
+        "--summary"
+      ],
+      "input": null,
+      "max": 500000
+    },
+    {
+      "name": "examples/war.summary",
+      "program": "testdata/programs/examples/war.s",
+      "flags": [
+        "--summary"
+      ],
+      "input": null,
+      "max": 500000
+    },
+    {
+      "name": "examples/stall.summary",
+      "program": "testdata/programs/examples/stall.s",
+      "flags": [
+        "--summary"
+      ],
+      "input": null,
+      "max": 500000
+    },
+    {
+      "name": "examples/ilp.summary",
+      "program": "testdata/programs/examples/ilp.s",
+      "flags": [
+        "--summary"
+      ],
+      "input": null,
+      "max": 500000
+    },
+    {
+      "name": "examples/daxpy.summary",
+      "program": "testdata/programs/examples/daxpy.s",
+      "flags": [
+        "--summary"
+      ],
+      "input": null,
+      "max": 500000
+    },
+    {
+      "name": "examples/tux.summary",
+      "program": "testdata/programs/examples/tux.s",
+      "flags": [
+        "--summary"
+      ],
+      "input": null,
+      "max": 500000
+    },
+    {
+      "name": "examples/eco.summary",
+      "program": "testdata/programs/examples/eco.s",
+      "flags": [
+        "--summary"
+      ],
+      "input": "testdata/inputs/terminal_int.txt",
+      "max": 500000
+    },
+    {
+      "name": "examples/impares.nofwd",
+      "program": "testdata/programs/examples/impares.s",
+      "flags": [
+        "--summary",
+        "--forwarding",
+        "0"
+      ],
+      "input": null,
+      "max": 500000
+    },
+    {
+      "name": "examples/impares.btb",
+      "program": "testdata/programs/examples/impares.s",
+      "flags": [
+        "--summary",
+        "--btb",
+        "1"
+      ],
+      "input": null,
+      "max": 500000
+    },
+    {
+      "name": "examples/factorial.nofwd",
+      "program": "testdata/programs/examples/factorial.s",
+      "flags": [
+        "--summary",
+        "--forwarding",
+        "0"
+      ],
+      "input": null,
+      "max": 500000
+    },
+    {
+      "name": "examples/daxpy.nofwd",
+      "program": "testdata/programs/examples/daxpy.s",
+      "flags": [
+        "--summary",
+        "--forwarding",
+        "0"
+      ],
+      "input": null,
+      "max": 500000
+    },
+    {
+      "name": "parser/register_names.default",
+      "program": "testdata/programs/parser/register_names.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "parser/strings.default",
+      "program": "testdata/programs/parser/strings.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "io/terminal_unsigned.default",
+      "program": "testdata/programs/io/terminal_unsigned.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "io/graphics_oob.default",
+      "program": "testdata/programs/io/graphics_oob.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "parser/errors/org_backwards.default",
+      "program": "testdata/programs/parser/errors/org_backwards.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "parser/errors/align_invalid.default",
+      "program": "testdata/programs/parser/errors/align_invalid.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "parser/errors/space_too_large.default",
+      "program": "testdata/programs/parser/errors/space_too_large.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "parser/errors/imm_range.default",
+      "program": "testdata/programs/parser/errors/imm_range.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "parser/errors/bad_register.default",
+      "program": "testdata/programs/parser/errors/bad_register.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "parser/errors/halt_operand.default",
+      "program": "testdata/programs/parser/errors/halt_operand.s",
+      "flags": [],
+      "input": null,
+      "max": 2000
+    },
+    {
+      "name": "examples/impares.delay",
+      "program": "testdata/programs/examples/impares.s",
+      "flags": [
+        "--summary",
+        "--delayslot",
+        "1"
+      ],
+      "input": null,
+      "max": 500000
+    },
+    {
+      "name": "examples/impares.btb_nofwd",
+      "program": "testdata/programs/examples/impares.s",
+      "flags": [
+        "--summary",
+        "--btb",
+        "1",
+        "--forwarding",
+        "0"
+      ],
+      "input": null,
+      "max": 500000
+    },
+    {
+      "name": "examples/impares.delay_nofwd",
+      "program": "testdata/programs/examples/impares.s",
+      "flags": [
+        "--summary",
+        "--delayslot",
+        "1",
+        "--forwarding",
+        "0"
+      ],
+      "input": null,
+      "max": 500000
+    }
+  ]
+}

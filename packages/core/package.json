@@ -1,0 +1,17 @@
+{
+  "name": "@webmips64/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./asm": "./src/asm.ts",
+    "./history": "./src/history.ts",
+    "./view": "./src/view.ts",
+    "./trace": "./src/trace.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  }
+}
