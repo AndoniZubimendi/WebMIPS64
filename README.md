@@ -5,6 +5,15 @@ Simulador educativo de MIPS64 para navegador, basado en el motor de
 [tsmips64](../tsmips64/). La interfaz toma como referencia visual a
 [Vonsim](https://vonsim.github.io/), usado también en la misma cátedra.
 
+## Demo pública
+
+Cuando GitHub Pages termine de desplegar:
+
+**https://andonizubimendi.github.io/WebMIPS64/**
+
+Se publica automáticamente desde `main` con GitHub Actions
+(`.github/workflows/pages.yml`). El build usa la base `/WebMIPS64/`.
+
 ## Estado
 
 - **Core TypeScript funcionando** en `packages/core/`.
@@ -20,6 +29,7 @@ Documentación:
 - [Relevamiento y estudio de factibilidad](docs/RELEVAMIENTO.md)
 - [Diseño de soporte móvil](docs/MOVIL.md)
 - [Rendimiento y dispositivos de gama media](docs/RENDIMIENTO.md)
+- [Publicación en GitHub Pages](docs/DEPLOY.md)
 - [Cobertura del corpus de pruebas](testdata/COVERAGE.md)
 - [Oráculo de comportamiento](tools/oracle/README.md)
 - [Core TypeScript](packages/core/README.md)

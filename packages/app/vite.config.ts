@@ -3,8 +3,11 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 const workspaceRoot = fileURLToPath(new URL('../..', import.meta.url));
+// GitHub Pages sirve el proyecto en /WebMIPS64/. En desarrollo usamos /.
+const base = process.env.VITE_BASE ?? '/';
 
 export default defineConfig({
+  base,
   plugins: [react()],
   server: {
     host: '0.0.0.0',
