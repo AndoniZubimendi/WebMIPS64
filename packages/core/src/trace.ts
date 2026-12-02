@@ -60,13 +60,21 @@ function escapeC(bytes: Uint8Array): string {
   let out = '';
   for (const c of bytes) {
     switch (c) {
-      case 10: out += '\\n'; break;
-      case 92: out += '\\\\'; break;
-      case 34: out += '\\"'; break;
-      case 9: out += '\\t'; break;
+      case 10:
+        out += '\\n';
+        break;
+      case 92:
+        out += '\\\\';
+        break;
+      case 34:
+        out += '\\"';
+        break;
+      case 9:
+        out += '\\t';
+        break;
       default:
         if (c < 0x20 || c >= 0x7f) {
-          out += '\\x' + c.toString(16).padStart(2, '0');
+          out += `\\x${c.toString(16).padStart(2, '0')}`;
         } else {
           out += String.fromCharCode(c);
         }
@@ -165,9 +173,9 @@ function writeHeader(sim: Sim, cfg: Config, out: string[]): void {
   out.push('WEBMIPS64-TRACE 1\n');
   out.push(
     `CFG codebits=${cfg.codeBits} databits=${cfg.dataBits} add=${cfg.addLatency} ` +
-    `mul=${cfg.mulLatency} div=${cfg.divLatency} forwarding=${cfg.forwarding ? 1 : 0} ` +
-    `delayslot=${cfg.delaySlot ? 1 : 0} btb=${cfg.btb ? 1 : 0} ` +
-    `registersasnumbers=${cfg.registersAsNumbers ? 1 : 0}\n`
+      `mul=${cfg.mulLatency} div=${cfg.divLatency} forwarding=${cfg.forwarding ? 1 : 0} ` +
+      `delayslot=${cfg.delaySlot ? 1 : 0} btb=${cfg.btb ? 1 : 0} ` +
+      `registersasnumbers=${cfg.registersAsNumbers ? 1 : 0}\n`,
   );
   out.push(`CODE ${bytesToHex(cpu.code)}\n`);
   out.push(`CSTAT ${bytesToHex(cpu.cstat)}\n`);
@@ -202,22 +210,23 @@ function writeCycle(sim: Sim, out: string[], messages: Message[]): void {
 
   out.push(
     `C ${sim.cycles} STATE ${state} CPU ${cpu.status} PC ${toHex32(cpu.PC)} ` +
-    `FCC ${cpu.fp_cc ? 1 : 0}\n`
+      `FCC ${cpu.fp_cc ? 1 : 0}\n`,
   );
 
   let rLine = 'R';
   for (let i = 0; i < 64; i++) {
     rLine += ` ${toHex64(cpu.rreg[i].val)}:${cpu.rreg[i].source}`;
   }
-  out.push(rLine + '\n');
+  out.push(`${rLine}\n`);
 
   let wLine = 'W';
   for (let i = 0; i < 64; i++) {
     wLine += ` ${toHex64(cpu.wreg[i].val)}:${cpu.wreg[i].source}`;
   }
-  out.push(wLine + '\n');
+  out.push(`${wLine}\n`);
 
-  let pLine = `P IF ${stage(pipe.active, cpu.PC)} ID ${stage(pipe.if_id.active, pipe.if_id.IR)} ` +
+  let pLine =
+    `P IF ${stage(pipe.active, cpu.PC)} ID ${stage(pipe.if_id.active, pipe.if_id.IR)} ` +
     `EX ${stage(pipe.integer.active, pipe.integer.IR)} A `;
   for (let i = 0; i < sim.ADD_LATENCY; i++) {
     if (i > 0) pLine += ';';
@@ -228,15 +237,16 @@ function writeCycle(sim: Sim, out: string[], messages: Message[]): void {
     if (i > 0) pLine += ';';
     pLine += stage(pipe.m[i].active, pipe.m[i].IR);
   }
-  pLine += ` DIV ${stage(pipe.div.active, pipe.div.IR)} ` +
+  pLine +=
+    ` DIV ${stage(pipe.div.active, pipe.div.IR)} ` +
     `MEM ${stage(pipe.ex_mem.active, pipe.ex_mem.IR)} ` +
     `WB ${stage(pipe.mem_wb.active, pipe.mem_wb.IR)}\n`;
   out.push(pLine);
 
   out.push(
     `S ${sim.cycles} ${sim.instructions} ${sim.loads} ${sim.stores} ` +
-    `${sim.rawStalls} ${sim.wawStalls} ${sim.warStalls} ${sim.structuralStalls} ` +
-    `${sim.branchTakenStalls} ${sim.branchMispredictStalls}\n`
+      `${sim.rawStalls} ${sim.wawStalls} ${sim.warStalls} ${sim.structuralStalls} ` +
+      `${sim.branchTakenStalls} ${sim.branchMispredictStalls}\n`,
   );
 
   for (const message of messages) writeEvent(out, message);
@@ -245,7 +255,7 @@ function writeCycle(sim: Sim, out: string[], messages: Message[]): void {
   out.push(`MMH ${toHex32(fnvBytes(cpu.mm))}\n`);
   out.push(
     `MEMH ${toHex32(fnvBytes(cpu.code))} ${toHex32(fnvBytes(cpu.data))} ` +
-    `${toHex32(fnvBytes(cpu.dstat))} ${toHex32(fnvWords(cpu.screen))}\n`
+      `${toHex32(fnvBytes(cpu.dstat))} ${toHex32(fnvWords(cpu.screen))}\n`,
   );
 }
 
@@ -264,11 +274,12 @@ export function trace(sim: Sim, inputList: string[] = [], options: TraceOptions 
     if (!summary) writeCycle(sim, out, lastMessages);
 
     if (ret === WAITING_FOR_INPUT) {
-      if (inputs.length === 0) {
+      const nextInput = inputs.shift();
+      if (nextInput === undefined) {
         out.push('INPUT EOF\n');
         break;
       }
-      sim.sendInput(inputs.shift()!);
+      sim.sendInput(nextInput);
     }
   }
 
@@ -282,7 +293,7 @@ export function traceSource(
   source: string,
   cfg: Config,
   inputList: string[] = [],
-  options: TraceOptions = {}
+  options: TraceOptions = {},
 ): string {
   const sim = new Sim(cfg);
   const errors = sim.load(source);
@@ -290,9 +301,9 @@ export function traceSource(
     const out = ['WEBMIPS64-TRACE 1\n'];
     out.push(
       `CFG codebits=${cfg.codeBits} databits=${cfg.dataBits} add=${cfg.addLatency} ` +
-      `mul=${cfg.mulLatency} div=${cfg.divLatency} forwarding=${cfg.forwarding ? 1 : 0} ` +
-      `delayslot=${cfg.delaySlot ? 1 : 0} btb=${cfg.btb ? 1 : 0} ` +
-      `registersasnumbers=${cfg.registersAsNumbers ? 1 : 0}\n`
+        `mul=${cfg.mulLatency} div=${cfg.divLatency} forwarding=${cfg.forwarding ? 1 : 0} ` +
+        `delayslot=${cfg.delaySlot ? 1 : 0} btb=${cfg.btb ? 1 : 0} ` +
+        `registersasnumbers=${cfg.registersAsNumbers ? 1 : 0}\n`,
     );
     out.push('ASM ERR\n');
     for (const error of errors) {

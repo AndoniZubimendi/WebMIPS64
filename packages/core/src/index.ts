@@ -10,10 +10,10 @@ export * from './memory';
 export * from './pipeline';
 export * from './protocol';
 export * from './sim';
+export type { TraceOptions } from './trace';
+export { trace, traceSource } from './trace';
 export * from './types';
 export * from './utils';
-export { trace, traceSource } from './trace';
-export type { TraceOptions } from './trace';
 
 // `asm`, `history` and `view` se exportan por subpath para evitar colisiones
 // de nombres con los tipos de la API pública (AsmError, RegView, etc.).

@@ -6,7 +6,7 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as zlib from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG, type Config } from './api-types';
+import { type Config, DEFAULT_CONFIG } from './api-types';
 import { traceSource } from './trace';
 
 interface ManifestCase {
@@ -36,16 +36,35 @@ function configFromFlags(flags: string[]): { cfg: Config; summary: boolean } {
     }
     const value = flags[++i];
     switch (flag) {
-      case '--codebits': cfg.codeBits = Number(value); break;
-      case '--databits': cfg.dataBits = Number(value); break;
-      case '--add': cfg.addLatency = Number(value); break;
-      case '--mul': cfg.mulLatency = Number(value); break;
-      case '--div': cfg.divLatency = Number(value); break;
-      case '--forwarding': cfg.forwarding = value !== '0'; break;
-      case '--delayslot': cfg.delaySlot = value !== '0'; break;
-      case '--btb': cfg.btb = value !== '0'; break;
-      case '--registernumbers': cfg.registersAsNumbers = value !== '0'; break;
-      default: throw new Error(`flag desconocida: ${flag}`);
+      case '--codebits':
+        cfg.codeBits = Number(value);
+        break;
+      case '--databits':
+        cfg.dataBits = Number(value);
+        break;
+      case '--add':
+        cfg.addLatency = Number(value);
+        break;
+      case '--mul':
+        cfg.mulLatency = Number(value);
+        break;
+      case '--div':
+        cfg.divLatency = Number(value);
+        break;
+      case '--forwarding':
+        cfg.forwarding = value !== '0';
+        break;
+      case '--delayslot':
+        cfg.delaySlot = value !== '0';
+        break;
+      case '--btb':
+        cfg.btb = value !== '0';
+        break;
+      case '--registernumbers':
+        cfg.registersAsNumbers = value !== '0';
+        break;
+      default:
+        throw new Error(`flag desconocida: ${flag}`);
     }
   }
   return { cfg, summary };
@@ -60,13 +79,13 @@ function readInputLines(relative: string | null): string[] {
 }
 
 function goldenPath(name: string): string {
-  return path.join(projectRoot, 'testdata', 'golden', name.replace(/\//g, '__') + '.trace.gz');
+  return path.join(projectRoot, 'testdata', 'golden', `${name.replace(/\//g, '__')}.trace.gz`);
 }
 
 function shorten(line: string | undefined, max = 160): string {
   if (line === undefined) return '<EOF>';
   if (line.length <= max) return JSON.stringify(line);
-  return JSON.stringify(line.slice(0, max)) + `… (${line.length} chars)`;
+  return `${JSON.stringify(line.slice(0, max))}… (${line.length} chars)`;
 }
 
 function firstDifference(want: string, got: string): string {
@@ -83,7 +102,7 @@ function firstDifference(want: string, got: string): string {
 
 describe('paridad con el oráculo de QtMips64', () => {
   const manifest = JSON.parse(
-    fs.readFileSync(path.join(projectRoot, 'testdata', 'manifest.json'), 'utf8')
+    fs.readFileSync(path.join(projectRoot, 'testdata', 'manifest.json'), 'utf8'),
   ) as Manifest;
 
   it('compara todas las trazas de ejecución', () => {
@@ -109,7 +128,8 @@ describe('paridad con el oráculo de QtMips64', () => {
           continue;
         }
         const wantLines = [...want.matchAll(/line (\d+)/g)].map((m) => m[1]).sort();
-        const gotLines = got.split('\n')
+        const gotLines = got
+          .split('\n')
           .filter((l) => l.startsWith('ERR '))
           .map((l) => l.split(' ')[1])
           .sort();

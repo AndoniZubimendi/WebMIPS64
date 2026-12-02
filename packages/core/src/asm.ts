@@ -3,6 +3,8 @@
 //
 // Two-pass MIPS64 assembler, ported from the original WinMIPS64 assembler (asm.cpp).
 
+import { u64 } from './int64';
+import { unpack, unpack16, unpack32 } from './memory';
 import {
   b_TYPE,
   f_TYPE,
@@ -11,10 +13,10 @@ import {
   m_TYPE,
   maxLine,
   r_TYPE,
+  type SymbolEntry,
   segCODE,
   segDATA,
   sTEP,
-  type SymbolEntry,
   symTabSize,
   tBC,
   tBRANCH,
@@ -41,9 +43,9 @@ import {
 import {
   alignment,
   at,
-  cToLower,
   codes,
   compare,
+  cToLower,
   delimiter,
   eatwhite,
   fgetreg,
@@ -58,8 +60,6 @@ import {
   skip,
   skipover,
 } from './utils';
-import { u64 } from './int64';
-import { unpack, unpack16, unpack32 } from './memory';
 
 export const directives: readonly string[] = [
   '.space',
@@ -159,7 +159,11 @@ export function cstrN(b: Uint8Array, p: number, n: number): string {
   return new TextDecoder().decode(new Uint8Array(out));
 }
 
-export function mygets(src: Uint8Array, pos: { val: number }, max: number): [Uint8Array | null, number] {
+export function mygets(
+  src: Uint8Array,
+  pos: { val: number },
+  max: number,
+): [Uint8Array | null, number] {
   const line: number[] = [];
   let i = 0;
   let ch = 0;
@@ -244,7 +248,8 @@ export function directive(s: AssemblerState, pass: number, b: Uint8Array, ptrIn:
   const bb = new Uint8Array(8);
   const line = s.currentLine || cstr(b, 0);
 
-  if (ptr === nilp || at(b, ptr) !== 46) { // '.'
+  if (ptr === nilp || at(b, ptr) !== 46) {
+    // '.'
     return false;
   }
   let k = 0;
@@ -290,7 +295,8 @@ export function directive(s: AssemblerState, pass: number, b: Uint8Array, ptrIn:
       return true;
 
     case 5: // .ascii
-    case 1: { // .asciiz
+    case 1: {
+      // .asciiz
       if (k === 5) {
         zero = false;
       }
@@ -301,24 +307,31 @@ export function directive(s: AssemblerState, pass: number, b: Uint8Array, ptrIn:
       if (ptr === nilp) {
         return true;
       }
-      if (at(b, ptr) !== 34 && at(b, ptr) !== 39) { // '"' && '\''
+      if (at(b, ptr) !== 34 && at(b, ptr) !== 39) {
+        // '"' && '\''
         return true;
       }
       const sc = at(b, ptr);
       ptr++;
       const bytes: number[] = [];
       while (at(b, ptr) !== sc) {
-        if (delimiter(at(b, ptr)) === 1) { // dENDLINE
+        if (delimiter(at(b, ptr)) === 1) {
+          // dENDLINE
           return false;
         }
         let ch = at(b, ptr++);
-        if (ch === 92) { // '\\'
+        if (ch === 92) {
+          // '\\'
           if (delimiter(at(b, ptr)) === 1) return false;
           const escaped = at(b, ptr++);
-          if (escaped === 110) ch = 10; // 'n'
-          else if (escaped === 116) ch = 9; // 't'
-          else if (escaped === 114) ch = 13; // 'r'
-          else if (escaped === 48) ch = 0; // '0'
+          if (escaped === 110)
+            ch = 10; // 'n'
+          else if (escaped === 116)
+            ch = 9; // 't'
+          else if (escaped === 114)
+            ch = 13; // 'r'
+          else if (escaped === 48)
+            ch = 0; // '0'
           else ch = escaped;
         }
         bytes.push(ch);
@@ -361,7 +374,8 @@ export function directive(s: AssemblerState, pass: number, b: Uint8Array, ptrIn:
     case 12: // .double
     case 10: // .word32
     case 11: // .word16
-    case 4: { // .byte
+    case 4: {
+      // .byte
       if (s.CODEORDATA === segCODE) {
         return false;
       }
@@ -443,7 +457,7 @@ export function directive(s: AssemblerState, pass: number, b: Uint8Array, ptrIn:
               }
               break;
             case 11:
-              unpack16((numObj.val & 0xffff) << 16 >> 16, bb);
+              unpack16(((numObj.val & 0xffff) << 16) >> 16, bb);
               for (let i = 0; i < 2; i++) {
                 putData(s, bb[i]);
               }
@@ -561,15 +575,17 @@ export function firstPass(s: AssemblerState, b: Uint8Array): [number, string] {
       const raw = cstrN(b, ptr, l);
       const local = raw.startsWith('.');
       if (!local) s.scope = raw;
-      const name = local ? s.scope + ':' + raw : raw;
+      const name = local ? `${s.scope}:${raw}` : raw;
       const sym = new TextEncoder().encode(name);
       const same = (a: Uint8Array, c: Uint8Array): boolean => {
         if (a.length !== c.length) return false;
         for (let i = 0; i < a.length; i++) if (a[i] !== c[i]) return false;
         return true;
       };
-      if (s.codeTable.some((e) => same(e.symb, sym)) ||
-          s.dataTable.some((e) => same(e.symb, sym))) {
+      if (
+        s.codeTable.some((e) => same(e.symb, sym)) ||
+        s.dataTable.some((e) => same(e.symb, sym))
+      ) {
         return [1, 'duplicate_symbol'];
       }
       ptr += l;
@@ -595,7 +611,8 @@ export function firstPass(s: AssemblerState, b: Uint8Array): [number, string] {
   if (directive(s, 1, b, ptr)) {
     return [0, ''];
   }
-  if (at(b, ptr) === 46) { // '.'
+  if (at(b, ptr) === 46) {
+    // '.'
     return [1, 'bad_directive'];
   }
   return [1, 'bad_instruction'];
@@ -622,7 +639,8 @@ export function secondPass(s: AssemblerState, b: Uint8Array): [number, string] {
     if (l <= 0) break;
     const raw = cstrN(b, ptr, l);
     if (!raw.startsWith('.')) s.scope = raw;
-    while (at(b, ptr) !== 58) { // ':'
+    while (at(b, ptr) !== 58) {
+      // ':'
       ptr++;
     }
     ptr++;
@@ -704,7 +722,8 @@ export function secondPass(s: AssemblerState, b: Uint8Array): [number, string] {
       }
       if (badReg(rt)) break;
       if (!comma(44)) break; // ','
-      if (at(b, ptrObj.val) === 40) { // '('
+      if (at(b, ptrObj.val) === 40) {
+        // '('
         wObj.val = 0;
       } else if (!sym(getsym(s.dataTable, b, ptrObj, wObj, s.scope))) {
         break;
@@ -848,34 +867,34 @@ export function secondPass(s: AssemblerState, b: Uint8Array): [number, string] {
     switch (typ) {
       case i_TYPE:
         if (inRange(w, 0xffff)) {
-          codeWord = ((op | (urs << 21) | (urt << 16) | (w & 0xffff)) >>> 0);
+          codeWord = (op | (urs << 21) | (urt << 16) | (w & 0xffff)) >>> 0;
         } else {
           errored = true;
         }
         break;
       case r_TYPE:
         if (inRange(flags, 0x1f)) {
-          codeWord = ((op | (urs << 21) | (urt << 16) | (urd << 11) | (flags << 6)) >>> 0);
+          codeWord = (op | (urs << 21) | (urt << 16) | (urd << 11) | (flags << 6)) >>> 0;
         } else {
           errored = true;
         }
         break;
       case j_TYPE:
         if (inRange(w, 0x3ffffff)) {
-          codeWord = ((op | (w & 0x3ffffff)) >>> 0);
+          codeWord = (op | (w & 0x3ffffff)) >>> 0;
         } else {
           errored = true;
         }
         break;
       case f_TYPE:
-        codeWord = ((op | (urs << 11) | (urt << 16) | (urd << 6)) >>> 0);
+        codeWord = (op | (urs << 11) | (urt << 16) | (urd << 6)) >>> 0;
         break;
       case m_TYPE:
-        codeWord = ((op | (urt << 16) | (urd << 11)) >>> 0);
+        codeWord = (op | (urt << 16) | (urd << 11)) >>> 0;
         break;
       case b_TYPE:
         if (inRange(w, 0xffff)) {
-          codeWord = ((op | (w & 0xffff)) >>> 0);
+          codeWord = (op | (w & 0xffff)) >>> 0;
         } else {
           errored = true;
         }
@@ -954,7 +973,8 @@ export function openit(s: AssemblerState, srcText: string): [number, AsmError[]]
       break;
     }
     let code = '';
-    if (got === -1) { // something got chopped
+    if (got === -1) {
+      // something got chopped
       errors++;
       code = 'syntax';
     }
@@ -982,7 +1002,8 @@ export function openit(s: AssemblerState, srcText: string): [number, AsmError[]]
   };
   for (const { name, line } of s.declaredGlobals) {
     const bytes = new TextEncoder().encode(name);
-    const found = s.codeTable.some((e) => sameBytes(e.symb, bytes)) ||
+    const found =
+      s.codeTable.some((e) => sameBytes(e.symb, bytes)) ||
       s.dataTable.some((e) => sameBytes(e.symb, bytes));
     if (!found) {
       errors++;
@@ -1023,7 +1044,8 @@ export function openit(s: AssemblerState, srcText: string): [number, AsmError[]]
     // replace tabs with 2 spaces, pad with spaces to maxLine
     const lbArr: number[] = [];
     for (let i = 0; i < pre.length; i++) {
-      if (pre[i] === 9) { // '\t'
+      if (pre[i] === 9) {
+        // '\t'
         lbArr.push(32, 32);
       } else {
         lbArr.push(pre[i]);

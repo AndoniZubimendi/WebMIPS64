@@ -188,7 +188,14 @@ export interface DataWord {
   text: string;
 }
 
-export type HistCause = 'raw' | 'waw' | 'war' | 'structural' | 'branch_taken' | 'branch_mispredicted' | '';
+export type HistCause =
+  | 'raw'
+  | 'waw'
+  | 'war'
+  | 'structural'
+  | 'branch_taken'
+  | 'branch_mispredicted'
+  | '';
 
 export interface HistCell {
   stage: string; // "IF","ID","EX","A0".."A7","M0".."M7","DIV","MEM","WB",""
@@ -255,4 +262,3 @@ export interface LoadResult {
   ok: boolean;
   errors: AsmError[] | null;
 }
-

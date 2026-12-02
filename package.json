@@ -9,8 +9,15 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "check": "biome check .",
+    "check:write": "biome check --write .",
     "typecheck": "tsc -p packages/core/tsconfig.json --noEmit",
     "typecheck:app": "tsc -p packages/app/tsconfig.json --noEmit",
+    "typecheck:e2e": "tsc -p tsconfig.e2e.json --noEmit",
     "dev": "npm run dev -w @webmips64/app",
     "build:app": "npm run build -w @webmips64/app",
     "preview": "npm run preview -w @webmips64/app",
@@ -19,8 +26,9 @@
     "golden:check": "python3 tools/generate-golden.py --check"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^22.10.0",
-    "playwright-core": "^1.65.2",
     "typescript": "~5.9.3",
     "vitest": "^3.2.4"
   }

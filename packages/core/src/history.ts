@@ -222,7 +222,7 @@ export function updateHistory(
   pipe: Pipeline,
   cpu: Processor,
   res: Result,
-  cycles: number
+  cycles: number,
 ): void {
   for (let i = 0; i < h.n(); i++) {
     const previous = h.ir(i);

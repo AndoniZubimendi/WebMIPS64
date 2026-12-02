@@ -14,6 +14,11 @@ import {
   type StepStatus,
   type StoppedBy,
 } from './api-types';
+import { type AsmError, type AssemblerState, openit } from './asm';
+import { type FlatHist, type HistStore, histClear, UIHist, updateHistory } from './history';
+import { cAtof, cAtoi64, f64, formatCf, u64 } from './int64';
+import { initPipeline, initProcessor, pack, pack32, unpack } from './memory';
+import { clockTick } from './pipeline';
 import {
   BRANCH_MISPREDICTED_STALL,
   BRANCH_TAKEN_STALL,
@@ -25,11 +30,15 @@ import {
   DATA_ERR,
   DATA_MISALIGNED,
   DIVIDE_BY_ZERO,
+  type ExMEMReg,
   fROM_REGISTER,
   gSXY,
   HALTED,
+  type IdEXReg,
+  type IfIDReg,
   INTEGER_OVERFLOW,
   LOADS,
+  type MemWBReg,
   maxAddLatency,
   maxCodeBits,
   maxDataBits,
@@ -43,10 +52,6 @@ import {
   NO_SUCH_CODE_MEMORY,
   NO_SUCH_DATA_MEMORY,
   OK,
-  type ExMEMReg,
-  type IdEXReg,
-  type IfIDReg,
-  type MemWBReg,
   type Pipeline,
   type Processor,
   RAW,
@@ -62,33 +67,7 @@ import {
   WAW,
   wRITTEN,
 } from './types';
-import { cAtoi64, cAtof, f64, formatCf, u64 } from './int64';
-import {
-  initPipeline,
-  initProcessor,
-  pack,
-  pack32,
-  unpack,
-} from './memory';
-import {
-  openit,
-  type AsmError,
-  type AssemblerState,
-} from './asm';
-import {
-  FlatHist,
-  histClear,
-  type HistStore,
-  UIHist,
-  updateHistory,
-} from './history';
-import { clockTick } from './pipeline';
-import {
-  getProgramView,
-  getSnapshotView,
-  type ProgramView,
-  type SnapshotView,
-} from './view';
+import { getProgramView, getSnapshotView, type ProgramView, type SnapshotView } from './view';
 
 export const DefaultHistoryCap = 200;
 export const DefaultSnapshotCap = 10_000;
@@ -605,8 +584,8 @@ export class Sim {
   }
 
   private regLabel(r: number): string {
-    if (r < 32) return 'R' + r.toString();
-    return 'F' + (r - 32).toString();
+    if (r < 32) return `R${r.toString()}`;
+    return `F${(r - 32).toString()}`;
   }
 
   private checkStalls(status: number, stage: string, rawreg: number, msgs: Message[]): Message[] {
@@ -712,12 +691,14 @@ export class Sim {
   }
 
   private isFatalResult(r: Result): boolean {
-    return r.IF === NO_SUCH_CODE_MEMORY ||
+    return (
+      r.IF === NO_SUCH_CODE_MEMORY ||
       r.ID === UNPREDICTABLE_DELAY_SLOT ||
       r.EX === INTEGER_OVERFLOW ||
       r.DIVIDER === UNPREDICTABLE_DIVISION ||
       r.MEM === NO_SUCH_DATA_MEMORY ||
-      r.MEM === DATA_MISALIGNED;
+      r.MEM === DATA_MISALIGNED
+    );
   }
 
   updateIO(): number {
@@ -740,13 +721,13 @@ export class Sim {
 
     switch (fn) {
       case 1:
-        appendTerminal(fp.toString() + '\n');
+        appendTerminal(`${fp.toString()}\n`);
         break;
       case 2:
-        appendTerminal(BigInt.asIntN(64, fp).toString() + '\n');
+        appendTerminal(`${BigInt.asIntN(64, fp).toString()}\n`);
         break;
       case 3:
-        appendTerminal(formatCf(f64(fp)) + '\n');
+        appendTerminal(`${formatCf(f64(fp))}\n`);
         break;
       case 4:
         if (fp < BigInt(cpu.datasize)) {
@@ -788,7 +769,8 @@ export class Sim {
     let nlines = 0;
     let ncols = 0;
     for (let i = 0; i < cpu.Terminal.length; i++) {
-      if (cpu.Terminal[i] === 10) { // '\n'
+      if (cpu.Terminal[i] === 10) {
+        // '\n'
         nlines++;
         ncols = 0;
       } else {
@@ -815,7 +797,7 @@ export class Sim {
       this.cfg.forwarding,
       this.cfg.delaySlot,
       this.cfg.btb,
-      res
+      res,
     );
     this.cycles = (this.cycles + 1) >>> 0;
     this.lastMsgs = this.processResult(res);
@@ -929,7 +911,12 @@ export class Sim {
       lapsed++;
       status = this.cycle();
       if (status !== 0) break;
-      if (!(this.stalls !== 0 || ((this.cpu.cstat[this.cpu.PC] & 1) === 0 && this.cpu.status !== HALTED))) {
+      if (
+        !(
+          this.stalls !== 0 ||
+          ((this.cpu.cstat[this.cpu.PC] & 1) === 0 && this.cpu.status !== HALTED)
+        )
+      ) {
         break;
       }
       if (lapsed >= maxCycles) {
@@ -966,7 +953,8 @@ export class Sim {
     keys.push(13); // Enter
     for (const nChar of keys) {
       if (this.cpu.keyboard === 0) break;
-      if (this.cpu.keyboard === 2) { // just take one character, do not echo
+      if (this.cpu.keyboard === 2) {
+        // just take one character, do not echo
         this.cpu.mm[8] = nChar & 0xff;
         this.cpu.keyboard = 0;
       }
@@ -986,7 +974,8 @@ export class Sim {
           combined[this.cpu.Terminal.length] = 10;
           this.cpu.Terminal = combined;
           this.cpu.keyboard = 0;
-        } else if (nChar === 8) { // backspace
+        } else if (nChar === 8) {
+          // backspace
           if (this.ioLine.length > 0) {
             this.ioLine.pop();
             if (this.cpu.Terminal.length > 0) {
@@ -1021,7 +1010,7 @@ export class Sim {
   }
 
   setReg(i: number, hex: string | bigint): OkResult {
-    const v = typeof hex === 'string' ? BigInt('0x' + hex) : hex;
+    const v = typeof hex === 'string' ? BigInt(`0x${hex}`) : hex;
     if (i <= 0 || i > 31 || this.cpu.rreg[i].source !== fROM_REGISTER) {
       return { ok: false };
     }
@@ -1045,7 +1034,7 @@ export class Sim {
     if (a + 8 > this.cpu.data.length) {
       return { ok: false };
     }
-    const v = typeof hex === 'string' ? BigInt('0x' + hex) : hex;
+    const v = typeof hex === 'string' ? BigInt(`0x${hex}`) : hex;
     unpack(v, this.cpu.data, a);
     for (let i = 0; i < 8; i++) {
       this.cpu.dstat[a + i] = wRITTEN;

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import type { AsmError, Config, Message } from '@webmips64/core';
 import {
   CONFIG_LIMITS,
   DEFAULT_CONFIG,
@@ -7,12 +7,12 @@ import {
   sanitizeConfig,
   validateConfig,
 } from '@webmips64/core';
-import type { AsmError, Config, Message } from '@webmips64/core';
+import type { EngineClient } from '@webmips64/core/client';
 import type { ProgramView, SnapshotView } from '@webmips64/core/view';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_PROGRAM } from './lib/defaultProgram';
 import { EXAMPLES } from './lib/examples';
 import { createSimClient } from './sim/client';
-import type { EngineClient } from '@webmips64/core/client';
 
 const CodeEditor = lazy(() =>
   import('./components/CodeEditor').then((module) => ({ default: module.CodeEditor })),
@@ -196,9 +196,7 @@ function SvgStage({
   const showLabel = active || showLabelWhenInactive;
   return (
     <g>
-      <title>
-        {active ? `${label}: ${slot?.mnemonic} @ 0x${slot?.addr.toString(16)}` : label}
-      </title>
+      <title>{active ? `${label}: ${slot?.mnemonic} @ 0x${slot?.addr.toString(16)}` : label}</title>
       <rect
         x={x}
         y={y}
@@ -228,7 +226,7 @@ function SvgStage({
         fontSize={mnemonicSize}
         fill={text}
       >
-        {active ? slot?.mnemonic ?? '' : ''}
+        {active ? (slot?.mnemonic ?? '') : ''}
       </text>
     </g>
   );
@@ -236,10 +234,14 @@ function SvgStage({
 
 function causeLabel(cause: string): string {
   switch (cause) {
-    case 'branch_taken': return 'BTS';
-    case 'branch_mispredicted': return 'BMS';
-    case 'structural': return 'STR';
-    default: return cause.toUpperCase();
+    case 'branch_taken':
+      return 'BTS';
+    case 'branch_mispredicted':
+      return 'BMS';
+    case 'structural':
+      return 'STR';
+    default:
+      return cause.toUpperCase();
   }
 }
 
@@ -262,22 +264,38 @@ function isErrorEvent(code: string): boolean {
 
 function eventLabel(code: string): string {
   switch (code) {
-    case 'raw_stall': return 'RAW';
-    case 'waw_stall': return 'WAW';
-    case 'war_stall': return 'WAR';
-    case 'structural_stall': return 'Estructural';
-    case 'branch_taken_stall': return 'BTS';
-    case 'branch_mispredicted_stall': return 'BMS';
-    case 'no_such_code_memory': return 'Error de código';
-    case 'integer_overflow': return 'Overflow';
-    case 'divide_by_zero': return 'División FP por 0';
-    case 'uninitialized_memory': return 'Memoria sin inicializar';
-    case 'no_such_data_memory': return 'Dirección de datos inválida';
-    case 'data_misaligned': return 'Acceso desalineado';
-    case 'unpredictable_delay_slot': return 'Delay slot impredecible';
-    case 'unpredictable_division': return 'División entera por 0';
-    case 'waiting_input': return 'Esperando entrada';
-    default: return code;
+    case 'raw_stall':
+      return 'RAW';
+    case 'waw_stall':
+      return 'WAW';
+    case 'war_stall':
+      return 'WAR';
+    case 'structural_stall':
+      return 'Estructural';
+    case 'branch_taken_stall':
+      return 'BTS';
+    case 'branch_mispredicted_stall':
+      return 'BMS';
+    case 'no_such_code_memory':
+      return 'Error de código';
+    case 'integer_overflow':
+      return 'Overflow';
+    case 'divide_by_zero':
+      return 'División FP por 0';
+    case 'uninitialized_memory':
+      return 'Memoria sin inicializar';
+    case 'no_such_data_memory':
+      return 'Dirección de datos inválida';
+    case 'data_misaligned':
+      return 'Acceso desalineado';
+    case 'unpredictable_delay_slot':
+      return 'Delay slot impredecible';
+    case 'unpredictable_division':
+      return 'División entera por 0';
+    case 'waiting_input':
+      return 'Esperando entrada';
+    default:
+      return code;
   }
 }
 
@@ -320,6 +338,7 @@ export function App() {
   const screenCanvasRef = useRef<HTMLCanvasElement>(null);
   const cyclesRef = useRef<HTMLDivElement>(null);
   const eventsRef = useRef<HTMLDivElement>(null);
+  const terminalInputRef = useRef<HTMLInputElement>(null);
 
   // La altura visible cambia con la barra de direcciones y el teclado virtual.
   useEffect(() => {
@@ -364,13 +383,16 @@ export function App() {
     root.style.setProperty('--editor-font-size', `${settings.editorFontSize}px`);
   }, [settings.editorFontSize, settings.theme]);
 
-  const refresh = useCallback(async (withData = false, withHistory = false): Promise<SnapshotView> => {
-    const client = clientRef.current;
-    if (!client) throw new Error('El motor no está listo.');
-    const next = await client.call('snapshot', snapshotOptions(withData, withHistory));
-    setSnapshot(next);
-    return next;
-  }, []);
+  const refresh = useCallback(
+    async (withData = false, withHistory = false): Promise<SnapshotView> => {
+      const client = clientRef.current;
+      if (!client) throw new Error('El motor no está listo.');
+      const next = await client.call('snapshot', snapshotOptions(withData, withHistory));
+      setSnapshot(next);
+      return next;
+    },
+    [],
+  );
 
   // Al esperar entrada, llevar al usuario a la terminal correspondiente.
   useEffect(() => {
@@ -378,6 +400,12 @@ export function App() {
     if (desktop) setSideView('terminal');
     else setTab('terminal');
   }, [desktop, snapshot?.status]);
+
+  // Enfocar el campo cuando la terminal está esperando entrada.
+  useEffect(() => {
+    if (snapshot?.status !== 'waiting_input') return;
+    terminalInputRef.current?.focus();
+  }, [snapshot?.status]);
 
   const refreshForView = useCallback(
     () => refresh(machineView === 'memory', machineView === 'cycles'),
@@ -387,7 +415,7 @@ export function App() {
   useEffect(() => {
     const canvas = screenCanvasRef.current;
     const screen = snapshot?.screen;
-    if (!canvas || !screen || !screen.pixels) return;
+    if (!canvas || !screen?.pixels) return;
     const width = screen.width || 50;
     const height = screen.height || 50;
     canvas.width = width;
@@ -468,32 +496,35 @@ export function App() {
     }
   }, [busy, refreshForView, running, source]);
 
-  const loadExample = useCallback(async (file: string) => {
-    const client = clientRef.current;
-    if (!client || busy || running) return;
-    setBusy(true);
-    setErrors(null);
-    setStatus(`Cargando ${file}.s…`);
-    try {
-      const response = await fetch(`${import.meta.env.BASE_URL}examples/${file}.s`);
-      if (!response.ok) throw new Error(`No se pudo cargar ${file}.s`);
-      const text = await response.text();
-      setSource(text);
-      const result = await client.call('load', text);
-      if (!result.ok) {
-        setErrors(result.errors);
-        setStatus('Error de ensamblado');
-        return;
+  const loadExample = useCallback(
+    async (file: string) => {
+      const client = clientRef.current;
+      if (!client || busy || running) return;
+      setBusy(true);
+      setErrors(null);
+      setStatus(`Cargando ${file}.s…`);
+      try {
+        const response = await fetch(`${import.meta.env.BASE_URL}examples/${file}.s`);
+        if (!response.ok) throw new Error(`No se pudo cargar ${file}.s`);
+        const text = await response.text();
+        setSource(text);
+        const result = await client.call('load', text);
+        if (!result.ok) {
+          setErrors(result.errors);
+          setStatus('Error de ensamblado');
+          return;
+        }
+        setProgram(await client.call('program'));
+        await refreshForView();
+        setStatus(`Ejemplo: ${file}.s`);
+      } catch (error) {
+        setStatus(errorText(error));
+      } finally {
+        setBusy(false);
       }
-      setProgram(await client.call('program'));
-      await refreshForView();
-      setStatus(`Ejemplo: ${file}.s`);
-    } catch (error) {
-      setStatus(errorText(error));
-    } finally {
-      setBusy(false);
-    }
-  }, [busy, refreshForView, running]);
+    },
+    [busy, refreshForView, running],
+  );
 
   const stepOnce = useCallback(async () => {
     const client = clientRef.current;
@@ -536,7 +567,10 @@ export function App() {
         batch: BATCH,
         shouldStop: () => stopRef.current,
       });
-      const next = await client.call('snapshot', snapshotOptions(machineView === 'memory', machineView === 'cycles'));
+      const next = await client.call(
+        'snapshot',
+        snapshotOptions(machineView === 'memory', machineView === 'cycles'),
+      );
       setSnapshot(next);
       if (next.screen.drawn) {
         if (desktop) setSideView('terminal');
@@ -664,19 +698,22 @@ export function App() {
     }
   }, [busy, machineView, running, settingsDraft, source]);
 
-  const toggleBreakpoint = useCallback(async (address: number) => {
-    const client = clientRef.current;
-    if (!client || busy || running) return;
-    setBusy(true);
-    try {
-      await client.call('toggleBreakpoint', address);
-      await refreshForView();
-    } catch (error) {
-      setStatus(errorText(error));
-    } finally {
-      setBusy(false);
-    }
-  }, [busy, refreshForView, running]);
+  const toggleBreakpoint = useCallback(
+    async (address: number) => {
+      const client = clientRef.current;
+      if (!client || busy || running) return;
+      setBusy(true);
+      try {
+        await client.call('toggleBreakpoint', address);
+        await refreshForView();
+      } catch (error) {
+        setStatus(errorText(error));
+      } finally {
+        setBusy(false);
+      }
+    },
+    [busy, refreshForView, running],
+  );
 
   const stepBack = useCallback(async () => {
     const client = clientRef.current;
@@ -708,39 +745,43 @@ export function App() {
     }
   }, [busy, running]);
 
-  const goToSnapshot = useCallback(async (index: number) => {
-    const client = clientRef.current;
-    if (!client || busy || running) return;
-    setBusy(true);
-    try {
-      const next = await client.call('goToSnapshot', index);
-      setSnapshot(next);
-      setStatus(`Ciclo ${next.timeTravel.cycle}`);
-    } catch (error) {
-      setStatus(errorText(error));
-    } finally {
-      setBusy(false);
-    }
-  }, [busy, running]);
+  const goToSnapshot = useCallback(
+    async (index: number) => {
+      const client = clientRef.current;
+      if (!client || busy || running) return;
+      setBusy(true);
+      try {
+        const next = await client.call('goToSnapshot', index);
+        setSnapshot(next);
+        setStatus(`Ciclo ${next.timeTravel.cycle}`);
+      } catch (error) {
+        setStatus(errorText(error));
+      } finally {
+        setBusy(false);
+      }
+    },
+    [busy, running],
+  );
 
-  const goToCycle = useCallback(async (cycle: number) => {
-    const client = clientRef.current;
-    if (!client || busy || running) return;
-    setBusy(true);
-    try {
-      const next = await client.call('goToCycle', cycle);
-      setSnapshot(next);
-      setStatus(
-        next.timeTravel.cycle === cycle
-          ? `Ciclo ${cycle}`
-          : `Ciclo ${cycle} fuera del historial`,
-      );
-    } catch (error) {
-      setStatus(errorText(error));
-    } finally {
-      setBusy(false);
-    }
-  }, [busy, running]);
+  const goToCycle = useCallback(
+    async (cycle: number) => {
+      const client = clientRef.current;
+      if (!client || busy || running) return;
+      setBusy(true);
+      try {
+        const next = await client.call('goToCycle', cycle);
+        setSnapshot(next);
+        setStatus(
+          next.timeTravel.cycle === cycle ? `Ciclo ${cycle}` : `Ciclo ${cycle} fuera del historial`,
+        );
+      } catch (error) {
+        setStatus(errorText(error));
+      } finally {
+        setBusy(false);
+      }
+    },
+    [busy, running],
+  );
 
   const sendInput = useCallback(async () => {
     const client = clientRef.current;
@@ -785,14 +826,15 @@ export function App() {
   });
   const timeTravel = snapshot?.timeTravel;
   const canStepBack = (timeTravel?.position ?? 0) > 0;
-  const canStepForward =
-    timeTravel !== undefined && timeTravel.position + 1 < timeTravel.length;
+  const canStepForward = timeTravel !== undefined && timeTravel.position + 1 < timeTravel.length;
   const historyRows = (snapshot?.history ?? []).slice(-60);
   const historyBase = historyRows.length
     ? Math.min(...historyRows.map((entry) => entry.startCycle))
     : 0;
   const historyEnd = historyRows.length
-    ? Math.max(...historyRows.map((entry) => entry.startCycle + Math.max(0, entry.cells.length - 1)))
+    ? Math.max(
+        ...historyRows.map((entry) => entry.startCycle + Math.max(0, entry.cells.length - 1)),
+      )
     : 0;
   const historyCols = Math.max(1, historyEnd - historyBase + 1);
   const pipe = snapshot?.pipeline;
@@ -805,18 +847,21 @@ export function App() {
   const addLastX = -150 + (2 + 3 * (addLatency - 1)) * addUnit + addShift;
   const mulLastX = -150 + (2 + 3 * (mulLatency - 1)) * mulUnit + mulShift;
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-scrollear cuando cambia el PC o el programa.
   useEffect(() => {
     if (!showCode) return;
     const row = codeListRef.current?.querySelector<HTMLElement>('.code-row.pc');
     row?.scrollIntoView({ block: 'center' });
   }, [showCode, snapshot?.pc, program]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-scrollear al final al cambiar de layout o vista.
   useEffect(() => {
     if (!showCycles) return;
     const element = cyclesRef.current;
     if (element) element.scrollLeft = element.scrollWidth;
   }, [layout, showCycles]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: seguir el final de la bitácora al llegar eventos nuevos.
   useEffect(() => {
     if (!showEvents) return;
     const element = eventsRef.current;
@@ -839,12 +884,21 @@ export function App() {
           Web<span>MIPS64</span>
         </div>
         <div className="toolbar">
-          <button onClick={stepOnce} disabled={disabled || running}>Paso</button>
-          <button onClick={stepMulti} disabled={disabled || running}>+{settings.stepCount}</button>
-          <button className="primary" onClick={runEngine} disabled={disabled || running}>
+          <button type="button" onClick={stepOnce} disabled={disabled || running}>
+            Paso
+          </button>
+          <button type="button" onClick={stepMulti} disabled={disabled || running}>
+            +{settings.stepCount}
+          </button>
+          <button
+            type="button"
+            className="primary"
+            onClick={runEngine}
+            disabled={disabled || running}
+          >
             Ejecutar
           </button>
-          <button className="danger" onClick={stop} disabled={!running}>
+          <button type="button" className="danger" onClick={stop} disabled={!running}>
             Detener
           </button>
         </div>
@@ -856,7 +910,7 @@ export function App() {
         <span>{snapshot?.instructions ?? 0} instr.</span>
         <span className="mono">{pcHex(snapshot?.pc)}</span>
         {snapshot?.status === 'waiting_input' && (
-          <button className="link" onClick={() => setTab('terminal')}>
+          <button type="button" className="link" onClick={() => setTab('terminal')}>
             Ir a terminal
           </button>
         )}
@@ -864,6 +918,7 @@ export function App() {
 
       <div className="timeline">
         <button
+          type="button"
           className="link"
           aria-label="Ciclo anterior"
           disabled={!canStepBack || busy || running}
@@ -881,6 +936,7 @@ export function App() {
           onChange={(event) => void goToSnapshot(Number(event.target.value))}
         />
         <button
+          type="button"
           className="link"
           aria-label="Ciclo siguiente"
           disabled={!canStepForward || busy || running}
@@ -889,18 +945,17 @@ export function App() {
           ▶
         </button>
         <span className="hint">
-          {timeTravel
-            ? `Ciclo ${timeTravel.cycle}/${timeTravel.lastCycle}`
-            : 'Sin historial'}
+          {timeTravel ? `Ciclo ${timeTravel.cycle}/${timeTravel.lastCycle}` : 'Sin historial'}
         </span>
       </div>
 
       <main className={`content ${desktop ? `desktop layout-${layout}` : ''}`}>
         {desktop && (
           <div className="desktop-viewbar" role="toolbar" aria-label="Vistas de escritorio">
-            <div className="viewbar-group viewbar-program" role="group" aria-label="Vista del programa">
+            <fieldset className="viewbar-group viewbar-program" aria-label="Vista del programa">
               <span className="viewbar-label">Programa</span>
               <button
+                type="button"
                 className={leftView === 'editor' ? 'active' : ''}
                 aria-pressed={leftView === 'editor'}
                 onClick={() => setLeftView('editor')}
@@ -908,16 +963,18 @@ export function App() {
                 Editor
               </button>
               <button
+                type="button"
                 className={leftView === 'code' ? 'active' : ''}
                 aria-pressed={leftView === 'code'}
                 onClick={() => setLeftView('code')}
               >
                 Código
               </button>
-            </div>
-            <div className="viewbar-group viewbar-output" role="group" aria-label="Vista de salida">
+            </fieldset>
+            <fieldset className="viewbar-group viewbar-output" aria-label="Vista de salida">
               <span className="viewbar-label">Salida</span>
               <button
+                type="button"
                 className={sideView === 'terminal' ? 'active' : ''}
                 aria-pressed={sideView === 'terminal'}
                 onClick={() => setSideView('terminal')}
@@ -925,14 +982,16 @@ export function App() {
                 Terminal
               </button>
               <button
+                type="button"
                 className={sideView === 'events' ? 'active' : ''}
                 aria-pressed={sideView === 'events'}
                 onClick={() => setSideView('events')}
               >
                 Eventos
               </button>
-            </div>
+            </fieldset>
             <button
+              type="button"
               className="viewbar-settings"
               aria-label="Ajustes"
               title="Ajustes"
@@ -948,6 +1007,7 @@ export function App() {
             <div className="panel-head">
               <h2>Editor</h2>
               <button
+                type="button"
                 className={`chip ${wrapLines ? 'active' : ''}`}
                 aria-pressed={wrapLines}
                 onClick={() => setWrapLines((value) => !value)}
@@ -965,10 +1025,15 @@ export function App() {
               />
             </Suspense>
             <div className="editor-actions">
-              <button className="primary" onClick={assemble} disabled={disabled || running}>
+              <button
+                type="button"
+                className="primary"
+                onClick={assemble}
+                disabled={disabled || running}
+              >
                 Ensamblar
               </button>
-              <button onClick={reset} disabled={disabled || running}>
+              <button type="button" onClick={reset} disabled={disabled || running}>
                 Reset
               </button>
               <select
@@ -989,9 +1054,7 @@ export function App() {
                   </option>
                 ))}
               </select>
-              <span className="muted small">
-                {source.length} caracteres
-              </span>
+              <span className="muted small">{source.length} caracteres</span>
             </div>
             {errors && errors.length > 0 && (
               <div className="errors">
@@ -1024,6 +1087,7 @@ export function App() {
                   return (
                     <div key={line.addr} className={`code-row ${atPc ? 'pc' : ''}`}>
                       <button
+                        type="button"
                         className={`code-bp ${hasBreakpoint ? 'active' : ''}`}
                         aria-label={`Alternar breakpoint en 0x${line.addr.toString(16)}`}
                         aria-pressed={hasBreakpoint}
@@ -1059,6 +1123,7 @@ export function App() {
                 ] as const
               ).map(([id, label]) => (
                 <button
+                  type="button"
                   key={id}
                   role="tab"
                   aria-selected={machineView === id}
@@ -1171,11 +1236,51 @@ export function App() {
                         <line x1={100} y1={-210} x2={200} y2={-60} />
                       </g>
 
-                      <SvgStage x={-450} y={-100} w={100} h={200} label="IF" slot={pipe?.if} color={STAGE_COLORS.IF} />
-                      <SvgStage x={-300} y={-100} w={100} h={200} label="ID" slot={pipe?.id} color={STAGE_COLORS.ID} />
-                      <SvgStage x={-50} y={200} w={100} h={200} label="EX" slot={pipe?.ex} color={STAGE_COLORS.EX} />
-                      <SvgStage x={200} y={-100} w={100} h={200} label="MEM" slot={pipe?.mem} color={STAGE_COLORS.MEM} />
-                      <SvgStage x={350} y={-100} w={100} h={200} label="WB" slot={pipe?.wb} color={STAGE_COLORS.WB} />
+                      <SvgStage
+                        x={-450}
+                        y={-100}
+                        w={100}
+                        h={200}
+                        label="IF"
+                        slot={pipe?.if}
+                        color={STAGE_COLORS.IF}
+                      />
+                      <SvgStage
+                        x={-300}
+                        y={-100}
+                        w={100}
+                        h={200}
+                        label="ID"
+                        slot={pipe?.id}
+                        color={STAGE_COLORS.ID}
+                      />
+                      <SvgStage
+                        x={-50}
+                        y={200}
+                        w={100}
+                        h={200}
+                        label="EX"
+                        slot={pipe?.ex}
+                        color={STAGE_COLORS.EX}
+                      />
+                      <SvgStage
+                        x={200}
+                        y={-100}
+                        w={100}
+                        h={200}
+                        label="MEM"
+                        slot={pipe?.mem}
+                        color={STAGE_COLORS.MEM}
+                      />
+                      <SvgStage
+                        x={350}
+                        y={-100}
+                        w={100}
+                        h={200}
+                        label="WB"
+                        slot={pipe?.wb}
+                        color={STAGE_COLORS.WB}
+                      />
 
                       {Array.from({ length: addLatency }, (_, i) => (
                         <SvgStage
@@ -1207,10 +1312,24 @@ export function App() {
                           showLabelWhenInactive={false}
                         />
                       ))}
-                      <SvgStage x={-100} y={-330} w={200} h={120} label="DIV" slot={pipe?.div} color={STAGE_COLORS.DIV} labelSize={40} mnemonicSize={20} />
+                      <SvgStage
+                        x={-100}
+                        y={-330}
+                        w={200}
+                        h={120}
+                        label="DIV"
+                        slot={pipe?.div}
+                        color={STAGE_COLORS.DIV}
+                        labelSize={40}
+                        mnemonicSize={20}
+                      />
 
-                      <text x={-50} y={180} textAnchor="middle" fontSize={26} fill="var(--muted)">Multiplier</text>
-                      <text x={-75} y={-85} textAnchor="middle" fontSize={26} fill="var(--muted)">FP Adder</text>
+                      <text x={-50} y={180} textAnchor="middle" fontSize={26} fill="var(--muted)">
+                        Multiplier
+                      </text>
+                      <text x={-75} y={-85} textAnchor="middle" fontSize={26} fill="var(--muted)">
+                        FP Adder
+                      </text>
                     </svg>
                   </div>
 
@@ -1223,7 +1342,10 @@ export function App() {
                     </div>
                   ) : (
                     <div className="cycles-view" ref={cyclesRef}>
-                      <div className="cycles-inner" style={{ width: 96 + historyCols * CYCLE_CELL }}>
+                      <div
+                        className="cycles-inner"
+                        style={{ width: 96 + historyCols * CYCLE_CELL }}
+                      >
                         <div className="cycles-header">
                           <div className="cycles-corner">Instrucción</div>
                           <div
@@ -1263,7 +1385,9 @@ export function App() {
                                     key={cellIndex}
                                     className={`cycle-cell ${cell.cause ? 'cause' : ''}`}
                                     style={{
-                                      left: (entry.startCycle - historyBase + cellIndex) * CYCLE_CELL + 1,
+                                      left:
+                                        (entry.startCycle - historyBase + cellIndex) * CYCLE_CELL +
+                                        1,
                                       width: CYCLE_CELL - 2,
                                       backgroundColor: color,
                                       color: textOnStage(color),
@@ -1294,9 +1418,7 @@ export function App() {
                     <Stat
                       label="CPI"
                       value={
-                        snapshot && snapshot.instructions > 0
-                          ? snapshot.stats.cpi.toFixed(3)
-                          : '—'
+                        snapshot && snapshot.instructions > 0 ? snapshot.stats.cpi.toFixed(3) : '—'
                       }
                     />
                     <Stat label="PC" value={pcHex(snapshot?.pc)} />
@@ -1341,6 +1463,7 @@ export function App() {
                 ] as const
               ).map(([id, label]) => (
                 <button
+                  type="button"
                   key={id}
                   className={eventFilter === id ? 'active' : ''}
                   onClick={() => setEventFilter(id)}
@@ -1357,6 +1480,7 @@ export function App() {
                   const color = event.stage ? stageColor(event.stage) : undefined;
                   return (
                     <button
+                      type="button"
                       key={`${event.cycle}-${event.code}-${index}`}
                       className="event-row"
                       title={`Ir al ciclo ${event.cycle}`}
@@ -1403,9 +1527,7 @@ export function App() {
               <span className="hint">{snapshot?.screen.drawn ? 'gráficos' : 'texto'}</span>
             </div>
             {(!snapshot?.screen.drawn || (snapshot?.terminal ?? '').trim().length > 0) && (
-              <pre className="terminal-output">
-                {snapshot?.terminal || 'Sin salida todavía.'}
-              </pre>
+              <pre className="terminal-output">{snapshot?.terminal || 'Sin salida todavía.'}</pre>
             )}
             {snapshot?.screen.drawn && (
               <div
@@ -1436,7 +1558,7 @@ export function App() {
                 </label>
                 <input
                   id="terminal-value"
-                  autoFocus
+                  ref={terminalInputRef}
                   value={input}
                   onChange={(event) => setInput(event.target.value)}
                   maxLength={snapshot.inputKind === 'char' ? 1 : 64}
@@ -1465,6 +1587,7 @@ export function App() {
             ] as const
           ).map(([id, label]) => (
             <button
+              type="button"
               key={id}
               className={tab === id ? 'active' : ''}
               aria-current={tab === id ? 'page' : undefined}
@@ -1474,6 +1597,7 @@ export function App() {
             </button>
           ))}
           <button
+            type="button"
             className={settingsOpen ? 'active' : ''}
             aria-haspopup="dialog"
             onClick={openSettings}
@@ -1484,6 +1608,7 @@ export function App() {
       )}
 
       {settingsOpen && (
+        // biome-ignore lint/a11y/noStaticElementInteractions: el backdrop solo cierra al hacer click fuera del diálogo.
         <div
           className="modal-backdrop"
           onMouseDown={(event) => {
@@ -1499,6 +1624,7 @@ export function App() {
             <div className="settings-head">
               <h2 id="settings-title">Ajustes</h2>
               <button
+                type="button"
                 className="settings-close"
                 aria-label="Cerrar ajustes"
                 onClick={() => setSettingsOpen(false)}
@@ -1518,9 +1644,7 @@ export function App() {
                   <input
                     type="checkbox"
                     checked={settingsDraft.config.forwarding}
-                    onChange={(event) =>
-                      updateDraftConfig({ forwarding: event.target.checked })
-                    }
+                    onChange={(event) => updateDraftConfig({ forwarding: event.target.checked })}
                   />
                 </label>
                 <label className="settings-toggle">
@@ -1611,8 +1735,7 @@ export function App() {
                     >
                       {Array.from(
                         {
-                          length:
-                            CONFIG_LIMITS.codeBits[1] - CONFIG_LIMITS.codeBits[0] + 1,
+                          length: CONFIG_LIMITS.codeBits[1] - CONFIG_LIMITS.codeBits[0] + 1,
                         },
                         (_, index) => CONFIG_LIMITS.codeBits[0] + index,
                       ).map((bits) => (
@@ -1632,8 +1755,7 @@ export function App() {
                     >
                       {Array.from(
                         {
-                          length:
-                            CONFIG_LIMITS.dataBits[1] - CONFIG_LIMITS.dataBits[0] + 1,
+                          length: CONFIG_LIMITS.dataBits[1] - CONFIG_LIMITS.dataBits[0] + 1,
                         },
                         (_, index) => CONFIG_LIMITS.dataBits[0] + index,
                       ).map((bits) => (
@@ -1686,8 +1808,8 @@ export function App() {
                   </label>
                 </div>
                 <p className="hint">
-                  La máquina del tiempo guarda un snapshot por ciclo. En equipos con poca
-                  memoria conviene bajarlo a 1.000–2.000.
+                  La máquina del tiempo guarda un snapshot por ciclo. En equipos con poca memoria
+                  conviene bajarlo a 1.000–2.000.
                 </p>
               </section>
 
@@ -1734,13 +1856,14 @@ export function App() {
             {settingsError && <p className="settings-error">{settingsError}</p>}
 
             <div className="settings-actions">
-              <button onClick={resetSettingsDraft} disabled={busy || running}>
+              <button type="button" onClick={resetSettingsDraft} disabled={busy || running}>
                 Restablecer
               </button>
               <span className="hint settings-note">
                 Al aplicar se reensambla el programa y se reinicia la ejecución.
               </span>
               <button
+                type="button"
                 className="primary"
                 onClick={() => void applySettings()}
                 disabled={busy || running}

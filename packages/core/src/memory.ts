@@ -3,22 +3,11 @@
 //
 // Memory and register buffers and endian conversion helpers.
 
-import {
-  cpuRUNNING,
-  fROM_REGISTER,
-  type Pipeline,
-  type Processor,
-} from './types';
 import { f64, u64 } from './int64';
+import { cpuRUNNING, fROM_REGISTER, type Pipeline, type Processor } from './types';
 
 export function pack32(b: Uint8Array, offset = 0): number {
-  return (
-    (b[offset] |
-      (b[offset + 1] << 8) |
-      (b[offset + 2] << 16) |
-      (b[offset + 3] << 24)) >>>
-    0
-  );
+  return (b[offset] | (b[offset + 1] << 8) | (b[offset + 2] << 16) | (b[offset + 3] << 24)) >>> 0;
 }
 
 export function pack(b: Uint8Array, offset = 0): bigint {

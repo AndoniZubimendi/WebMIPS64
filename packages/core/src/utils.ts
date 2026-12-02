@@ -4,6 +4,7 @@
 // Utility functions for instruction parsing, symbol table lookup, register parsing,
 // and opcode tables. Ported from the original WinMIPS64 utilities (utils.cpp, asm.cpp).
 
+import { cStrtod, cStrtoul32, strtoint64 } from './int64';
 import {
   b_TYPE,
   f_ADD_D,
@@ -17,31 +18,33 @@ import {
   f_MUL_D,
   f_SUB_D,
   f_TYPE,
+  type Instruction,
+  i_ANDI,
   i_BC,
   i_BEQ,
   i_BEQZ,
   i_BNE,
   i_BNEZ,
   i_COP1,
-  i_ANDI,
   i_DADDI,
   i_DADDIU,
   i_DOUBLE,
   i_HALT,
   i_J,
   i_JAL,
+  i_L_D,
   i_LB,
   i_LBU,
   i_LD,
   i_LH,
   i_LHU,
-  i_L_D,
   i_LUI,
   i_LW,
   i_LWU,
   i_MFC1,
   i_MTC1,
   i_ORI,
+  i_S_D,
   i_SB,
   i_SD,
   i_SH,
@@ -49,10 +52,8 @@ import {
   i_SLTIU,
   i_SPECIAL,
   i_SW,
-  i_S_D,
   i_TYPE,
   i_XORI,
-  type Instruction,
   j_TYPE,
   m_TYPE,
   r_AND,
@@ -81,6 +82,7 @@ import {
   r_SLTU,
   r_TYPE,
   r_XOR,
+  type SymbolEntry,
   sBC1F,
   sBC1T,
   sF,
@@ -88,7 +90,6 @@ import {
   sMFC1,
   sMTC1,
   sR,
-  type SymbolEntry,
   tBC,
   tBRANCH,
   tFLOAD,
@@ -111,7 +112,6 @@ import {
   tREGID,
   tSTORE,
 } from './types';
-import { cStrtod, cStrtoul32, strtoint64 } from './int64';
 
 export const nilp = -1;
 
@@ -156,10 +156,10 @@ export function inRange(num: number, mask: number): boolean {
   const u = num >>> 0;
   const m = mask >>> 0;
   const n = num << 0; // signed 32-bit int
-  if (n >= 0 && ((u & m) >>> 0) !== u) {
+  if (n >= 0 && (u & m) >>> 0 !== u) {
     return false;
   }
-  if (n < 0 && ((u | m) >>> 0) !== 0xffffffff) {
+  if (n < 0 && (u | m) >>> 0 !== 0xffffffff) {
     return false;
   }
   return true;
@@ -175,13 +175,16 @@ export function alignment(ptr: number, num: number): number {
 }
 
 export function delimiter(c: number): number {
-  if (c === 59 || c === 35) { // ';' or '#'
+  if (c === 59 || c === 35) {
+    // ';' or '#'
     return 3; // dCOMMENT
   }
-  if (c === 0 || c === 10) { // NUL or '\n'
+  if (c === 0 || c === 10) {
+    // NUL or '\n'
     return 1; // dENDLINE
   }
-  if (c === 32 || c === 9) { // ' ' or '\t'
+  if (c === 32 || c === 9) {
+    // ' ' or '\t'
     return 2; // dSPACE
   }
   return 0;
@@ -209,10 +212,12 @@ export function skipover(b: Uint8Array, p: number, c: number): number {
   let cur = p;
   while (at(b, cur) !== c) {
     const res = delimiter(at(b, cur));
-    if (res === 1 || res === 3) { // dENDLINE || dCOMMENT
+    if (res === 1 || res === 3) {
+      // dENDLINE || dCOMMENT
       return nilp;
     }
-    if (c === 44 && at(b, cur) === 40) { // c == ',' && at == '('
+    if (c === 44 && at(b, cur) === 40) {
+      // c == ',' && at == '('
       return nilp;
     }
     cur++;
@@ -237,7 +242,8 @@ export function isSymbol(b: Uint8Array, start: number): number {
   }
   p--;
   l--;
-  if (at(b, p) === 58) { // ':'
+  if (at(b, p) === 58) {
+    // ':'
     return l;
   }
   return 0;
@@ -250,7 +256,8 @@ export function eatwhite(b: Uint8Array, p: number): number {
     cur++;
   }
   const c = at(b, cur);
-  if (c === 0 || c === 59 || c === 35 || c === 10) { // 0, ';', '#', '\n'
+  if (c === 0 || c === 59 || c === 35 || c === 10) {
+    // 0, ';', '#', '\n'
     return nilp;
   }
   return cur;
@@ -262,7 +269,8 @@ export function cAtoi(b: Uint8Array, p: number): number {
     cur++;
   }
   let neg = false;
-  if (at(b, cur) === 45 || at(b, cur) === 43) { // '-' or '+'
+  if (at(b, cur) === 45 || at(b, cur) === 43) {
+    // '-' or '+'
     neg = at(b, cur) === 45;
     cur++;
   }
@@ -293,12 +301,14 @@ export function getreg(b: Uint8Array, pp: { val: number }): number {
   pp.val = ptr;
   if (ptr === nilp) return -1;
   const ch = cToLower(at(b, ptr));
-  if (ch !== 114 && ch !== 36) { // 'r' && '$'
+  if (ch !== 114 && ch !== 36) {
+    // 'r' && '$'
     return -1;
   }
   ptr++;
   pp.val = ptr;
-  if (ch === 114 && !cIsDigit(at(b, ptr))) { // 'r' and !digit
+  if (ch === 114 && !cIsDigit(at(b, ptr))) {
+    // 'r' and !digit
     return -1;
   }
   let typ = 0;
@@ -377,7 +387,8 @@ export function fgetreg(b: Uint8Array, pp: { val: number }): number {
   let ptr = eatwhite(b, pp.val);
   pp.val = ptr;
   if (ptr === nilp) return -1;
-  if (cToLower(at(b, ptr)) !== 102) { // 'f'
+  if (cToLower(at(b, ptr)) !== 102) {
+    // 'f'
     return -1;
   }
   ptr++;
@@ -399,13 +410,16 @@ export function getnum(b: Uint8Array, pp: { val: number }, n: { val: number }): 
   pp.val = ptr;
   if (ptr === nilp) return false;
   const c = at(b, ptr);
-  if (!cIsDigit(c) && c !== 45 && c !== 43) { // '-' or '+'
+  if (!cIsDigit(c) && c !== 45 && c !== 43) {
+    // '-' or '+'
     return false;
   }
-  if (at(b, ptr) === 45) { // '-'
+  if (at(b, ptr) === 45) {
+    // '-'
     sign = -1;
     ptr++;
-  } else if (at(b, ptr) === 43) { // '+'
+  } else if (at(b, ptr) === 43) {
+    // '+'
     ptr++;
   }
   const endObj = { end: 0 };
@@ -413,7 +427,7 @@ export function getnum(b: Uint8Array, pp: { val: number }, n: { val: number }): 
   pp.val = endObj.end;
   let res = raw;
   if (sign === -1) {
-    res = (-res) >>> 0;
+    res = -res >>> 0;
   }
   n.val = res >>> 0;
   return true;
@@ -424,7 +438,7 @@ export function getsym(
   b: Uint8Array,
   pp: { val: number },
   n: { val: number },
-  scope = ''
+  scope = '',
 ): boolean {
   let ptr = eatwhite(b, pp.val);
   pp.val = ptr;
@@ -438,12 +452,13 @@ export function getsym(
 
   // Etiquetas locales: `.nombre` se resuelve dentro del ámbito de la última
   // etiqueta global, igual que en QtMips64.
-  if (scope !== '' && at(b, ptr) === 46) { // '.'
+  if (scope !== '' && at(b, ptr) === 46) {
+    // '.'
     let end = ptr;
     while (delimiter(at(b, end)) === 0 && at(b, end) !== 43 && at(b, end) !== 45) {
       end++;
     }
-    const prefix = new TextEncoder().encode(scope + ':');
+    const prefix = new TextEncoder().encode(`${scope}:`);
     const full = new Uint8Array(prefix.length + (end - ptr));
     full.set(prefix, 0);
     full.set(b.subarray(ptr, end), prefix.length);
@@ -479,7 +494,8 @@ export function getsym(
       }
       ptr = eatwhite(b, ptr);
       pp.val = ptr;
-      if (at(b, ptr) === 45 || at(b, ptr) === 43) { // '-' or '+'
+      if (at(b, ptr) === 45 || at(b, ptr) === 43) {
+        // '-' or '+'
         if (getnum(b, pp, m)) {
           n.val = (n.val + m.val) >>> 0;
         }
@@ -496,7 +512,8 @@ export function getfullnum(b: Uint8Array, pp: { val: number }, num: { val: bigin
   pp.val = ptr;
   if (ptr === nilp) return false;
   const c = at(b, ptr);
-  if (!cIsDigit(c) && c !== 45 && c !== 43) { // '-' or '+'
+  if (!cIsDigit(c) && c !== 45 && c !== 43) {
+    // '-' or '+'
     return false;
   }
   const endObj = { end: 0 };
@@ -510,7 +527,8 @@ export function getdouble(b: Uint8Array, pp: { val: number }, num: { val: number
   pp.val = ptr;
   if (ptr === nilp) return false;
   const c = at(b, ptr);
-  if (!cIsDigit(c) && c !== 46 && c !== 45 && c !== 43) { // '.', '-', '+'
+  if (!cIsDigit(c) && c !== 46 && c !== 45 && c !== 43) {
+    // '.', '-', '+'
     return false;
   }
   const [v, n] = cStrtod(b, ptr);
@@ -520,21 +538,49 @@ export function getdouble(b: Uint8Array, pp: { val: number }, num: { val: number
 }
 
 export const conventionRegisterName: readonly string[] = [
-  '0 ', 'at', 'v0', 'v1', 'a0', 'a1', 'a2', 'a3',
-  't0', 't1', 't2', 't3', 't4', 't5', 't6', 't7',
-  's0', 's1', 's2', 's3', 's4', 's5', 's6', 's7',
-  't8', 't9', 'k0', 'k1', 'gp', 'sp', 'fp', 'ra',
+  '0 ',
+  'at',
+  'v0',
+  'v1',
+  'a0',
+  'a1',
+  'a2',
+  'a3',
+  't0',
+  't1',
+  't2',
+  't3',
+  't4',
+  't5',
+  't6',
+  't7',
+  's0',
+  's1',
+  's2',
+  's3',
+  's4',
+  's5',
+  's6',
+  's7',
+  't8',
+  't9',
+  'k0',
+  'k1',
+  'gp',
+  'sp',
+  'fp',
+  'ra',
 ];
 
 export function registerName(regnum: number, asNumber: boolean): string {
   if (asNumber) {
-    return 'R' + regnum.toString();
+    return `R${regnum.toString()}`;
   }
   let n = conventionRegisterName[regnum];
   if (n === '0 ') {
     n = '0';
   }
-  return '$' + n;
+  return `$${n}`;
 }
 
 export interface OpCodeInfo {
@@ -717,7 +763,7 @@ export function parseInstruction(instruct: number, ins: Instruction): number {
   ins.tf = (u >>> 16) & 0x01;
 
   // Sign extended immediate
-  ins.Imm = (u & 0xffff) << 16 >> 16;
+  ins.Imm = ((u & 0xffff) << 16) >> 16;
 
   switch (typ) {
     case tREG3:

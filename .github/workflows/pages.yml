@@ -1,7 +1,11 @@
 name: Deploy GitHub Pages
 
+# El deploy solo corre después de que el workflow CI termine con éxito en main.
+# workflow_dispatch permite publicar manualmente cuando haga falta.
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -16,9 +20,12 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - uses: actions/setup-node@v4
         with:
@@ -27,9 +34,6 @@ jobs:
 
       - name: Install
         run: npm ci
-
-      - name: Test
-        run: npm test
 
       - name: Build app
         run: npm run build:app

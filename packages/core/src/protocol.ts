@@ -1,13 +1,7 @@
 // WebMIPS64 — contrato entre la UI y el worker de simulación.
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type {
-  Config,
-  LoadResult,
-  OkResult,
-  RunResult,
-  StepResult,
-} from './api-types';
+import type { Config, LoadResult, OkResult, RunResult, StepResult } from './api-types';
 import type { SnapshotOptions } from './engine';
 import type { ProgramView, SnapshotView } from './view';
 

@@ -122,12 +122,12 @@ export const i_BNEZ = 0x07;
 
 export const i_DADDI = 0x18;
 export const i_DADDIU = 0x19;
-export const i_SLTI = 0x0A;
-export const i_SLTIU = 0x0B;
-export const i_ANDI = 0x0C;
-export const i_ORI = 0x0D;
-export const i_XORI = 0x0E;
-export const i_LUI = 0x0F;
+export const i_SLTI = 0x0a;
+export const i_SLTIU = 0x0b;
+export const i_ANDI = 0x0c;
+export const i_ORI = 0x0d;
+export const i_XORI = 0x0e;
+export const i_LUI = 0x0f;
 
 export const i_LB = 0x20;
 export const i_LH = 0x21;
@@ -137,40 +137,40 @@ export const i_LHU = 0x25;
 export const i_LWU = 0x27;
 export const i_SB = 0x28;
 export const i_SH = 0x29;
-export const i_SW = 0x2B;
+export const i_SW = 0x2b;
 export const i_L_D = 0x35;
-export const i_S_D = 0x3D;
+export const i_S_D = 0x3d;
 export const i_LD = 0x37;
-export const i_SD = 0x3F;
+export const i_SD = 0x3f;
 
 export const r_NOP = 0x00;
 export const r_JR = 0x08;
 export const r_JALR = 0x09;
-export const r_MOVZ = 0x0A;
-export const r_MOVN = 0x0B;
+export const r_MOVZ = 0x0a;
+export const r_MOVN = 0x0b;
 
 export const r_DSLLV = 0x14;
 export const r_DSRLV = 0x16;
 export const r_DSRAV = 0x17;
-export const r_DMUL = 0x1C;
-export const r_DMULU = 0x1D;
-export const r_DDIV = 0x1E;
-export const r_DDIVU = 0x1F;
+export const r_DMUL = 0x1c;
+export const r_DMULU = 0x1d;
+export const r_DDIV = 0x1e;
+export const r_DDIVU = 0x1f;
 
 export const r_AND = 0x24;
 export const r_OR = 0x25;
 export const r_XOR = 0x26;
 export const r_NOR = 0x27;
-export const r_SLT = 0x2A;
-export const r_SLTU = 0x2B;
-export const r_DADD = 0x2C;
-export const r_DADDU = 0x2D;
-export const r_DSUB = 0x2E;
-export const r_DSUBU = 0x2F;
+export const r_SLT = 0x2a;
+export const r_SLTU = 0x2b;
+export const r_DADD = 0x2c;
+export const r_DADDU = 0x2d;
+export const r_DSUB = 0x2e;
+export const r_DSUBU = 0x2f;
 
 export const r_DSLL = 0x38;
-export const r_DSRL = 0x3A;
-export const r_DSRA = 0x3B;
+export const r_DSRL = 0x3a;
+export const r_DSRA = 0x3b;
 
 export const f_ADD_D = 0x00;
 export const f_SUB_D = 0x01;
@@ -179,24 +179,24 @@ export const f_DIV_D = 0x03;
 export const f_MOV_D = 0x06;
 export const f_CVT_D_L = 0x21;
 export const f_CVT_L_D = 0x25;
-export const f_C_LT_D = 0x3C;
-export const f_C_LE_D = 0x3E;
+export const f_C_LT_D = 0x3c;
+export const f_C_LE_D = 0x3e;
 export const f_C_EQ_D = 0x32;
 
 export function sI(x: number): number {
   return (x << 26) >>> 0;
 }
 export function sR(x: number): number {
-  return ((x | (i_SPECIAL << 26)) >>> 0);
+  return (x | (i_SPECIAL << 26)) >>> 0;
 }
 export function sF(x: number): number {
-  return ((x | (i_COP1 << 26) | (i_DOUBLE << 21)) >>> 0);
+  return (x | (i_COP1 << 26) | (i_DOUBLE << 21)) >>> 0;
 }
 
 export const sMTC1 = ((i_COP1 << 26) | (i_MTC1 << 21)) >>> 0;
 export const sMFC1 = ((i_COP1 << 26) | (i_MFC1 << 21)) >>> 0;
 export const sBC1F = ((i_COP1 << 26) | (i_BC << 21)) >>> 0;
-export const sBC1T = (((i_COP1 << 26) | (i_BC << 21) | (1 << 16)) >>> 0);
+export const sBC1T = ((i_COP1 << 26) | (i_BC << 21) | (1 << 16)) >>> 0;
 
 // CODEORDATA
 export const segCODE = 1;
@@ -207,7 +207,7 @@ export const mMIO = 0x10000;
 export const gSXY = 50;
 
 // WHITE = RGB(255,255,255) as a Windows COLORREF (0x00BBGGRR)
-export const colWHITE = 0x00FFFFFF;
+export const colWHITE = 0x00ffffff;
 
 export const minCodeBits = 8;
 export const maxCodeBits = 13;

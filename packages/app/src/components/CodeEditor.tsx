@@ -3,13 +3,13 @@
 
 import { indentWithTab } from '@codemirror/commands';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
-import { lintGutter, setDiagnostics, type Diagnostic } from '@codemirror/lint';
+import { type Diagnostic, lintGutter, setDiagnostics } from '@codemirror/lint';
 import { Compartment, EditorState, type Extension } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
+import type { AsmError } from '@webmips64/core';
 import { basicSetup } from 'codemirror';
 import { useEffect, useRef } from 'react';
-import type { AsmError } from '@webmips64/core';
 import { mipsLanguage } from '../lib/mipsLanguage';
 
 interface CodeEditorProps {
@@ -88,9 +88,7 @@ const highlight = HighlightStyle.define([
 ]);
 
 function readOnlyExtensions(readOnly: boolean): Extension {
-  return readOnly
-    ? [EditorState.readOnly.of(true), EditorView.editable.of(false)]
-    : [];
+  return readOnly ? [EditorState.readOnly.of(true), EditorView.editable.of(false)] : [];
 }
 
 export function CodeEditor({
@@ -110,6 +108,7 @@ export function CodeEditor({
     onChangeRef.current = onChange;
   }, [onChange]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: el editor se crea una sola vez; los cambios se sincronizan con efectos.
   useEffect(() => {
     if (!hostRef.current) return;
     const state = EditorState.create({
@@ -143,8 +142,6 @@ export function CodeEditor({
       view.destroy();
       viewRef.current = null;
     };
-    // El editor se crea una sola vez; los cambios se sincronizan con efectos.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

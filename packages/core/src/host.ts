@@ -59,25 +59,13 @@ export function createEngineHost(): EngineHost {
         case 'toggleBreakpoint':
           return ok(engine.toggleBreakpoint(request.args[0] as number));
         case 'setRegister':
-          return ok(engine.setRegister(
-            request.args[0] as number,
-            request.args[1] as string,
-          ));
+          return ok(engine.setRegister(request.args[0] as number, request.args[1] as string));
         case 'setFRegister':
-          return ok(engine.setFRegister(
-            request.args[0] as number,
-            request.args[1] as number,
-          ));
+          return ok(engine.setFRegister(request.args[0] as number, request.args[1] as number));
         case 'setMemory':
-          return ok(engine.setMemory(
-            request.args[0] as number,
-            request.args[1] as string,
-          ));
+          return ok(engine.setMemory(request.args[0] as number, request.args[1] as string));
         case 'setMemoryDouble':
-          return ok(engine.setMemoryDouble(
-            request.args[0] as number,
-            request.args[1] as number,
-          ));
+          return ok(engine.setMemoryDouble(request.args[0] as number, request.args[1] as number));
         case 'sendInput':
           return ok(engine.sendInput(request.args[0] as string));
         default:

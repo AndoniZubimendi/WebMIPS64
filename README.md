@@ -11,8 +11,9 @@ Cuando GitHub Pages termine de desplegar:
 
 **https://andonizubimendi.github.io/WebMIPS64/**
 
-Se publica automáticamente desde `main` con GitHub Actions
-(`.github/workflows/pages.yml`). El build usa la base `/WebMIPS64/`.
+Se publica automáticamente desde `main` con GitHub Actions. El workflow CI
+(typecheck, lint, tests, build y E2E) debe terminar en verde; recién entonces
+`pages.yml` publica el build con base `/WebMIPS64/`.
 
 ## Estado
 
@@ -24,7 +25,11 @@ Se publica automáticamente desde `main` con GitHub Actions
   ensamblar, ejecutar/paso/detener, código con breakpoints, registros, memoria,
   ciclos y pipeline alineados, estadísticas, eventos, máquina del tiempo y
   terminal gráfica.
+- **Layout de escritorio** de 2–3 columnas y **panel de Ajustes** con
+  arquitectura, latencias, memorias, multi-paso, snapshots, tema y fuente.
 - **Soporte móvil** definido como requisito de primera clase.
+- **Calidad**: tests unitarios/integración, paridad golden 91/91, E2E con
+  Playwright, CI y lint/formato con Biome.
 
 Documentación:
 
@@ -40,9 +45,10 @@ Documentación:
 ## Estructura
 
 ```text
-webmips/
+WebMIPS64/
 ├── packages/core/        motor TypeScript (ensamblador, pipeline, memoria, E/S)
 ├── packages/app/         app React/Vite mobile-first
+├── e2e/                  tests end-to-end con Playwright
 ├── tools/
 │   ├── oracle/           oráculo C++ sobre QtMips64/src/core
 │   └── generate-golden.py generador de trazas
@@ -51,6 +57,9 @@ webmips/
 │   ├── programs/         programas propios + ejemplos heredados
 │   ├── inputs/           entradas para la terminal
 │   └── golden/           trazas de referencia comprimidas
+├── .github/workflows/    CI y deploy a GitHub Pages
+├── biome.json            lint y formato
+├── playwright.config.ts  configuración E2E
 └── docs/                 relevamiento y documentación de diseño
 ```
 
@@ -70,6 +79,17 @@ npm run golden:check
 npm test
 npm run typecheck
 npm run typecheck:app
+npm run typecheck:e2e
+
+# Lint y formato
+npm run lint
+npm run format
+npm run format:check
+npm run check
+
+# E2E (instalar Chromium una vez si hace falta)
+npx playwright install chromium
+npm run test:e2e
 
 # App de desarrollo (escucha en 0.0.0.0:5173)
 npm run dev

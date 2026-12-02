@@ -1,13 +1,7 @@
 // WebMIPS64 — fachada del motor para la UI y el worker.
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import type {
-  Config,
-  LoadResult,
-  OkResult,
-  RunResult,
-  StepResult,
-} from './api-types';
+import type { Config, LoadResult, OkResult, RunResult, StepResult } from './api-types';
 import { DEFAULT_CONFIG } from './api-types';
 import { Sim, sanitizeConfig } from './sim';
 import type { ProgramView, SnapshotView } from './view';

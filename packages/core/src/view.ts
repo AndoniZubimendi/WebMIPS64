@@ -5,6 +5,10 @@
 // Ported from the non-UI logic of the original WinMIPS64 C++ sources (IOView.cpp).
 
 import type { Config, Message } from './api-types';
+import { recStatus } from './history';
+import { f64, toHex64 } from './int64';
+import { pack, pack32 } from './memory';
+import type { Sim } from './sim';
 import {
   BRANCH_MISPREDICTED_STALL,
   BRANCH_TAKEN_STALL,
@@ -18,6 +22,8 @@ import {
   gSXY,
   nOT_AVAILABLE,
   RAW,
+  STRUCTURAL,
+  type SymbolEntry,
   stADDEX,
   stDIVEX,
   stIDECODE,
@@ -25,17 +31,11 @@ import {
   stINTEX,
   stMEMORY,
   stMULEX,
-  STRUCTURAL,
   stWRITEB,
-  type SymbolEntry,
   WAR,
   WAW,
 } from './types';
-import { f64, toHex64 } from './int64';
-import { pack, pack32 } from './memory';
-import { recStatus } from './history';
 import { registerName } from './utils';
-import type { Sim } from './sim';
 
 export interface CodeLineView {
   addr: number;

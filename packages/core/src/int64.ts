@@ -4,9 +4,9 @@
 // 64-bit integer, bitwise, and IEEE-754 conversion utilities.
 
 export const MIN_INT64 = -0x8000000000000000n;
-export const MAX_INT64 = 0x7FFFFFFFFFFFFFFFn;
+export const MAX_INT64 = 0x7fffffffffffffffn;
 export const MIN_INT64_U = 0x8000000000000000n;
-export const MAX_UINT64 = 0xFFFFFFFFFFFFFFFFn;
+export const MAX_UINT64 = 0xffffffffffffffffn;
 
 export function asUint64(n: bigint | number): bigint {
   return BigInt.asUintN(64, BigInt(n));
@@ -34,6 +34,7 @@ export function u64(f: number): bigint {
  * NaN and out-of-range values give 0x8000000000000000 (-9223372036854775808).
  */
 export function cvtLD(d: number): bigint {
+  // biome-ignore lint/correctness/noPrecisionLoss: el límite es 2^63; JS redondea el literal pero el chequeo replica cvttsd2si.
   if (Number.isNaN(d) || d >= 9223372036854775808.0 || d < -9223372036854775808.0) {
     return MIN_INT64;
   }
@@ -47,16 +48,16 @@ export function cvtLD(d: number): bigint {
 export function formatCf(d: number): string {
   if (Number.isNaN(d)) {
     const u = u64(d);
-    const neg = (u >> 63n) !== 0n;
+    const neg = u >> 63n !== 0n;
     const quiet = ((u >> 51n) & 1n) !== 0n;
     const sign = neg ? '-' : '';
-    if (u === 0xFFF8000000000000n) {
+    if (u === 0xfff8000000000000n) {
       return '-nan(ind)';
     }
     if (quiet) {
-      return sign + 'nan';
+      return `${sign}nan`;
     }
-    return sign + 'nan(snan)';
+    return `${sign}nan(snan)`;
   }
   if (!Number.isFinite(d)) {
     return d > 0 ? 'inf' : '-inf';
@@ -156,7 +157,10 @@ function at(b: Uint8Array, p: number): number {
  */
 export function cAtoi64(s: string): bigint {
   let i = 0;
-  while (i < s.length && (s.charCodeAt(i) === 32 || (s.charCodeAt(i) >= 9 && s.charCodeAt(i) <= 13))) {
+  while (
+    i < s.length &&
+    (s.charCodeAt(i) === 32 || (s.charCodeAt(i) >= 9 && s.charCodeAt(i) <= 13))
+  ) {
     i++;
   }
   let neg = false;
@@ -196,7 +200,8 @@ export function cStrtod(b: Uint8Array, p: number): [number, number] {
     p++;
   }
   let neg = false;
-  if (at(b, p) === 45 || at(b, p) === 43) { // '-' or '+'
+  if (at(b, p) === 45 || at(b, p) === 43) {
+    // '-' or '+'
     neg = at(b, p) === 45;
     p++;
   }
@@ -221,19 +226,23 @@ export function cStrtod(b: Uint8Array, p: number): [number, number] {
 
   if (lowerMatch(p, 'nan')) {
     let q = p + 3;
-    if (at(b, q) === 40) { // '('
+    if (at(b, q) === 40) {
+      // '('
       let r = q + 1;
-      while (cIsAlnum(at(b, r)) || at(b, r) === 95) { // '_'
+      while (cIsAlnum(at(b, r)) || at(b, r) === 95) {
+        // '_'
         r++;
       }
-      if (at(b, r) === 41) { // ')'
+      if (at(b, r) === 41) {
+        // ')'
         q = r + 1;
       }
     }
     return [sign(NaN), q - start];
   }
 
-  if (at(b, p) === 48 && (at(b, p + 1) === 120 || at(b, p + 1) === 88)) { // '0x' or '0X'
+  if (at(b, p) === 48 && (at(b, p + 1) === 120 || at(b, p + 1) === 88)) {
+    // '0x' or '0X'
     let q = p + 2;
     let mant = '';
     let nd = 0;
@@ -242,7 +251,8 @@ export function cStrtod(b: Uint8Array, p: number): [number, number] {
       q++;
       nd++;
     }
-    if (at(b, q) === 46) { // '.'
+    if (at(b, q) === 46) {
+      // '.'
       mant += '.';
       q++;
       while (digitVal(at(b, q)) < 16) {
@@ -253,7 +263,8 @@ export function cStrtod(b: Uint8Array, p: number): [number, number] {
     }
     if (nd > 0) {
       let exp = 'p0';
-      if (at(b, q) === 112 || at(b, q) === 80) { // 'p' or 'P'
+      if (at(b, q) === 112 || at(b, q) === 80) {
+        // 'p' or 'P'
         let r = q + 1;
         if (at(b, r) === 45 || at(b, r) === 43) {
           r++;
@@ -262,21 +273,21 @@ export function cStrtod(b: Uint8Array, p: number): [number, number] {
           while (cIsDigit(at(b, r))) {
             r++;
           }
-          exp = 'p' + new TextDecoder().decode(b.subarray(q + 1, r));
+          exp = `p${new TextDecoder().decode(b.subarray(q + 1, r))}`;
           q = r;
         }
       }
       // Parse hex float: mantissa * 2^exp
-      let parts = mant.split('.');
-      let intPart = parts[0] ? parseInt(parts[0], 16) : 0;
+      const parts = mant.split('.');
+      const intPart = parts[0] ? parseInt(parts[0], 16) : 0;
       let fracPart = 0;
       if (parts.length > 1 && parts[1]) {
         for (let i = 0; i < parts[1].length; i++) {
-          fracPart += parseInt(parts[1][i], 16) / Math.pow(16, i + 1);
+          fracPart += parseInt(parts[1][i], 16) / 16 ** (i + 1);
         }
       }
-      let expVal = parseInt(exp.slice(1), 10);
-      let v = (intPart + fracPart) * Math.pow(2, expVal);
+      const expVal = parseInt(exp.slice(1), 10);
+      const v = (intPart + fracPart) * 2 ** expVal;
       return [sign(v), q - start];
     }
     // "0x" without digits: parse the "0"
@@ -289,7 +300,8 @@ export function cStrtod(b: Uint8Array, p: number): [number, number] {
     q++;
     nd++;
   }
-  if (at(b, q) === 46) { // '.'
+  if (at(b, q) === 46) {
+    // '.'
     q++;
     while (cIsDigit(at(b, q))) {
       q++;
@@ -299,7 +311,8 @@ export function cStrtod(b: Uint8Array, p: number): [number, number] {
   if (nd === 0) {
     return [0, 0];
   }
-  if (at(b, q) === 101 || at(b, q) === 69) { // 'e' or 'E'
+  if (at(b, q) === 101 || at(b, q) === 69) {
+    // 'e' or 'E'
     let r = q + 1;
     if (at(b, r) === 45 || at(b, r) === 43) {
       r++;
@@ -317,7 +330,7 @@ export function cStrtod(b: Uint8Array, p: number): [number, number] {
 }
 
 export function cAtof(s: string): number {
-  const b = new TextEncoder().encode(s + '\0');
+  const b = new TextEncoder().encode(`${s}\0`);
   const [v] = cStrtod(b, 0);
   return v;
 }
@@ -332,12 +345,14 @@ export function cStrtoul32(b: Uint8Array, p: number, endOut?: { end: number }): 
     p++;
   }
   let neg = false;
-  if (at(b, p) === 45 || at(b, p) === 43) { // '-' or '+'
+  if (at(b, p) === 45 || at(b, p) === 43) {
+    // '-' or '+'
     neg = at(b, p) === 45;
     p++;
   }
   let base = 10;
-  if (at(b, p) === 48) { // '0'
+  if (at(b, p) === 48) {
+    // '0'
     if ((at(b, p + 1) === 120 || at(b, p + 1) === 88) && digitVal(at(b, p + 2)) < 16) {
       base = 16;
       p += 2;
@@ -355,9 +370,9 @@ export function cStrtoul32(b: Uint8Array, p: number, endOut?: { end: number }): 
     }
     any = true;
     n = n * BigInt(base) + BigInt(d);
-    if (n > 0xFFFFFFFFn) {
+    if (n > 0xffffffffn) {
       over = true;
-      n = 0xFFFFFFFFn;
+      n = 0xffffffffn;
     }
     p++;
   }
@@ -367,11 +382,11 @@ export function cStrtoul32(b: Uint8Array, p: number, endOut?: { end: number }): 
   }
   if (endOut) endOut.end = p;
   if (over) {
-    return 0xFFFFFFFF;
+    return 0xffffffff;
   }
   let r = Number(n);
   if (neg) {
-    r = (-r) >>> 0;
+    r = -r >>> 0;
   }
   return r >>> 0;
 }
@@ -386,10 +401,12 @@ export function strtoint64(b: Uint8Array, p: number, endOut?: { end: number }, b
   while (at(b, p) === 32 || at(b, p) === 9) {
     p++;
   }
-  if (at(b, p) === 45) { // '-'
+  if (at(b, p) === 45) {
+    // '-'
     s = 1;
     p++;
-  } else if (at(b, p) === 43) { // '+'
+  } else if (at(b, p) === 43) {
+    // '+'
     p++;
   }
   while (at(b, p) === 32 || at(b, p) === 9) {
@@ -397,9 +414,11 @@ export function strtoint64(b: Uint8Array, p: number, endOut?: { end: number }, b
   }
   if (base0 > 0) {
     base = BigInt(base0);
-  } else if (at(b, p) === 48) { // '0'
+  } else if (at(b, p) === 48) {
+    // '0'
     p++;
-    if (at(b, p) === 120 || at(b, p) === 88) { // 'x' or 'X'
+    if (at(b, p) === 120 || at(b, p) === 88) {
+      // 'x' or 'X'
       base = 16n;
       p++;
     } else {

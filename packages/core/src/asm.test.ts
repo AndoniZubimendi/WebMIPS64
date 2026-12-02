@@ -206,7 +206,7 @@ i:	.word 7
       { src: '.data\n daddi r1,r0,1\n', line: 2, code: 'syntax' }, // instruction in data
       { src: '.text\n .word 1\n', line: 2, code: 'bad_directive' }, // data directive in code
       { src: '.data\n.byte 256\n', line: 2, code: 'bad_directive' }, // pass 2 range check
-      { src: '.text\n halt\n' + ' nop\n'.repeat(300), line: 258, code: 'out_of_memory' },
+      { src: `.text\n halt\n${' nop\n'.repeat(300)}`, line: 258, code: 'out_of_memory' },
     ];
 
     for (const c of cases) {

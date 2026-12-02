@@ -4,6 +4,8 @@
 // 5-stage pipeline simulator with forwarding, hazard detection, and multi-cycle FP units.
 // Ported from the original WinMIPS64 pipeline (pipeline.cpp, utils.cpp).
 
+import { cvtLD, f64, MIN_INT64, MIN_INT64_U, u64 } from './int64';
+import { pack32 } from './memory';
 import {
   accBOTH,
   accREAD,
@@ -15,8 +17,6 @@ import {
   DATA_ERR,
   DATA_MISALIGNED,
   DIVIDE_BY_ZERO,
-  UNPREDICTABLE_DELAY_SLOT,
-  UNPREDICTABLE_DIVISION,
   EMPTY,
   f_ADD_D,
   f_C_EQ_D,
@@ -35,6 +35,8 @@ import {
   fROM_MUL,
   fROM_REGISTER,
   HALTED,
+  type IdEXReg,
+  INTEGER_OVERFLOW,
   i_ANDI,
   i_BEQ,
   i_BEQZ,
@@ -44,16 +46,17 @@ import {
   i_DADDIU,
   i_J,
   i_JAL,
+  i_L_D,
   i_LB,
   i_LBU,
   i_LD,
   i_LH,
   i_LHU,
-  i_L_D,
   i_LUI,
   i_LW,
   i_LWU,
   i_ORI,
+  i_S_D,
   i_SB,
   i_SD,
   i_SH,
@@ -61,10 +64,7 @@ import {
   i_SLTIU,
   i_SPECIAL,
   i_SW,
-  i_S_D,
   i_XORI,
-  type IdEXReg,
-  INTEGER_OVERFLOW,
   LOADS,
   mMIO,
   NO_SUCH_CODE_MEMORY,
@@ -74,6 +74,8 @@ import {
   OK,
   type Pipeline,
   type Processor,
+  RAW,
+  type Result,
   r_AND,
   r_DADD,
   r_DADDU,
@@ -98,8 +100,6 @@ import {
   r_SLT,
   r_SLTU,
   r_XOR,
-  RAW,
-  type Result,
   STALLED,
   STORES,
   tBC,
@@ -123,13 +123,13 @@ import {
   tREGDI,
   tREGID,
   tSTORE,
+  UNPREDICTABLE_DELAY_SLOT,
+  UNPREDICTABLE_DIVISION,
   vACANT,
   WAR,
   WAW,
   wRITTEN,
 } from './types';
-import { cvtLD, f64, MIN_INT64, MIN_INT64_U, u64 } from './int64';
-import { pack32 } from './memory';
 import { parseInstruction } from './utils';
 
 export function available(cpu: Processor, r: number): boolean {
@@ -323,8 +323,7 @@ export function alreadyWaitedFor(pipe: Pipeline, r: number): boolean {
 }
 
 export function isControlTransfer(typ: number): boolean {
-  return typ === tBRANCH || typ === tBC || typ === tJUMP ||
-    typ === tJREG || typ === tJREGN;
+  return typ === tBRANCH || typ === tBC || typ === tJUMP || typ === tJREG || typ === tJREGN;
 }
 
 export function idStage(
@@ -333,7 +332,7 @@ export function idStage(
   forwarding: boolean,
   btb: boolean,
   delaySlot: boolean,
-  rawreg: { val: number }
+  rawreg: { val: number },
 ): number {
   let A = 0n;
   let B = 0n;
@@ -639,7 +638,8 @@ export function idStage(
   if (btb && predictable && !pipe.if_id.active) {
     if (branchStatus === bRANCH_TAKEN) {
       status = BRANCH_TAKEN_STALL;
-      if ((cpu.cstat[pipe.if_id.IR] & 2) === 0) { // throw in an extra stall...
+      if ((cpu.cstat[pipe.if_id.IR] & 2) === 0) {
+        // throw in an extra stall...
         cpu.cstat[pipe.if_id.IR] |= 2;
         pipe.if_id.active = true;
         return status;
@@ -650,7 +650,8 @@ export function idStage(
       }
     }
     if (branchStatus === bRANCH_NOT_TAKEN) {
-      if (pipe.if_id.predicted) { // it was predicted, but didn't happen!
+      if (pipe.if_id.predicted) {
+        // it was predicted, but didn't happen!
         status = BRANCH_MISPREDICTED_STALL;
         if ((cpu.cstat[pipe.if_id.IR] & 2) !== 0) {
           cpu.cstat[pipe.if_id.IR] &= 0xfd;
@@ -683,7 +684,7 @@ export function exDiv(
   pipe: Pipeline,
   cpu: Processor,
   forwarding: boolean,
-  rawreg: { val: number }
+  rawreg: { val: number },
 ): number {
   let status = EMPTY;
   let fpR = 0n;
@@ -692,7 +693,8 @@ export function exDiv(
   const rA = pipe.div.rA;
   const rB = pipe.div.rB;
   if (pipe.div.active) {
-    if (pipe.div.cycles === pipe.DIV_LATENCY) { // Trying to start a new one...
+    if (pipe.div.cycles === pipe.DIV_LATENCY) {
+      // Trying to start a new one...
       if (!available(cpu, rA)) {
         rawreg.val = rA;
         return RAW;
@@ -753,7 +755,8 @@ export function exDiv(
     }
 
     if (pipe.div.cycles === 0) {
-      if (!pipe.ex_mem.active) { // finish divide
+      if (!pipe.ex_mem.active) {
+        // finish divide
         pipe.ex_mem.ins = { ...ins };
         pipe.ex_mem.IR = pipe.div.IR;
         pipe.ex_mem.ALUOutput = pipe.div.ALUOutput;
@@ -779,7 +782,7 @@ export function exFP(
   forwarding: boolean,
   rawreg: { val: number },
   status: number[],
-  mul: boolean
+  mul: boolean,
 ): void {
   const u = mul ? pipe.m : pipe.a;
   const n = mul ? pipe.MUL_LATENCY : pipe.ADD_LATENCY;
@@ -819,7 +822,8 @@ export function exFP(
   }
 
   if (!u[1].active) {
-    if (u[0].active) { // Trying to start a new one...
+    if (u[0].active) {
+      // Trying to start a new one...
       const rA = u[0].rA;
       const rB = u[0].rB;
       ins = u[0].ins;
@@ -886,7 +890,7 @@ export function exMul(
   cpu: Processor,
   forwarding: boolean,
   rawreg: { val: number },
-  status: number[]
+  status: number[],
 ): void {
   exFP(pipe, cpu, forwarding, rawreg, status, true);
 }
@@ -896,7 +900,7 @@ export function exAdd(
   cpu: Processor,
   forwarding: boolean,
   rawreg: { val: number },
-  status: number[]
+  status: number[],
 ): void {
   exFP(pipe, cpu, forwarding, rawreg, status, false);
 }
@@ -910,7 +914,7 @@ export function exInt(
   cpu: Processor,
   forwarding: boolean,
   delaySlot: boolean,
-  rawreg: { val: number }
+  rawreg: { val: number },
 ): number {
   let condition = true;
   let status = OK;
@@ -1238,7 +1242,7 @@ export function exInt(
       break;
     }
 
-    case tREG2F:
+    case tREG2F: {
       if (!available(cpu, rA)) {
         rawreg.val = rA;
         return RAW;
@@ -1262,6 +1266,7 @@ export function exInt(
       }
       if (!isFatalStatus(status)) fwd(ins.rd);
       break;
+    }
   }
 
   if (isFatalStatus(status)) {
@@ -1283,7 +1288,7 @@ export function memStage(
   pipe: Pipeline,
   cpu: Processor,
   forwarding: boolean,
-  rawreg: { val: number }
+  rawreg: { val: number },
 ): number {
   pipe.mem_wb.active = false;
   if (!pipe.ex_mem.active) {
@@ -1346,7 +1351,7 @@ export function memStage(
             checkInit(2);
             const b0 = readDataByte(ptr);
             const b1 = readDataByte(ptr + 1);
-            const val16 = (b0 | (b1 << 8)) << 16 >> 16;
+            const val16 = ((b0 | (b1 << 8)) << 16) >> 16;
             mw.LMD = BigInt.asUintN(64, BigInt(val16));
             break;
           }
@@ -1580,12 +1585,14 @@ export function wbStage(pipe: Pipeline, cpu: Processor, forwarding: boolean): nu
 }
 
 export function isFatalStatus(status: number): boolean {
-  return status === NO_SUCH_CODE_MEMORY ||
+  return (
+    status === NO_SUCH_CODE_MEMORY ||
     status === UNPREDICTABLE_DELAY_SLOT ||
     status === INTEGER_OVERFLOW ||
     status === UNPREDICTABLE_DIVISION ||
     status === NO_SUCH_DATA_MEMORY ||
-    status === DATA_MISALIGNED;
+    status === DATA_MISALIGNED
+  );
 }
 
 export function clockTick(
@@ -1594,7 +1601,7 @@ export function clockTick(
   forwarding: boolean,
   delaySlot: boolean,
   btb: boolean,
-  res: Result
+  res: Result,
 ): number {
   // activate WB first as it activates on leading edge
   const status = wbStage(pipe, mips, forwarding);

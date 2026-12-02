@@ -32,8 +32,8 @@ describe('memory and registers', () => {
     expect(buf[4]).toBe(0x34);
     expect(buf[5]).toBe(0x12);
 
-    unpack(0x0123456789ABCDEFn, buf, 0);
-    expect(pack(buf, 0)).toBe(0x0123456789ABCDEFn);
+    unpack(0x0123456789abcdefn, buf, 0);
+    expect(pack(buf, 0)).toBe(0x0123456789abcdefn);
   });
 
   it('initializes processor and respects R0 read-only invariant', () => {
