@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 interface KeyboardShortcutOptions {
   enabled: boolean;
@@ -31,6 +31,18 @@ export function useKeyboardShortcuts({
   onStepBack,
   onStepForward,
 }: KeyboardShortcutOptions) {
+  const latest = useRef({
+    running,
+    onStep,
+    onStepMulti,
+    onRun,
+    onStop,
+    onStepBack,
+    onStepForward,
+  });
+  // Mantener siempre los callbacks/estado más recientes sin re-suscribir.
+  latest.current = { running, onStep, onStepMulti, onRun, onStop, onStepBack, onStepForward };
+
   useEffect(() => {
     if (!enabled) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -45,29 +57,30 @@ export function useKeyboardShortcuts({
         return;
       }
 
+      const current = latest.current;
       switch (event.key) {
         case 'F7':
           event.preventDefault();
-          if (event.shiftKey) onStepBack();
-          else onStep();
+          if (event.shiftKey) current.onStepBack();
+          else current.onStep();
           break;
         case 'F8':
           event.preventDefault();
-          if (event.shiftKey) onStepForward();
-          else onStepMulti();
+          if (event.shiftKey) current.onStepForward();
+          else current.onStepMulti();
           break;
         case 'F4':
           event.preventDefault();
-          onRun();
+          current.onRun();
           break;
         case 'F5':
           event.preventDefault();
-          onStop();
+          current.onStop();
           break;
         case 'Escape':
-          if (running) {
+          if (current.running) {
             event.preventDefault();
-            onStop();
+            current.onStop();
           }
           break;
       }
@@ -75,5 +88,5 @@ export function useKeyboardShortcuts({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [enabled, onRun, onStep, onStepBack, onStepForward, onStepMulti, onStop, running]);
+  }, [enabled]);
 }

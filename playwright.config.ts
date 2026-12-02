@@ -23,18 +23,30 @@ export default defineConfig({
     {
       name: 'desktop',
       testMatch: /.*\.spec\.ts/,
+      testIgnore: [/pwa\.spec\.ts/, /landscape\.spec\.ts/],
       use: { viewport: { width: 1280, height: 800 } },
     },
     {
       name: 'tablet',
       testMatch: /layout\.spec\.ts/,
+      testIgnore: [/pwa\.spec\.ts/, /landscape\.spec\.ts/],
       use: { viewport: { width: 1000, height: 800 } },
     },
     {
       name: 'mobile',
       testMatch: /.*\.spec\.ts/,
+      testIgnore: [/pwa\.spec\.ts/, /landscape\.spec\.ts/],
       use: {
         viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+      },
+    },
+    {
+      name: 'landscape',
+      testMatch: /landscape\.spec\.ts/,
+      use: {
+        viewport: { width: 844, height: 390 },
         hasTouch: true,
         isMobile: true,
       },

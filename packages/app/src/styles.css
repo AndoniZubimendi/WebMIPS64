@@ -1484,3 +1484,166 @@ button.link {
     inset: -8px;
   }
 }
+
+/* Celulares en landscape: el alto es escaso, compactar el chrome vertical. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .appbar {
+    padding: 3px 8px;
+  }
+
+  .brand {
+    font-size: 14px;
+  }
+
+  .toolbar button {
+    min-height: 32px;
+    padding: 2px 8px;
+    font-size: 12px;
+  }
+
+  .statusline {
+    gap: 6px;
+    padding: 2px 8px;
+    font-size: 10px;
+  }
+
+  .status-pill {
+    padding: 1px 6px;
+  }
+
+  .statusline span:nth-child(3),
+  .statusline span:nth-child(4) {
+    display: none;
+  }
+
+  .timeline {
+    gap: 4px;
+    padding: 0 8px 2px;
+  }
+
+  .timeline button {
+    min-height: 26px;
+  }
+
+  .timeline input[type="range"] {
+    min-height: 22px;
+  }
+
+  .timeline .hint {
+    font-size: 9px;
+  }
+
+  .content {
+    padding: 4px;
+  }
+
+  .panel-head {
+    padding: 4px 8px;
+  }
+
+  .panel-head h2 {
+    font-size: 11px;
+  }
+
+  .segmented {
+    padding: 2px 4px;
+  }
+
+  .segmented button {
+    min-height: 30px;
+    padding: 2px 4px;
+    font-size: 10px;
+  }
+
+  .machine-body {
+    padding-bottom: 4px;
+  }
+
+  .cycles-heading,
+  .pipeline-heading {
+    padding: 3px 8px 1px;
+  }
+
+  .cycles-heading .hint,
+  .pipeline-heading .hint {
+    font-size: 9px;
+  }
+
+  .cycles-heading .section-title {
+    font-size: 10px;
+  }
+
+  .cycles-header,
+  .cycles-row {
+    height: 20px;
+  }
+
+  .cycles-corner,
+  .cycles-label {
+    flex-basis: 82px;
+    width: 82px;
+  }
+
+  .cycle-head {
+    top: 3px;
+    font-size: 8px;
+  }
+
+  .cycle-cell {
+    top: 2px;
+    height: 16px;
+    font-size: 8px;
+  }
+
+  .bottom-nav {
+    padding: 2px 4px calc(2px + env(safe-area-inset-bottom));
+  }
+
+  .bottom-nav button {
+    min-height: 34px;
+    padding: 2px 1px;
+    font-size: 10px;
+  }
+
+  .editor-actions {
+    gap: 4px;
+    padding: 4px 6px;
+  }
+
+  .editor-actions button,
+  .editor-actions .example-select {
+    min-height: 32px;
+    padding: 2px 6px;
+    font-size: 11px;
+  }
+
+  .file-name {
+    font-size: 10px;
+  }
+
+  .terminal-toolbar {
+    padding: 3px 6px;
+  }
+
+  .terminal-toolbar .chip {
+    min-height: 28px;
+  }
+
+  .terminal-input {
+    padding: 4px;
+  }
+
+  .terminal-input input,
+  .terminal-input button {
+    min-height: 34px;
+  }
+
+  .pwa-toast {
+    bottom: calc(40px + env(safe-area-inset-bottom));
+    padding: 6px 8px;
+  }
+
+  .settings-dialog {
+    max-height: 94dvh;
+  }
+}
