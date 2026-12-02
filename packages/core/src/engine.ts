@@ -69,6 +69,31 @@ export class Engine {
     return this.sim.runTo(maxCycles);
   }
 
+  stepBack(): SnapshotView {
+    this.sim.stepBack();
+    return this.snapshot();
+  }
+
+  stepForward(): SnapshotView {
+    this.sim.stepForward();
+    return this.snapshot();
+  }
+
+  goToSnapshot(index: number): SnapshotView {
+    this.sim.goToSnapshot(index);
+    return this.snapshot();
+  }
+
+  goToCycle(cycle: number): SnapshotView {
+    this.sim.goToCycle(cycle);
+    return this.snapshot();
+  }
+
+  setSnapshotCap(cap: number): OkResult {
+    this.sim.setSnapshotCap(cap);
+    return { ok: true };
+  }
+
   snapshot(options: SnapshotOptions = {}): SnapshotView {
     const snapshot = this.sim.snapshot();
     if (options.includeData === false) snapshot.data = [];

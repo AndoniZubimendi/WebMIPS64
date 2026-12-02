@@ -890,14 +890,15 @@ El plan se puso en marcha:
 - ejecución por lotes con cancelación y lotes adaptados a móvil;
 - primera app mobile-first en `packages/app/` con editor CodeMirror 6 (cargado
   en un chunk aparte), ensamblado, ejecución/paso/detención, código con
-  breakpoints, registros, memoria, ciclos, pipeline, estadísticas y terminal
-  gráfica 50×50;
+  breakpoints, registros, memoria, ciclos y pipeline alineados, estadísticas,
+  eventos, máquina del tiempo y terminal gráfica 50×50;
 - tests de Vitest y comandos `npm run golden:check`, `npm test`,
   `npm run dev` y `npm run build:app`;
 - licencia AGPL-3.0 y atribuciones en `NOTICE`.
 
-El siguiente hito es reemplazar el editor simple por CodeMirror, agregar los
-paneles de memoria/estadísticas/ciclos y después la máquina del tiempo.
+El siguiente hito es el layout de escritorio con varias columnas, la PWA y la
+prueba E2E en dispositivos reales. La máquina del tiempo y los eventos ya están
+implementados.
 
 ---
 

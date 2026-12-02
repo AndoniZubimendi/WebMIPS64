@@ -22,7 +22,8 @@ Se publica automáticamente desde `main` con GitHub Actions
 - **Worker, protocolo y cliente** listos para la UI.
 - **Primera app mobile-first** en `packages/app/`: editor CodeMirror 6,
   ensamblar, ejecutar/paso/detener, código con breakpoints, registros, memoria,
-  ciclos, pipeline, estadísticas y terminal.
+  ciclos y pipeline alineados, estadísticas, eventos, máquina del tiempo y
+  terminal gráfica.
 - **Soporte móvil** definido como requisito de primera clase.
 
 Documentación:

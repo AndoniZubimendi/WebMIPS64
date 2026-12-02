@@ -76,8 +76,8 @@ y CPU 4× más lenta, y en al menos un Android real de gama media.
 | Time to Interactive en Slow 4G + 4× CPU | ≤ 3,5 s | 5 s |
 | Tarea larga en main thread | ≤ 50 ms | 100 ms |
 | Actualización de UI durante ejecución | 30 fps | 20 fps |
-| Memoria de la pestaña | ≤ 120 MB | 180 MB |
-| Snapshots de máquina del tiempo | 200 | 500 |
+| Memoria de la pestaña | ≤ 180 MB | 250 MB |
+| Snapshots de máquina del tiempo | 10.000 | 10.000 |
 | Entradas de historial visible | 100 | 200 |
 | 10.000 ciclos | ≤ 1 s | 3 s |
 | 100.000 ciclos | ≤ 10 s | 30 s |
@@ -118,7 +118,7 @@ la posibilidad de ensamblar, ejecutar y ver registros/memoria.
 4. **Snapshots bajo demanda.** Solo se envía al UI lo que la vista activa
    necesita; memoria y pantalla se piden al abrir el panel.
 5. **Transferables.** `ArrayBuffer` para memoria/pantalla cuando se transfieran.
-6. **Historial acotado.** En gama media, 100 entradas visibles y 200 snapshots.
+6. **Historial acotado.** En gama media, 100 entradas visibles y hasta 10.000 snapshots. El perfil conservador baja a 1.000.
 7. **Sin ejecución en segundo plano.** Si la pestaña no está visible, no se
    simula sin acción del usuario.
 8. **Límite de ciclos por corrida.** F4 tiene un tope configurable y muestra
@@ -157,7 +157,7 @@ Se detecta al arrancar:
 | Ajuste | Conservador (2 GB / ahorro de datos) | Gama media | Escritorio |
 |---|---|---|---|
 | Historial visible | 50 | 100 | 200 |
-| Snapshots | 100 | 200 | 1.000 |
+| Snapshots | 1.000 | 10.000 | 10.000 |
 | FPS de actualización | 20 | 30 | 60 |
 | Animaciones | mínimas | normales | normales |
 | Fuentes web | no | opcional | opcional |
@@ -168,6 +168,12 @@ Se detecta al arrancar:
 
 El usuario puede cambiar el perfil en Ajustes. La detección es una ayuda, no una
 restricción.
+
+Medición de referencia con `tux.s` (6.492 ciclos completos): la máquina del
+tiempo con snapshots completos de CPU/pipeline y solo el conteo de historial
+retuvo 6.492 snapshots en unos 87 MB de heap y agregó ~0,27 s en Node. El límite
+por defecto quedó en 10.000 snapshots y es configurable con
+`setSnapshotCap`.
 
 ---
 

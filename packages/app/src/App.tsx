@@ -11,14 +11,16 @@ const CodeEditor = lazy(() =>
   import('./components/CodeEditor').then((module) => ({ default: module.CodeEditor })),
 );
 
-type Tab = 'editor' | 'code' | 'machine' | 'terminal';
+type Tab = 'editor' | 'code' | 'machine' | 'events' | 'terminal';
 type MachineView = 'regs' | 'memory' | 'cycles' | 'stats';
+type EventFilter = 'all' | 'stalls' | 'errors';
 
 const snapshotOptions = (withData: boolean, withHistory = false) => ({
   includeData: withData,
   includeHistory: withHistory,
 });
 const BATCH = 5_000;
+const CYCLE_CELL = 34;
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -47,38 +49,95 @@ function Stat({ label, value }: { label: string; value: string | number }) {
 
 type StageSlotView = SnapshotView['pipeline']['if'];
 
-function StageBox({
-  label,
-  slot,
-  className,
-}: {
-  label: string;
-  slot: StageSlotView | undefined;
-  className: string;
-}) {
-  return (
-    <div
-      className={`pipe-box ${className} ${slot?.active ? 'active' : ''}`}
-      title={slot?.active ? `${slot.mnemonic} @ 0x${slot.addr.toString(16)}` : label}
-    >
-      <span className="pipe-label">{label}</span>
-      <span className="pipe-mnem mono">{slot?.active ? slot.mnemonic : '—'}</span>
-    </div>
-  );
+// Colores originales de WinMIPS64/QtMips64.
+const STAGE_COLORS = {
+  IF: '#ffff00',
+  ID: '#00ffff',
+  EX: '#ff0000',
+  MEM: '#00ff00',
+  WB: '#ff00ff',
+  A: '#008000',
+  M: '#008080',
+  DIV: '#808000',
+} as const;
+
+function stageColor(stage: string): string {
+  if (stage.startsWith('A')) return STAGE_COLORS.A;
+  if (stage.startsWith('M')) return STAGE_COLORS.M;
+  return STAGE_COLORS[stage as keyof typeof STAGE_COLORS] ?? '#808080';
 }
 
-function stageClass(stage: string): string {
-  if (stage.startsWith('A')) return 'a';
-  if (stage.startsWith('M')) return 'm';
-  switch (stage) {
-    case 'IF': return 'if';
-    case 'ID': return 'id';
-    case 'EX': return 'ex';
-    case 'MEM': return 'mem';
-    case 'WB': return 'wb';
-    case 'DIV': return 'div';
-    default: return 'none';
-  }
+function textOnStage(color: string): string {
+  return color === STAGE_COLORS.A || color === STAGE_COLORS.M || color === STAGE_COLORS.DIV
+    ? '#ffffff'
+    : '#000000';
+}
+
+function SvgStage({
+  x,
+  y,
+  w,
+  h,
+  label,
+  slot,
+  color,
+  labelSize = 48,
+  mnemonicSize = 28,
+  showLabelWhenInactive = true,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  label: string;
+  slot: StageSlotView | undefined;
+  color: string;
+  labelSize?: number;
+  mnemonicSize?: number;
+  showLabelWhenInactive?: boolean;
+}) {
+  const active = Boolean(slot?.active);
+  const fill = active ? color : 'var(--panel)';
+  const text = active ? textOnStage(color) : 'var(--muted)';
+  const showLabel = active || showLabelWhenInactive;
+  return (
+    <g>
+      <title>
+        {active ? `${label}: ${slot?.mnemonic} @ 0x${slot?.addr.toString(16)}` : label}
+      </title>
+      <rect
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        rx={8}
+        fill={fill}
+        stroke="var(--border)"
+        strokeWidth={4}
+      />
+      {showLabel && (
+        <text
+          x={x + w / 2}
+          y={y + h / 2 - 8}
+          textAnchor="middle"
+          fontSize={labelSize}
+          fontWeight={700}
+          fill={text}
+        >
+          {label}
+        </text>
+      )}
+      <text
+        x={x + w / 2}
+        y={y + h / 2 + mnemonicSize + 4}
+        textAnchor="middle"
+        fontSize={mnemonicSize}
+        fill={text}
+      >
+        {active ? slot?.mnemonic ?? '' : ''}
+      </text>
+    </g>
+  );
 }
 
 function causeLabel(cause: string): string {
@@ -90,6 +149,44 @@ function causeLabel(cause: string): string {
   }
 }
 
+function isStallEvent(code: string): boolean {
+  return code.endsWith('_stall');
+}
+
+function isErrorEvent(code: string): boolean {
+  return [
+    'no_such_code_memory',
+    'integer_overflow',
+    'divide_by_zero',
+    'uninitialized_memory',
+    'no_such_data_memory',
+    'data_misaligned',
+    'unpredictable_delay_slot',
+    'unpredictable_division',
+  ].includes(code);
+}
+
+function eventLabel(code: string): string {
+  switch (code) {
+    case 'raw_stall': return 'RAW';
+    case 'waw_stall': return 'WAW';
+    case 'war_stall': return 'WAR';
+    case 'structural_stall': return 'Estructural';
+    case 'branch_taken_stall': return 'BTS';
+    case 'branch_mispredicted_stall': return 'BMS';
+    case 'no_such_code_memory': return 'Error de código';
+    case 'integer_overflow': return 'Overflow';
+    case 'divide_by_zero': return 'División FP por 0';
+    case 'uninitialized_memory': return 'Memoria sin inicializar';
+    case 'no_such_data_memory': return 'Dirección de datos inválida';
+    case 'data_misaligned': return 'Acceso desalineado';
+    case 'unpredictable_delay_slot': return 'Delay slot impredecible';
+    case 'unpredictable_division': return 'División entera por 0';
+    case 'waiting_input': return 'Esperando entrada';
+    default: return code;
+  }
+}
+
 export function App() {
   const [source, setSource] = useState(DEFAULT_PROGRAM);
   const [snapshot, setSnapshot] = useState<SnapshotView | null>(null);
@@ -98,6 +195,7 @@ export function App() {
   const [tab, setTab] = useState<Tab>('editor');
   const [machineView, setMachineView] = useState<MachineView>('regs');
   const [onlyWritten, setOnlyWritten] = useState(true);
+  const [eventFilter, setEventFilter] = useState<EventFilter>('all');
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [running, setRunning] = useState(false);
@@ -111,6 +209,8 @@ export function App() {
   const stopRef = useRef(false);
   const codeListRef = useRef<HTMLDivElement>(null);
   const screenCanvasRef = useRef<HTMLCanvasElement>(null);
+  const cyclesRef = useRef<HTMLDivElement>(null);
+  const eventsRef = useRef<HTMLDivElement>(null);
 
   // La altura visible cambia con la barra de direcciones y el teclado virtual.
   useEffect(() => {
@@ -350,6 +450,70 @@ export function App() {
     }
   }, [busy, refreshForView, running]);
 
+  const stepBack = useCallback(async () => {
+    const client = clientRef.current;
+    if (!client || busy || running) return;
+    setBusy(true);
+    try {
+      const next = await client.call('stepBack');
+      setSnapshot(next);
+      setStatus(`Ciclo ${next.timeTravel.cycle}`);
+    } catch (error) {
+      setStatus(errorText(error));
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, running]);
+
+  const stepForward = useCallback(async () => {
+    const client = clientRef.current;
+    if (!client || busy || running) return;
+    setBusy(true);
+    try {
+      const next = await client.call('stepForward');
+      setSnapshot(next);
+      setStatus(`Ciclo ${next.timeTravel.cycle}`);
+    } catch (error) {
+      setStatus(errorText(error));
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, running]);
+
+  const goToSnapshot = useCallback(async (index: number) => {
+    const client = clientRef.current;
+    if (!client || busy || running) return;
+    setBusy(true);
+    try {
+      const next = await client.call('goToSnapshot', index);
+      setSnapshot(next);
+      setStatus(`Ciclo ${next.timeTravel.cycle}`);
+    } catch (error) {
+      setStatus(errorText(error));
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, running]);
+
+  const goToCycle = useCallback(async (cycle: number) => {
+    const client = clientRef.current;
+    if (!client || busy || running) return;
+    setBusy(true);
+    try {
+      const next = await client.call('goToCycle', cycle);
+      setSnapshot(next);
+      setStatus(
+        next.timeTravel.cycle === cycle
+          ? `Ciclo ${cycle}`
+          : `Ciclo ${cycle} fuera del historial`,
+      );
+    } catch (error) {
+      setStatus(errorText(error));
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, running]);
+
   const sendInput = useCallback(async () => {
     const client = clientRef.current;
     if (!client || busy) return;
@@ -379,29 +543,50 @@ export function App() {
     (word) => !onlyWritten || word.written || word.label || word.text,
   );
   const codeLines = (program?.code ?? []).filter((line) => line.used);
+  const visibleEvents = (snapshot?.eventLog ?? []).filter((event) => {
+    if (eventFilter === 'stalls') return isStallEvent(event.code);
+    if (eventFilter === 'errors') return isErrorEvent(event.code);
+    return true;
+  });
+  const timeTravel = snapshot?.timeTravel;
+  const canStepBack = (timeTravel?.position ?? 0) > 0;
+  const canStepForward =
+    timeTravel !== undefined && timeTravel.position + 1 < timeTravel.length;
   const historyRows = (snapshot?.history ?? []).slice(-60);
+  const historyBase = historyRows.length
+    ? Math.min(...historyRows.map((entry) => entry.startCycle))
+    : 0;
+  const historyEnd = historyRows.length
+    ? Math.max(...historyRows.map((entry) => entry.startCycle + Math.max(0, entry.cells.length - 1)))
+    : 0;
+  const historyCols = Math.max(1, historyEnd - historyBase + 1);
   const pipe = snapshot?.pipeline;
-  const fpUnits = [
-    ...(pipe?.add ?? []).map((slot, index) => ({
-      key: `a${index}`,
-      label: `A${index}`,
-      slot,
-      className: 'pipe-add',
-    })),
-    ...(pipe?.mul ?? []).map((slot, index) => ({
-      key: `m${index}`,
-      label: `M${index}`,
-      slot,
-      className: 'pipe-mul',
-    })),
-    { key: 'div', label: 'DIV', slot: pipe?.div, className: 'pipe-div' },
-  ].filter((unit) => unit.slot?.active);
+  const addLatency = snapshot?.config.addLatency ?? 4;
+  const mulLatency = snapshot?.config.mulLatency ?? 7;
+  const addUnit = 100 / Math.max(1, addLatency);
+  const mulUnit = 100 / Math.max(1, mulLatency);
+  const addShift = addUnit / 2;
+  const mulShift = mulUnit / 2;
+  const addLastX = -150 + (2 + 3 * (addLatency - 1)) * addUnit + addShift;
+  const mulLastX = -150 + (2 + 3 * (mulLatency - 1)) * mulUnit + mulShift;
 
   useEffect(() => {
     if (tab !== 'code') return;
     const row = codeListRef.current?.querySelector<HTMLElement>('.code-row.pc');
     row?.scrollIntoView({ block: 'center' });
   }, [tab, snapshot?.pc, program]);
+
+  useEffect(() => {
+    if (tab !== 'machine' || machineView !== 'cycles') return;
+    const element = cyclesRef.current;
+    if (element) element.scrollLeft = element.scrollWidth;
+  }, [tab, machineView]);
+
+  useEffect(() => {
+    if (tab !== 'events') return;
+    const element = eventsRef.current;
+    if (element) element.scrollTop = element.scrollHeight;
+  }, [tab, visibleEvents.length]);
 
   return (
     <div className="app">
@@ -431,6 +616,39 @@ export function App() {
             Ir a terminal
           </button>
         )}
+      </div>
+
+      <div className="timeline">
+        <button
+          className="link"
+          aria-label="Ciclo anterior"
+          disabled={!canStepBack || busy || running}
+          onClick={() => void stepBack()}
+        >
+          ◀
+        </button>
+        <input
+          type="range"
+          min={0}
+          max={Math.max(0, (timeTravel?.length ?? 1) - 1)}
+          value={timeTravel?.position ?? 0}
+          disabled={!timeTravel || timeTravel.length <= 1 || busy || running}
+          aria-label="Posición en el historial"
+          onChange={(event) => void goToSnapshot(Number(event.target.value))}
+        />
+        <button
+          className="link"
+          aria-label="Ciclo siguiente"
+          disabled={!canStepForward || busy || running}
+          onClick={() => void stepForward()}
+        >
+          ▶
+        </button>
+        <span className="hint">
+          {timeTravel
+            ? `Ciclo ${timeTravel.cycle}/${timeTravel.lastCycle}`
+            : 'Sin historial'}
+        </span>
       </div>
 
       <main className="content">
@@ -622,25 +840,87 @@ export function App() {
                 <>
                   <h3 className="section-title">Pipeline</h3>
                   <div className="pipeline-view">
-                    <div className="pipe-row">
-                      <StageBox label="IF" slot={pipe?.if} className="pipe-if" />
-                      <StageBox label="ID" slot={pipe?.id} className="pipe-id" />
-                      <StageBox label="EX" slot={pipe?.ex} className="pipe-ex" />
-                      <StageBox label="MEM" slot={pipe?.mem} className="pipe-mem" />
-                      <StageBox label="WB" slot={pipe?.wb} className="pipe-wb" />
-                    </div>
-                    {fpUnits.length > 0 && (
-                      <div className="pipe-row pipe-fp-row">
-                        {fpUnits.map((unit) => (
-                          <StageBox
-                            key={unit.key}
-                            label={unit.label}
-                            slot={unit.slot}
-                            className={unit.className}
+                    <svg
+                      className="pipeline-svg"
+                      viewBox="-550 -350 1100 800"
+                      role="img"
+                      aria-label="Diagrama del pipeline MIPS64"
+                    >
+                      <g stroke="var(--fg)" strokeWidth={6} fill="none" opacity={0.55}>
+                        <line x1={-350} y1={0} x2={-300} y2={0} />
+                        <line x1={-200} y1={60} x2={-50} y2={300} />
+                        <line x1={50} y1={300} x2={200} y2={60} />
+                        <line x1={300} y1={0} x2={350} y2={0} />
+
+                        <line x1={-200} y1={-40} x2={-150 + addShift} y2={-60} />
+                        <line x1={addLastX} y1={-60} x2={200} y2={-40} />
+                        {Array.from({ length: Math.max(0, addLatency - 1) }, (_, i) => (
+                          <line
+                            key={`add-line-${i}`}
+                            x1={-150 + (2 + 3 * i) * addUnit + addShift}
+                            y1={-60}
+                            x2={-150 + (3 + 3 * i) * addUnit + addShift}
+                            y2={-60}
                           />
                         ))}
-                      </div>
-                    )}
+
+                        <line x1={-200} y1={40} x2={-150 + mulShift} y2={80} />
+                        <line x1={mulLastX} y1={80} x2={200} y2={40} />
+                        {Array.from({ length: Math.max(0, mulLatency - 1) }, (_, i) => (
+                          <line
+                            key={`mul-line-${i}`}
+                            x1={-150 + (2 + 3 * i) * mulUnit + mulShift}
+                            y1={80}
+                            x2={-150 + (3 + 3 * i) * mulUnit + mulShift}
+                            y2={80}
+                          />
+                        ))}
+
+                        <line x1={-200} y1={-60} x2={-100} y2={-210} />
+                        <line x1={100} y1={-210} x2={200} y2={-60} />
+                      </g>
+
+                      <SvgStage x={-450} y={-100} w={100} h={200} label="IF" slot={pipe?.if} color={STAGE_COLORS.IF} />
+                      <SvgStage x={-300} y={-100} w={100} h={200} label="ID" slot={pipe?.id} color={STAGE_COLORS.ID} />
+                      <SvgStage x={-50} y={200} w={100} h={200} label="EX" slot={pipe?.ex} color={STAGE_COLORS.EX} />
+                      <SvgStage x={200} y={-100} w={100} h={200} label="MEM" slot={pipe?.mem} color={STAGE_COLORS.MEM} />
+                      <SvgStage x={350} y={-100} w={100} h={200} label="WB" slot={pipe?.wb} color={STAGE_COLORS.WB} />
+
+                      {Array.from({ length: addLatency }, (_, i) => (
+                        <SvgStage
+                          key={`add-${i}`}
+                          x={-150 + 3 * i * addUnit + addShift}
+                          y={-60}
+                          w={2 * addUnit}
+                          h={80}
+                          label={`A${i}`}
+                          slot={pipe?.add?.[i]}
+                          color={STAGE_COLORS.A}
+                          labelSize={22}
+                          mnemonicSize={12}
+                          showLabelWhenInactive={false}
+                        />
+                      ))}
+                      {Array.from({ length: mulLatency }, (_, i) => (
+                        <SvgStage
+                          key={`mul-${i}`}
+                          x={-150 + 3 * i * mulUnit + mulShift}
+                          y={80}
+                          w={2 * mulUnit}
+                          h={80}
+                          label={`M${i}`}
+                          slot={pipe?.mul?.[i]}
+                          color={STAGE_COLORS.M}
+                          labelSize={22}
+                          mnemonicSize={12}
+                          showLabelWhenInactive={false}
+                        />
+                      ))}
+                      <SvgStage x={-100} y={-330} w={200} h={120} label="DIV" slot={pipe?.div} color={STAGE_COLORS.DIV} labelSize={40} mnemonicSize={20} />
+
+                      <text x={-50} y={180} textAnchor="middle" fontSize={26} fill="var(--muted)">Multiplier</text>
+                      <text x={-75} y={-85} textAnchor="middle" fontSize={26} fill="var(--muted)">FP Adder</text>
+                    </svg>
                   </div>
 
                   <h3 className="section-title">
@@ -651,35 +931,64 @@ export function App() {
                       Ejecutá el programa para ver la evolución de las etapas.
                     </div>
                   ) : (
-                    <div className="cycle-list">
-                      {historyRows.map((entry, index) => (
-                        <div
-                          className="cycle-row"
-                          key={`${entry.addr}-${entry.startCycle}-${index}`}
-                        >
-                          <div className="cycle-label">
-                            <span className="mono" title={entry.mnemonic}>
-                              {entry.mnemonic || `0x${entry.addr.toString(16)}`}
-                            </span>
-                            <span className="hint">c{entry.startCycle}</span>
-                          </div>
-                          <div className="cycle-cells">
-                            {entry.cells.map((cell, cellIndex) => (
+                    <div className="cycles-view" ref={cyclesRef}>
+                      <div className="cycles-inner" style={{ width: 96 + historyCols * CYCLE_CELL }}>
+                        <div className="cycles-header">
+                          <div className="cycles-corner">Instrucción</div>
+                          <div
+                            className="cycles-header-track"
+                            style={{ width: historyCols * CYCLE_CELL }}
+                          >
+                            {Array.from({ length: historyCols }, (_, i) => (
                               <span
-                                key={cellIndex}
-                                className={`cycle-cell stage-${stageClass(cell.stage)} ${
-                                  cell.cause ? 'cause' : ''
-                                }`}
-                                title={`Ciclo ${entry.startCycle + cellIndex}: ${cell.stage}${
-                                  cell.cause ? ` (${cell.cause})` : ''
-                                }`}
+                                key={i}
+                                className="cycle-head"
+                                style={{ left: i * CYCLE_CELL, width: CYCLE_CELL }}
                               >
-                                {cell.cause ? causeLabel(cell.cause) : cell.stage}
+                                {historyBase + i + 1}
                               </span>
                             ))}
                           </div>
                         </div>
-                      ))}
+                        {historyRows.map((entry, index) => (
+                          <div
+                            className="cycles-row"
+                            key={`${entry.addr}-${entry.startCycle}-${index}`}
+                          >
+                            <div className="cycles-label">
+                              <span className="mono" title={entry.mnemonic}>
+                                {entry.mnemonic || `0x${entry.addr.toString(16)}`}
+                              </span>
+                            </div>
+                            <div
+                              className="cycles-track"
+                              style={{ width: historyCols * CYCLE_CELL }}
+                            >
+                              {entry.cells.map((cell, cellIndex) => {
+                                if (!cell.stage) return null;
+                                const color = stageColor(cell.stage);
+                                return (
+                                  <span
+                                    key={cellIndex}
+                                    className={`cycle-cell ${cell.cause ? 'cause' : ''}`}
+                                    style={{
+                                      left: (entry.startCycle - historyBase + cellIndex) * CYCLE_CELL + 1,
+                                      width: CYCLE_CELL - 2,
+                                      backgroundColor: color,
+                                      color: textOnStage(color),
+                                    }}
+                                    title={`Ciclo ${entry.startCycle + cellIndex + 1}: ${cell.stage}${
+                                      cell.cause ? ` (${cell.cause})` : ''
+                                    }`}
+                                  >
+                                    {cell.cause ? causeLabel(cell.cause) : cell.stage}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </>
@@ -723,6 +1032,76 @@ export function App() {
                 </>
               )}
             </div>
+          </section>
+        )}
+
+        {tab === 'events' && (
+          <section className="panel events-panel">
+            <div className="panel-head">
+              <h2>Eventos</h2>
+              <span className="hint">{visibleEvents.length} eventos</span>
+            </div>
+            <div className="events-filter">
+              {(
+                [
+                  ['all', 'Todo'],
+                  ['stalls', 'Atascos'],
+                  ['errors', 'Errores'],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  className={eventFilter === id ? 'active' : ''}
+                  onClick={() => setEventFilter(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {visibleEvents.length === 0 ? (
+              <div className="empty-state">Todavía no hay eventos.</div>
+            ) : (
+              <div className="event-list" ref={eventsRef}>
+                {visibleEvents.map((event, index) => {
+                  const color = event.stage ? stageColor(event.stage) : undefined;
+                  return (
+                    <button
+                      key={`${event.cycle}-${event.code}-${index}`}
+                      className="event-row"
+                      title={`Ir al ciclo ${event.cycle}`}
+                      onClick={() => void goToCycle(event.cycle)}
+                    >
+                      <span className="event-cycle">c{event.cycle}</span>
+                      <span
+                        className={`event-kind ${
+                          isErrorEvent(event.code)
+                            ? 'error'
+                            : isStallEvent(event.code)
+                              ? 'stall'
+                              : ''
+                        }`}
+                      >
+                        {eventLabel(event.code)}
+                      </span>
+                      {event.stage ? (
+                        <span
+                          className="event-stage"
+                          style={{
+                            backgroundColor: color,
+                            color: color ? textOnStage(color) : undefined,
+                          }}
+                        >
+                          {event.stage}
+                        </span>
+                      ) : (
+                        <span />
+                      )}
+                      <span className="event-reg">{event.reg ?? ''}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </section>
         )}
 
@@ -789,6 +1168,7 @@ export function App() {
             ['editor', 'Editor'],
             ['code', 'Código'],
             ['machine', 'Máquina'],
+            ['events', 'Eventos'],
             ['terminal', 'Terminal'],
           ] as const
         ).map(([id, label]) => (

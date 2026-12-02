@@ -137,6 +137,20 @@ export interface ScreenView {
   pixels: string;
 }
 
+export interface EventLogEntryView {
+  cycle: number;
+  code: string;
+  stage?: string;
+  reg?: string;
+}
+
+export interface TimeTravelView {
+  position: number;
+  length: number;
+  cycle: number;
+  lastCycle: number;
+}
+
 export interface SnapshotView {
   config: Config;
   loaded: boolean;
@@ -157,6 +171,8 @@ export interface SnapshotView {
   history: HistEntryView[];
   terminal: string;
   screen: ScreenView;
+  eventLog: EventLogEntryView[];
+  timeTravel: TimeTravelView;
 }
 
 export function labelMap(t: SymbolEntry[]): Map<number, string> {
@@ -296,6 +312,11 @@ export function getSnapshotView(s: Sim): SnapshotView {
     breakpoints: [],
     predicted: [],
     terminal: new TextDecoder().decode(cpu.Terminal),
+    eventLog: s.eventLog
+      .filter((event) => event.cycle <= s.cycles)
+      .slice(-500)
+      .map((event) => ({ ...event })),
+    timeTravel: s.timeTravelInfo(),
     stats: {
       loads: s.loads,
       stores: s.stores,

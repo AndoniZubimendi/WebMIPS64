@@ -19,6 +19,8 @@ Primera versión navegable:
 - terminal de texto con entrada por teclado;
 - terminal gráfica 50×50 en canvas, probada con el ejemplo `tux.s`;
 - selector de ejemplos incluidos en `public/examples/`;
+- máquina del tiempo con retroceso/avance y slider de ciclos;
+- bitácora de eventos filtrable por atascos y errores, con salto al ciclo;
 - layout mobile-first con bottom navigation;
 - ajuste de líneas para leer comentarios largos en celular;
 - altura adaptada a `visualViewport` y safe areas.
@@ -39,13 +41,13 @@ livianos y actualiza la vista sin bloquear el hilo principal.
 
 | Artefacto | Tamaño | Gzip |
 |---|---:|---:|
-| JS del shell | 234 KB | 73,5 KB |
+| JS del shell | 250 KB | 77,8 KB |
 | Chunk del editor | 404 KB | 131,5 KB |
-| Worker | 62 KB | ~20 KB |
-| CSS | 6,6 KB | 2,2 KB |
+| Worker | 67 KB | ~21 KB |
+| CSS | 12,7 KB | 3,3 KB |
 
 El editor se carga con `import()` después del shell. El total ronda los
-205 KB gzip, dentro del presupuesto de gama media.
+210 KB gzip, dentro del presupuesto de gama media.
 
 ## Comandos
 
@@ -59,8 +61,8 @@ npm run preview    # preview del build en 0.0.0.0:4173
 
 ## Próximos pasos
 
-- Máquina del tiempo y bitácora de eventos.
 - Layout de escritorio con dos o tres columnas.
 - PWA y precache.
 - Pruebas E2E en dispositivos.
 - Modo de concentración / ocultar E/S (ver `docs/BACKLOG.md`).
+- Ajustes de rendimiento de la máquina del tiempo en gama media.

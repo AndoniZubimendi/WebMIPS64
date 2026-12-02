@@ -43,6 +43,10 @@ import {
   NO_SUCH_CODE_MEMORY,
   NO_SUCH_DATA_MEMORY,
   OK,
+  type ExMEMReg,
+  type IdEXReg,
+  type IfIDReg,
+  type MemWBReg,
   type Pipeline,
   type Processor,
   RAW,
@@ -87,6 +91,42 @@ import {
 } from './view';
 
 export const DefaultHistoryCap = 200;
+export const DefaultSnapshotCap = 10_000;
+
+export interface SimEventLogEntry {
+  cycle: number;
+  code: string;
+  stage?: string;
+  reg?: string;
+}
+
+export interface TimeTravelInfo {
+  position: number;
+  length: number;
+  cycle: number;
+  lastCycle: number;
+}
+
+interface SimSnapshot {
+  cpu: Processor;
+  pipe: Pipeline;
+  historyEntries: number;
+  cycles: number;
+  instructions: number;
+  loads: number;
+  stores: number;
+  branchTakenStalls: number;
+  branchMispredictStalls: number;
+  rawStalls: number;
+  wawStalls: number;
+  warStalls: number;
+  structuralStalls: number;
+  stalls: number;
+  restart: boolean;
+  ioLine: number[];
+  lastMsgs: Message[];
+  lastRes: Result;
+}
 
 export function validateConfig(c: Config): string | null {
   if (c.codeBits < minCodeBits || c.codeBits > maxCodeBits) {
@@ -204,6 +244,11 @@ export class Sim {
   lastMsgs: Message[] = [];
   lastRes: Result;
 
+  eventLog: SimEventLogEntry[] = [];
+  private snapshots: SimSnapshot[] = [];
+  private snapshotCursor = 0;
+  private snapshotCap = DefaultSnapshotCap;
+
   constructor(cfg: Config = DEFAULT_CONFIG, histCap = DefaultHistoryCap) {
     this.histCap = histCap;
     this.cfg = sanitizeConfig(cfg);
@@ -212,6 +257,7 @@ export class Sim {
     this.lastRes = createResult();
     this.hist = new UIHist(this.histCap);
     this.setup(this.cfg);
+    this.clearTimeTravel();
   }
 
   setHistoryCap(n: number): void {
@@ -219,6 +265,168 @@ export class Sim {
     this.histCap = n;
     this.hist = new UIHist(n);
     histClear(this.hist);
+  }
+
+  setSnapshotCap(n: number): void {
+    this.snapshotCap = Math.max(2, n);
+    if (this.snapshots.length > this.snapshotCap) {
+      this.snapshots.splice(0, this.snapshots.length - this.snapshotCap);
+      this.snapshotCursor = this.snapshots.length - 1;
+    }
+  }
+
+  canStepBack(): boolean {
+    return this.snapshotCursor > 0;
+  }
+
+  canStepForward(): boolean {
+    return this.snapshotCursor + 1 < this.snapshots.length;
+  }
+
+  timeTravelInfo(): TimeTravelInfo {
+    const current = this.snapshots[this.snapshotCursor];
+    const last = this.snapshots[this.snapshots.length - 1];
+    return {
+      position: this.snapshotCursor,
+      length: this.snapshots.length,
+      cycle: current?.cycles ?? this.cycles,
+      lastCycle: last?.cycles ?? this.cycles,
+    };
+  }
+
+  private cloneProcessor(cpu: Processor): Processor {
+    return {
+      ...cpu,
+      code: cpu.code.slice(),
+      cstat: cpu.cstat.slice(),
+      data: cpu.data.slice(),
+      dstat: cpu.dstat.slice(),
+      mm: cpu.mm.slice(),
+      screen: cpu.screen.slice(),
+      Terminal: cpu.Terminal.slice(),
+      rreg: cpu.rreg.map((reg) => ({ val: reg.val, source: reg.source })),
+      wreg: cpu.wreg.map((reg) => ({ val: reg.val, source: reg.source })),
+    };
+  }
+
+  private cloneIfId(reg: IfIDReg): IfIDReg {
+    return { ...reg, ins: { ...reg.ins } };
+  }
+
+  private cloneIdEx(reg: IdEXReg): IdEXReg {
+    return { ...reg, ins: { ...reg.ins } };
+  }
+
+  private clonePipeline(pipe: Pipeline): Pipeline {
+    return {
+      ...pipe,
+      if_id: this.cloneIfId(pipe.if_id),
+      integer: this.cloneIdEx(pipe.integer),
+      m: pipe.m.map((reg) => this.cloneIdEx(reg)),
+      a: pipe.a.map((reg) => this.cloneIdEx(reg)),
+      div: this.cloneIdEx(pipe.div),
+      ex_mem: { ...pipe.ex_mem, ins: { ...pipe.ex_mem.ins } } as ExMEMReg,
+      mem_wb: { ...pipe.mem_wb, ins: { ...pipe.mem_wb.ins } } as MemWBReg,
+    };
+  }
+
+  private cloneResult(result: Result): Result {
+    return {
+      ...result,
+      ADDER: result.ADDER.slice(),
+      MULTIPLIER: result.MULTIPLIER.slice(),
+    };
+  }
+
+  private captureSnapshot(): SimSnapshot {
+    return {
+      cpu: this.cloneProcessor(this.cpu),
+      pipe: this.clonePipeline(this.pipe),
+      historyEntries: this.hist.entries,
+      cycles: this.cycles,
+      instructions: this.instructions,
+      loads: this.loads,
+      stores: this.stores,
+      branchTakenStalls: this.branchTakenStalls,
+      branchMispredictStalls: this.branchMispredictStalls,
+      rawStalls: this.rawStalls,
+      wawStalls: this.wawStalls,
+      warStalls: this.warStalls,
+      structuralStalls: this.structuralStalls,
+      stalls: this.stalls,
+      restart: this.restart,
+      ioLine: [...this.ioLine],
+      lastMsgs: this.lastMsgs.map((message) => ({ ...message })),
+      lastRes: this.cloneResult(this.lastRes),
+    };
+  }
+
+  private restoreSnapshot(snapshot: SimSnapshot): void {
+    this.cpu = this.cloneProcessor(snapshot.cpu);
+    this.pipe = this.clonePipeline(snapshot.pipe);
+    this.hist.entries = snapshot.historyEntries;
+    this.cycles = snapshot.cycles;
+    this.instructions = snapshot.instructions;
+    this.loads = snapshot.loads;
+    this.stores = snapshot.stores;
+    this.branchTakenStalls = snapshot.branchTakenStalls;
+    this.branchMispredictStalls = snapshot.branchMispredictStalls;
+    this.rawStalls = snapshot.rawStalls;
+    this.wawStalls = snapshot.wawStalls;
+    this.warStalls = snapshot.warStalls;
+    this.structuralStalls = snapshot.structuralStalls;
+    this.stalls = snapshot.stalls;
+    this.restart = snapshot.restart;
+    this.ioLine = [...snapshot.ioLine];
+    this.lastMsgs = snapshot.lastMsgs.map((message) => ({ ...message }));
+    this.lastRes = this.cloneResult(snapshot.lastRes);
+  }
+
+  private recordSnapshot(): void {
+    this.snapshots.push(this.captureSnapshot());
+    if (this.snapshots.length > this.snapshotCap) {
+      this.snapshots.shift();
+    }
+    this.snapshotCursor = this.snapshots.length - 1;
+  }
+
+  clearTimeTravel(): void {
+    this.snapshots = [];
+    this.snapshotCursor = 0;
+    this.recordSnapshot();
+  }
+
+  private truncateFuture(): void {
+    if (this.snapshotCursor + 1 >= this.snapshots.length) return;
+    this.snapshots.length = this.snapshotCursor + 1;
+    this.eventLog = this.eventLog.filter((event) => event.cycle <= this.cycles);
+    this.lastMsgs = [];
+  }
+
+  stepBack(): boolean {
+    if (!this.canStepBack()) return false;
+    this.snapshotCursor--;
+    this.restoreSnapshot(this.snapshots[this.snapshotCursor]);
+    return true;
+  }
+
+  stepForward(): boolean {
+    if (!this.canStepForward()) return false;
+    this.snapshotCursor++;
+    this.restoreSnapshot(this.snapshots[this.snapshotCursor]);
+    return true;
+  }
+
+  goToSnapshot(index: number): boolean {
+    if (index < 0 || index >= this.snapshots.length) return false;
+    this.snapshotCursor = index;
+    this.restoreSnapshot(this.snapshots[this.snapshotCursor]);
+    return true;
+  }
+
+  goToCycle(cycle: number): boolean {
+    const index = this.snapshots.findIndex((snapshot) => snapshot.cycles === cycle);
+    return index >= 0 ? this.goToSnapshot(index) : false;
   }
 
   private setup(cfg: Config): void {
@@ -262,6 +470,7 @@ export class Sim {
     this.structuralStalls = 0;
     this.cpu.PC = 0;
     this.histStores(histClear);
+    this.eventLog = [];
     this.multi = 5;
     this.stalls = 0;
   }
@@ -368,6 +577,7 @@ export class Sim {
       cfg.btb !== old.btb
     ) {
       this.onFileReset();
+      this.clearTimeTravel();
     }
     return null;
   }
@@ -377,6 +587,7 @@ export class Sim {
     this.haveSrc = true;
     const [res, errs] = this.openfile(src);
     this.loaded = res === 0;
+    this.clearTimeTravel();
     if (res !== 0 && errs.length === 0) {
       return [{ line: 0, code: 'syntax', text: '' }];
     }
@@ -389,6 +600,7 @@ export class Sim {
     } else {
       this.onFileReset();
     }
+    this.clearTimeTravel();
     return { ok: true };
   }
 
@@ -481,7 +693,22 @@ export class Sim {
     if (r.MEM === DATA_MISALIGNED) {
       msgs.push({ code: 'data_misaligned' });
     }
+    this.appendEvents(msgs);
     return msgs;
+  }
+
+  private appendEvents(msgs: Message[]): void {
+    for (const message of msgs) {
+      this.eventLog.push({
+        cycle: this.cycles,
+        code: message.code,
+        stage: message.stage,
+        reg: message.reg,
+      });
+    }
+    if (this.eventLog.length > 5_000) {
+      this.eventLog.splice(0, this.eventLog.length - 5_000);
+    }
   }
 
   private isFatalResult(r: Result): boolean {
@@ -614,6 +841,7 @@ export class Sim {
     }
 
     if (this.updateIO() !== 0) {
+      this.appendEvents([{ code: 'waiting_input' }]);
       return WAITING_FOR_INPUT;
     }
     if (status === HALTED) {
@@ -638,7 +866,9 @@ export class Sim {
   }
 
   cycle(): number {
+    if (this.cpu.status === HALTED) return HALTED;
     const ret = this.oneCycle();
+    this.recordSnapshot();
     if (ret === HALTED && this.cpu.status === HALTED && this.lastMsgs.length === 0) {
       this.lastMsgs = [];
     }
@@ -651,6 +881,8 @@ export class Sim {
     }
     if (this.cpu.status === HALTED) {
       this.lastMsgs = [];
+    } else {
+      this.truncateFuture();
     }
     this.cycle();
     return { status: this.runStatus(), messages: this.messages() };
@@ -663,6 +895,8 @@ export class Sim {
     if (n < 1) n = 1;
     if (this.cpu.status === HALTED) {
       this.lastMsgs = [];
+    } else {
+      this.truncateFuture();
     }
     let status = 0;
     for (let i = 0; i < n - 1; i++) {
@@ -685,6 +919,8 @@ export class Sim {
     if (maxCycles < 1) maxCycles = 1;
     if (this.cpu.status === HALTED) {
       this.lastMsgs = [];
+    } else {
+      this.truncateFuture();
     }
     let lapsed = 0;
     let status = 0;

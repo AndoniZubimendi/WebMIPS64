@@ -23,6 +23,11 @@ export interface EngineApi {
   step(): StepResult;
   stepN(count: number): StepResult;
   runBatch(maxCycles: number): RunResult;
+  stepBack(): SnapshotView;
+  stepForward(): SnapshotView;
+  goToSnapshot(index: number): SnapshotView;
+  goToCycle(cycle: number): SnapshotView;
+  setSnapshotCap(cap: number): OkResult;
   snapshot(options?: SnapshotOptions): SnapshotView;
   program(): ProgramView;
   toggleBreakpoint(address: number): OkResult;

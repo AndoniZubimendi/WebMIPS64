@@ -42,6 +42,16 @@ export function createEngineHost(): EngineHost {
           return ok(engine.stepN(request.args[0] as number));
         case 'runBatch':
           return ok(engine.runBatch(request.args[0] as number));
+        case 'stepBack':
+          return ok(engine.stepBack());
+        case 'stepForward':
+          return ok(engine.stepForward());
+        case 'goToSnapshot':
+          return ok(engine.goToSnapshot(request.args[0] as number));
+        case 'goToCycle':
+          return ok(engine.goToCycle(request.args[0] as number));
+        case 'setSnapshotCap':
+          return ok(engine.setSnapshotCap(request.args[0] as number));
         case 'snapshot':
           return ok(engine.snapshot((request.args[0] as SnapshotOptions | undefined) ?? {}));
         case 'program':
