@@ -8,7 +8,12 @@
     "./asm": "./src/asm.ts",
     "./history": "./src/history.ts",
     "./view": "./src/view.ts",
-    "./trace": "./src/trace.ts"
+    "./trace": "./src/trace.ts",
+    "./engine": "./src/engine.ts",
+    "./protocol": "./src/protocol.ts",
+    "./host": "./src/host.ts",
+    "./client": "./src/client.ts",
+    "./worker": "./src/worker.ts"
   },
   "scripts": {
     "test": "vitest run",

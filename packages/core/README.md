@@ -42,9 +42,10 @@ distribuye bajo AGPL-3.0.
 
 ## API
 
+### Motor directo
+
 ```ts
 import { Sim, DEFAULT_CONFIG } from '@webmips64/core';
-import { traceSource } from '@webmips64/core/trace';
 
 const sim = new Sim(DEFAULT_CONFIG);
 const errors = sim.load(source);
@@ -52,9 +53,49 @@ sim.step();
 const snapshot = sim.snapshot();
 ```
 
+### Fachada para la UI
+
+```ts
+import { Engine, DEFAULT_CONFIG } from '@webmips64/core';
+
+const engine = new Engine(DEFAULT_CONFIG);
+engine.load(source);
+engine.runBatch(5000);
+const snapshot = engine.snapshot({ includeData: false, includeHistory: false });
+```
+
+### Worker y cliente
+
+El paquete incluye el contrato y la implementación del worker:
+
+- `protocol.ts`: requests, responses y métodos disponibles.
+- `host.ts`: despachador testeable, sin DOM.
+- `worker.ts`: entrada del Web Worker.
+- `client.ts`: cliente Promise-based, transporte para worker y transporte en
+  proceso para tests.
+
+```ts
+import { createWorkerClient } from '@webmips64/core/client';
+
+const client = createWorkerClient();
+await client.call('boot', DEFAULT_CONFIG);
+await client.call('load', source);
+const result = await client.run({ batch: 5000 });
+const snapshot = await client.call('snapshot', {
+  includeData: false,
+  includeHistory: false,
+});
+```
+
+`run()` ejecuta por lotes, cede el event loop entre lotes y acepta
+`shouldStop()` para el botón Detener. En móvil el lote por defecto es más chico
+(5.000 ciclos) y se elige según `deviceMemory`/`hardwareConcurrency`.
+
 Para comparar contra el oráculo:
 
 ```ts
+import { traceSource } from '@webmips64/core/trace';
+
 const text = traceSource(source, DEFAULT_CONFIG, [], { maxCycles: 5000 });
 ```
 

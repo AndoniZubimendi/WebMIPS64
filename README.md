@@ -10,6 +10,7 @@ Simulador educativo de MIPS64 para navegador, basado en el motor de
 - **Core TypeScript funcionando** en `packages/core/`.
 - **Paridad 91/91** contra el oráculo de QtMips64.
 - **67/67 instrucciones** y **14/14 directivas** cubiertas por el corpus.
+- **Worker, protocolo y cliente** listos para la UI.
 - **Soporte móvil** definido como requisito de primera clase.
 - Todavía no hay aplicación web.
 

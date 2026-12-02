@@ -719,16 +719,16 @@ para equipos de 2 GB o modo ahorro de datos.
 - Tests diferenciales byte a byte o campo a campo.
 - Tests unitarios del assembler y del pipeline.
 
-### Fase 2 — Worker y estado (1 semana)
+### Fase 2 — Worker y estado (completada)
 
 - Protocolo worker tipado.
-- Snapshots compactos y transferibles.
-- Ejecución por lotes y cancelación.
-- Máquina del tiempo.
-- Bitácora de eventos.
+- Host testeable, worker y cliente Promise-based.
+- Ejecución por lotes y cancelación entre lotes.
+- Snapshots livianos para móvil (sin memoria/historial completo).
 - API de programa, registros, memoria y terminal.
-- Perfil conservador: topes de historial/snapshots, actualización throttleada y
-  transferencia de datos bajo demanda.
+- Perfil conservador: lotes más chicos según `deviceMemory` y
+  `hardwareConcurrency`.
+- Pendiente para la UI: máquina del tiempo y bitácora de eventos acumulada.
 
 ### Fase 3 — Shell y editor (1,5–2 semanas)
 
@@ -886,12 +886,14 @@ El plan se puso en marcha:
 - corpus de **91 casos** con **67/67 instrucciones** y **14/14 directivas**;
 - trazas golden generadas y comprimidas de forma determinista;
 - core TypeScript en `packages/core/` con **91/91 casos de paridad**;
-- tests de Vitest y commandos `npm run golden:check`, `npm test` y
+- worker, host, protocolo y cliente Promise-based;
+- ejecución por lotes con cancelación y lotes adaptados a móvil;
+- tests de Vitest y comandos `npm run golden:check`, `npm test` y
   `npm run typecheck`;
 - licencia AGPL-3.0 y atribuciones en `NOTICE`.
 
-El siguiente hito es el worker y la API de simulación para la UI, seguido por
-la interfaz inspirada en Vonsim.
+El siguiente hito es el shell mobile-first y el editor, seguido por los paneles
+y la máquina del tiempo.
 
 ---
 

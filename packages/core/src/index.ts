@@ -2,9 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 export * from './api-types';
+export * from './client';
+export * from './engine';
+export * from './host';
 export * from './int64';
 export * from './memory';
 export * from './pipeline';
+export * from './protocol';
 export * from './sim';
 export * from './types';
 export * from './utils';

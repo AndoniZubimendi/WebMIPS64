@@ -256,22 +256,3 @@ export interface LoadResult {
   errors: AsmError[] | null;
 }
 
-/** Engine abstraction implemented by the native TS simulator and the mock. */
-export interface Engine {
-  readonly kind: 'ts' | 'mock';
-  init(cfg: Config): OkResult;
-  setConfig(cfg: Config): OkResult;
-  load(src: string): LoadResult;
-  program(): Program;
-  snapshot(): Snapshot;
-  step(): StepResult;
-  stepN(n: number): StepResult;
-  runTo(maxCycles: number): RunResult;
-  reset(full: boolean): OkResult;
-  sendInput(text: string): OkResult;
-  toggleBreakpoint(addr: number): OkResult;
-  setReg(i: number, hex: string): OkResult;
-  setFReg(i: number, f: number): OkResult;
-  setMem(addr: number, hex: string): OkResult;
-  setMemDouble(addr: number, f: number): OkResult;
-}
