@@ -32,6 +32,8 @@ Se publica automáticamente desde `main` con GitHub Actions. El workflow CI
 - **PWA/offline**: manifest instalable, service worker con precache del shell,
   worker, CSS, iconos y ejemplos, aviso de actualización y funcionamiento
   offline.
+- **Máquina del tiempo optimizada**: snapshots copy-on-write, registros
+  compactos y perfil conservador según `navigator.deviceMemory`/núcleos.
 - **Soporte móvil** definido como requisito de primera clase.
 - **Calidad**: tests unitarios/integración, paridad golden 91/91, E2E con
   Playwright, CI y lint/formato con Biome.
@@ -98,6 +100,10 @@ npx playwright install chromium
 npm run test:e2e
 npm run test:e2e:pwa   # build + preview + service worker/offline
 
+# Benchmark de máquina del tiempo
+npm run bench:time-travel
+SNAPSHOT_CAP=2000 npm run bench:time-travel
+
 # App de desarrollo (escucha en 0.0.0.0:5173)
 npm run dev
 
@@ -123,6 +129,19 @@ npm run preview
 - Instalación en Android/Chrome desde el menú del navegador.
 - En iOS/Safari: Compartir → Añadir a pantalla de inicio.
 - Probar offline con `npm run test:e2e:pwa` (build con base `/WebMIPS64/`).
+
+## Rendimiento
+
+- Los snapshots comparten arrays sin cambios (pantalla, memoria, terminal,
+  código) y compactan registros en `BigUint64Array`/`Uint8Array`.
+- El límite de snapshots se recomienda automáticamente:
+  - 2.000 en equipos con ≤4 GB o ≤4 núcleos;
+  - 5.000 con ≤6 GB;
+  - 10.000 en el resto.
+- El usuario puede cambiarlo en Ajustes.
+- Benchmark reproducible: `npm run bench:time-travel` (`tux.s`, 6.492 ciclos).
+- Medición de referencia: ~73 MB de heap con 10.000 snapshots y pantalla
+  exacta (antes ~135 MB).
 
 ## Licencia
 

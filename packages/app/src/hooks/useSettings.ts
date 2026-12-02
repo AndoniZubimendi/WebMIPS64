@@ -2,7 +2,7 @@ import type { Config } from '@webmips64/core';
 import { useCallback, useEffect, useState } from 'react';
 import {
   type AppSettings,
-  DEFAULT_SETTINGS,
+  defaultSettings,
   readSettings,
   SETTINGS_STORAGE_KEY,
 } from '../lib/settings';
@@ -42,7 +42,7 @@ export function useSettings() {
   }, []);
 
   const resetSettingsDraft = useCallback(() => {
-    setSettingsDraft({ ...DEFAULT_SETTINGS, config: { ...DEFAULT_SETTINGS.config } });
+    setSettingsDraft(defaultSettings());
     setSettingsError(null);
   }, []);
 

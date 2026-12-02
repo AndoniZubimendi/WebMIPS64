@@ -68,4 +68,23 @@ describe('máquina del tiempo y eventos', () => {
     expect(snapshot.eventLog.length).toBeGreaterThan(0);
     expect(snapshot.eventLog.every((event) => event.cycle <= sim.cycles)).toBe(true);
   });
+
+  it('restaura memoria de datos desde snapshots', () => {
+    const sim = new Sim(DEFAULT_CONFIG);
+    sim.load(`.data
+val: .word 7
+.text
+    ld r1, val(r0)
+    daddi r1, r1, 1
+    sd r1, val(r0)
+    halt
+`);
+    sim.runTo(1_000);
+
+    expect(sim.snapshot().data[0]?.value).toBe('0000000000000008');
+    expect(sim.goToSnapshot(0)).toBe(true);
+    expect(sim.snapshot().data[0]?.value).toBe('0000000000000007');
+    expect(sim.goToSnapshot(sim.timeTravelInfo().length - 1)).toBe(true);
+    expect(sim.snapshot().data[0]?.value).toBe('0000000000000008');
+  });
 });

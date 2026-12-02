@@ -71,6 +71,9 @@ import { getProgramView, getSnapshotView, type ProgramView, type SnapshotView } 
 
 export const DefaultHistoryCap = 200;
 export const DefaultSnapshotCap = 10_000;
+// 1 = restaurar la pantalla exacta. Valores mayores ahorran memoria a costa de
+// mostrar una pantalla levemente anterior al ciclo restaurado.
+export const DefaultScreenSnapshotStride = 1;
 
 export interface SimEventLogEntry {
   cycle: number;
@@ -86,8 +89,18 @@ export interface TimeTravelInfo {
   lastCycle: number;
 }
 
+interface RegisterSnapshot {
+  rvals: BigUint64Array;
+  rsources: Uint8Array;
+  wvals: BigUint64Array;
+  wsources: Uint8Array;
+}
+
+type ProcessorSnapshot = Omit<Processor, 'rreg' | 'wreg'>;
+
 interface SimSnapshot {
-  cpu: Processor;
+  cpu: ProcessorSnapshot;
+  regs: RegisterSnapshot;
   pipe: Pipeline;
   historyEntries: number;
   cycles: number;
@@ -227,6 +240,7 @@ export class Sim {
   private snapshots: SimSnapshot[] = [];
   private snapshotCursor = 0;
   private snapshotCap = DefaultSnapshotCap;
+  private screenSnapshotStride = DefaultScreenSnapshotStride;
 
   constructor(cfg: Config = DEFAULT_CONFIG, histCap = DefaultHistoryCap) {
     this.histCap = histCap;
@@ -254,6 +268,10 @@ export class Sim {
     }
   }
 
+  setScreenSnapshotStride(n: number): void {
+    this.screenSnapshotStride = Math.max(1, Math.trunc(n));
+  }
+
   canStepBack(): boolean {
     return this.snapshotCursor > 0;
   }
@@ -273,19 +291,63 @@ export class Sim {
     };
   }
 
-  private cloneProcessor(cpu: Processor): Processor {
+  private snapshotProcessor(
+    cpu: Processor,
+    previous?: ProcessorSnapshot,
+    screenOverride?: Uint32Array,
+  ): ProcessorSnapshot {
+    const { rreg: _rreg, wreg: _wreg, ...rest } = cpu;
     return {
-      ...cpu,
-      code: cpu.code.slice(),
-      cstat: cpu.cstat.slice(),
-      data: cpu.data.slice(),
-      dstat: cpu.dstat.slice(),
-      mm: cpu.mm.slice(),
-      screen: cpu.screen.slice(),
-      Terminal: cpu.Terminal.slice(),
-      rreg: cpu.rreg.map((reg) => ({ val: reg.val, source: reg.source })),
-      wreg: cpu.wreg.map((reg) => ({ val: reg.val, source: reg.source })),
+      ...rest,
+      // El código no cambia durante la ejecución: se comparte entre snapshots.
+      code: previous?.code ?? cpu.code.slice(),
+      cstat: this.shareOrCopy(cpu.cstat, previous?.cstat),
+      data: this.shareOrCopy(cpu.data, previous?.data),
+      dstat: this.shareOrCopy(cpu.dstat, previous?.dstat),
+      mm: this.shareOrCopy(cpu.mm, previous?.mm),
+      screen: screenOverride ?? previous?.screen ?? cpu.screen.slice(),
+      Terminal: this.shareOrCopy(cpu.Terminal, previous?.Terminal),
     };
+  }
+
+  private captureRegisters(cpu: Processor): RegisterSnapshot {
+    const rvals = new BigUint64Array(64);
+    const rsources = new Uint8Array(64);
+    const wvals = new BigUint64Array(64);
+    const wsources = new Uint8Array(64);
+    for (let i = 0; i < 64; i++) {
+      rvals[i] = cpu.rreg[i].val;
+      rsources[i] = cpu.rreg[i].source;
+      wvals[i] = cpu.wreg[i].val;
+      wsources[i] = cpu.wreg[i].source;
+    }
+    return { rvals, rsources, wvals, wsources };
+  }
+
+  private restoreRegisters(regs: RegisterSnapshot) {
+    const rreg = Array.from({ length: 64 }, (_, i) => ({
+      val: regs.rvals[i],
+      source: regs.rsources[i],
+    }));
+    const wreg = Array.from({ length: 64 }, (_, i) => ({
+      val: regs.wvals[i],
+      source: regs.wsources[i],
+    }));
+    return { rreg, wreg };
+  }
+
+  private shareOrCopy<T extends Uint8Array | Uint32Array>(current: T, previous: T | undefined): T {
+    if (previous && previous.length === current.length) {
+      let same = true;
+      for (let i = 0; i < current.length; i++) {
+        if (current[i] !== previous[i]) {
+          same = false;
+          break;
+        }
+      }
+      if (same) return previous;
+    }
+    return current.slice() as T;
   }
 
   private cloneIfId(reg: IfIDReg): IfIDReg {
@@ -318,8 +380,18 @@ export class Sim {
   }
 
   private captureSnapshot(): SimSnapshot {
+    const previous = this.snapshots[this.snapshots.length - 1];
+    const previousCpu = previous?.cpu;
+    const captureScreen =
+      !previousCpu ||
+      this.screenSnapshotStride <= 1 ||
+      this.cycles % this.screenSnapshotStride === 0;
+    const screen = captureScreen
+      ? this.shareOrCopy(this.cpu.screen, previousCpu?.screen)
+      : previousCpu.screen;
     return {
-      cpu: this.cloneProcessor(this.cpu),
+      cpu: this.snapshotProcessor(this.cpu, previousCpu, screen),
+      regs: this.captureRegisters(this.cpu),
       pipe: this.clonePipeline(this.pipe),
       historyEntries: this.hist.entries,
       cycles: this.cycles,
@@ -341,7 +413,19 @@ export class Sim {
   }
 
   private restoreSnapshot(snapshot: SimSnapshot): void {
-    this.cpu = this.cloneProcessor(snapshot.cpu);
+    const { rreg, wreg } = this.restoreRegisters(snapshot.regs);
+    this.cpu = {
+      ...snapshot.cpu,
+      code: snapshot.cpu.code.slice(),
+      cstat: snapshot.cpu.cstat.slice(),
+      data: snapshot.cpu.data.slice(),
+      dstat: snapshot.cpu.dstat.slice(),
+      mm: snapshot.cpu.mm.slice(),
+      screen: snapshot.cpu.screen.slice(),
+      Terminal: snapshot.cpu.Terminal.slice(),
+      rreg,
+      wreg,
+    };
     this.pipe = this.clonePipeline(snapshot.pipe);
     this.hist.entries = snapshot.historyEntries;
     this.cycles = snapshot.cycles;

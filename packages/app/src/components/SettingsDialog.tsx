@@ -2,6 +2,7 @@ import type { Config } from '@webmips64/core';
 import { CONFIG_LIMITS } from '@webmips64/core';
 import type { Dispatch, SetStateAction } from 'react';
 import type { AppSettings, ThemeMode } from '../lib/settings';
+import { recommendedSnapshotCap } from '../lib/settings';
 
 interface SettingsDialogProps {
   settings: AppSettings;
@@ -223,7 +224,8 @@ export function SettingsDialog({
               </label>
             </div>
             <p className="hint">
-              La máquina del tiempo guarda un snapshot por ciclo. En equipos con poca memoria
+              La máquina del tiempo guarda un snapshot por ciclo. Recomendado para este dispositivo:{' '}
+              {recommendedSnapshotCap().toLocaleString('es-AR')}. En equipos con poca memoria
               conviene bajarlo a 1.000–2.000.
             </p>
           </section>

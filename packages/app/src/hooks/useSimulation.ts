@@ -3,7 +3,12 @@ import { validateConfig } from '@webmips64/core';
 import type { EngineClient } from '@webmips64/core/client';
 import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { type AppSettings, DEFAULT_SETTINGS, integerIn } from '../lib/settings';
+import {
+  type AppSettings,
+  DEFAULT_SETTINGS,
+  integerIn,
+  recommendedSnapshotCap,
+} from '../lib/settings';
 import { BATCH, errorText, type MachineView, snapshotOptions, statusLabel } from '../lib/ui';
 import { createSimClient } from '../sim/client';
 
@@ -260,12 +265,7 @@ export function useSimulation({
       const next: AppSettings = {
         config: { ...settingsDraft.config },
         stepCount: integerIn(settingsDraft.stepCount, 1, 1_000, DEFAULT_SETTINGS.stepCount),
-        snapshotCap: integerIn(
-          settingsDraft.snapshotCap,
-          100,
-          50_000,
-          DEFAULT_SETTINGS.snapshotCap,
-        ),
+        snapshotCap: integerIn(settingsDraft.snapshotCap, 100, 50_000, recommendedSnapshotCap()),
         theme: settingsDraft.theme,
         editorFontSize: integerIn(
           settingsDraft.editorFontSize,

@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:pwa": "playwright test -c playwright.pwa.config.ts",
+    "bench:time-travel": "NODE_OPTIONS=--expose-gc vite-node tools/bench-time-travel.ts",
     "lint": "biome lint .",
     "format": "biome format --write .",
     "format:check": "biome format .",

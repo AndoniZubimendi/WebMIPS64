@@ -21,6 +21,23 @@ export const DEFAULT_SETTINGS: AppSettings = {
   editorFontSize: 14,
 };
 
+export function recommendedSnapshotCap(): number {
+  if (typeof navigator === 'undefined') return DEFAULT_SETTINGS.snapshotCap;
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+  const cores = navigator.hardwareConcurrency ?? 8;
+  if ((memory !== undefined && memory <= 4) || cores <= 4) return 2_000;
+  if (memory !== undefined && memory <= 6) return 5_000;
+  return DEFAULT_SETTINGS.snapshotCap;
+}
+
+export function defaultSettings(): AppSettings {
+  return {
+    ...DEFAULT_SETTINGS,
+    config: { ...DEFAULT_CONFIG },
+    snapshotCap: recommendedSnapshotCap(),
+  };
+}
+
 export function integerIn(value: unknown, min: number, max: number, fallback: number): number {
   const number = typeof value === 'number' ? Math.trunc(value) : Number.NaN;
   if (!Number.isFinite(number)) return fallback;
@@ -28,7 +45,7 @@ export function integerIn(value: unknown, min: number, max: number, fallback: nu
 }
 
 export function readSettings(): AppSettings {
-  const defaults: AppSettings = { ...DEFAULT_SETTINGS, config: { ...DEFAULT_CONFIG } };
+  const defaults = defaultSettings();
   if (typeof window === 'undefined') return defaults;
   try {
     const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
