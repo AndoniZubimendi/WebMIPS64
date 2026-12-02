@@ -37,9 +37,28 @@ export function App() {
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState('Iniciando…');
   const [input, setInput] = useState('');
+  const [wrapLines, setWrapLines] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 899px)').matches,
+  );
 
   const clientRef = useRef<EngineClient | null>(null);
   const stopRef = useRef(false);
+
+  // La altura visible cambia con la barra de direcciones y el teclado virtual.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const update = () => {
+      const height = viewport?.height ?? window.innerHeight;
+      document.documentElement.style.setProperty('--app-height', `${height}px`);
+    };
+    update();
+    viewport?.addEventListener('resize', update);
+    window.addEventListener('resize', update);
+    return () => {
+      viewport?.removeEventListener('resize', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
 
   const refresh = useCallback(async (): Promise<SnapshotView> => {
     const client = clientRef.current;
@@ -246,17 +265,23 @@ export function App() {
           <section className="panel editor-panel">
             <div className="panel-head">
               <h2>Editor</h2>
-              <span className="hint">MIPS64</span>
+              <button
+                className={`chip ${wrapLines ? 'active' : ''}`}
+                aria-pressed={wrapLines}
+                onClick={() => setWrapLines((value) => !value)}
+              >
+                Ajustar líneas
+              </button>
             </div>
             <textarea
-              className="editor mono"
+              className={`editor mono ${wrapLines ? 'wrap' : ''}`}
               value={source}
               onChange={(event) => setSource(event.target.value)}
               readOnly={running}
               spellCheck={false}
               autoCapitalize="off"
               autoCorrect="off"
-              wrap="off"
+              wrap={wrapLines ? 'soft' : 'off'}
               aria-label="Código ensamblador MIPS64"
             />
             <div className="editor-actions">

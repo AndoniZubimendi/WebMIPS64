@@ -49,6 +49,7 @@ body {
   font-size: 14px;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: contain;
+  overflow: hidden;
 }
 
 button,
@@ -110,11 +111,12 @@ button.link {
 .app {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
-  min-height: 100vh;
+  height: var(--app-height, 100dvh);
+  min-height: 0;
   max-width: 1200px;
   margin: 0 auto;
   width: 100%;
+  overflow: hidden;
 }
 
 .appbar {
@@ -127,6 +129,7 @@ button.link {
   position: sticky;
   top: 0;
   z-index: 10;
+  flex-shrink: 0;
 }
 
 .brand {
@@ -160,6 +163,7 @@ button.link {
   font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .status-pill {
@@ -193,6 +197,7 @@ button.link {
   min-height: 0;
   display: flex;
   padding: 8px;
+  overflow: hidden;
 }
 
 .panel {
@@ -244,6 +249,27 @@ button.link {
   tab-size: 4;
   white-space: pre;
   overflow: auto;
+}
+
+.editor.wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.chip {
+  min-height: 28px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.chip.active {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: transparent;
 }
 
 .editor-actions {
