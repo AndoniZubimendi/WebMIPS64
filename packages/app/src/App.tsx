@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_CONFIG, messageText, registerName } from '@webmips64/core';
 import type { AsmError, Message } from '@webmips64/core';
-import type { SnapshotView } from '@webmips64/core/view';
+import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { DEFAULT_PROGRAM } from './lib/defaultProgram';
 import { createSimClient } from './sim/client';
 import type { EngineClient } from '@webmips64/core/client';
@@ -10,12 +10,12 @@ const CodeEditor = lazy(() =>
   import('./components/CodeEditor').then((module) => ({ default: module.CodeEditor })),
 );
 
-type Tab = 'editor' | 'machine' | 'terminal';
-type MachineView = 'regs' | 'memory' | 'stats';
+type Tab = 'editor' | 'code' | 'machine' | 'terminal';
+type MachineView = 'regs' | 'memory' | 'cycles' | 'stats';
 
-const snapshotOptions = (withData: boolean) => ({
+const snapshotOptions = (withData: boolean, withHistory = false) => ({
   includeData: withData,
-  includeHistory: false,
+  includeHistory: withHistory,
 });
 const BATCH = 5_000;
 
@@ -44,9 +44,55 @@ function Stat({ label, value }: { label: string; value: string | number }) {
   );
 }
 
+type StageSlotView = SnapshotView['pipeline']['if'];
+
+function StageBox({
+  label,
+  slot,
+  className,
+}: {
+  label: string;
+  slot: StageSlotView | undefined;
+  className: string;
+}) {
+  return (
+    <div
+      className={`pipe-box ${className} ${slot?.active ? 'active' : ''}`}
+      title={slot?.active ? `${slot.mnemonic} @ 0x${slot.addr.toString(16)}` : label}
+    >
+      <span className="pipe-label">{label}</span>
+      <span className="pipe-mnem mono">{slot?.active ? slot.mnemonic : '—'}</span>
+    </div>
+  );
+}
+
+function stageClass(stage: string): string {
+  if (stage.startsWith('A')) return 'a';
+  if (stage.startsWith('M')) return 'm';
+  switch (stage) {
+    case 'IF': return 'if';
+    case 'ID': return 'id';
+    case 'EX': return 'ex';
+    case 'MEM': return 'mem';
+    case 'WB': return 'wb';
+    case 'DIV': return 'div';
+    default: return 'none';
+  }
+}
+
+function causeLabel(cause: string): string {
+  switch (cause) {
+    case 'branch_taken': return 'BTS';
+    case 'branch_mispredicted': return 'BMS';
+    case 'structural': return 'STR';
+    default: return cause.toUpperCase();
+  }
+}
+
 export function App() {
   const [source, setSource] = useState(DEFAULT_PROGRAM);
   const [snapshot, setSnapshot] = useState<SnapshotView | null>(null);
+  const [program, setProgram] = useState<ProgramView | null>(null);
   const [errors, setErrors] = useState<AsmError[] | null>(null);
   const [tab, setTab] = useState<Tab>('editor');
   const [machineView, setMachineView] = useState<MachineView>('regs');
@@ -62,6 +108,7 @@ export function App() {
 
   const clientRef = useRef<EngineClient | null>(null);
   const stopRef = useRef(false);
+  const codeListRef = useRef<HTMLDivElement>(null);
 
   // La altura visible cambia con la barra de direcciones y el teclado virtual.
   useEffect(() => {
@@ -79,14 +126,19 @@ export function App() {
     };
   }, []);
 
-  const refresh = useCallback(async (withData = false): Promise<SnapshotView> => {
+  const refresh = useCallback(async (withData = false, withHistory = false): Promise<SnapshotView> => {
     const client = clientRef.current;
     if (!client) throw new Error('El motor no está listo.');
-    const next = await client.call('snapshot', snapshotOptions(withData));
+    const next = await client.call('snapshot', snapshotOptions(withData, withHistory));
     setSnapshot(next);
     if (next.status === 'waiting_input') setTab('terminal');
     return next;
   }, []);
+
+  const refreshForView = useCallback(
+    () => refresh(machineView === 'memory', machineView === 'cycles'),
+    [machineView, refresh],
+  );
 
   useEffect(() => {
     const client = createSimClient();
@@ -104,8 +156,10 @@ export function App() {
           setReady(true);
           return;
         }
+        const nextProgram = await client.call('program');
         const next = await client.call('snapshot', snapshotOptions(false));
         if (!active) return;
+        setProgram(nextProgram);
         setSnapshot(next);
         setStatus('Listo');
         setReady(true);
@@ -137,14 +191,15 @@ export function App() {
         setStatus('Error de ensamblado');
         return;
       }
-      await refresh(machineView === 'memory');
+      setProgram(await client.call('program'));
+      await refreshForView();
       setStatus('Ensamblado');
     } catch (error) {
       setStatus(errorText(error));
     } finally {
       setBusy(false);
     }
-  }, [busy, machineView, running, refresh, source]);
+  }, [busy, refreshForView, running, source]);
 
   const stepOnce = useCallback(async () => {
     const client = clientRef.current;
@@ -152,14 +207,14 @@ export function App() {
     setBusy(true);
     try {
       const result = await client.call('step');
-      const next = await refresh(machineView === 'memory');
+      const next = await refreshForView();
       setStatus(statusLabel(next, result.messages));
     } catch (error) {
       setStatus(errorText(error));
     } finally {
       setBusy(false);
     }
-  }, [busy, machineView, running, refresh]);
+  }, [busy, refreshForView, running]);
 
   const stepMulti = useCallback(async () => {
     const client = clientRef.current;
@@ -167,14 +222,14 @@ export function App() {
     setBusy(true);
     try {
       const result = await client.call('stepN', 5);
-      const next = await refresh(machineView === 'memory');
+      const next = await refreshForView();
       setStatus(statusLabel(next, result.messages));
     } catch (error) {
       setStatus(errorText(error));
     } finally {
       setBusy(false);
     }
-  }, [busy, machineView, running, refresh]);
+  }, [busy, refreshForView, running]);
 
   const runEngine = useCallback(async () => {
     const client = clientRef.current;
@@ -187,7 +242,7 @@ export function App() {
         batch: BATCH,
         shouldStop: () => stopRef.current,
       });
-      const next = await client.call('snapshot', snapshotOptions(machineView === 'memory'));
+      const next = await client.call('snapshot', snapshotOptions(machineView === 'memory', machineView === 'cycles'));
       setSnapshot(next);
       if (next.status === 'waiting_input') {
         setTab('terminal');
@@ -195,6 +250,7 @@ export function App() {
       } else if (next.status === 'halted') {
         setStatus('Finalizado');
       } else if (result.stoppedBy === 'breakpoint') {
+        setTab('code');
         setStatus('Breakpoint');
       } else if (result.stoppedBy === 'limit') {
         setStatus('Pausado');
@@ -219,7 +275,7 @@ export function App() {
     setBusy(true);
     try {
       await client.call('reset', false);
-      await refresh(machineView === 'memory');
+      await refreshForView();
       setErrors(null);
       setStatus('Reset');
     } catch (error) {
@@ -227,7 +283,21 @@ export function App() {
     } finally {
       setBusy(false);
     }
-  }, [busy, machineView, running, refresh]);
+  }, [busy, refreshForView, running]);
+
+  const toggleBreakpoint = useCallback(async (address: number) => {
+    const client = clientRef.current;
+    if (!client || busy || running) return;
+    setBusy(true);
+    try {
+      await client.call('toggleBreakpoint', address);
+      await refreshForView();
+    } catch (error) {
+      setStatus(errorText(error));
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, refreshForView, running]);
 
   const sendInput = useCallback(async () => {
     const client = clientRef.current;
@@ -248,14 +318,39 @@ export function App() {
   }, [busy, input, runEngine]);
 
   useEffect(() => {
-    if (tab !== 'machine' || machineView !== 'memory') return;
-    void refresh(true).catch((error) => setStatus(errorText(error)));
-  }, [tab, machineView, refresh]);
+    if (tab !== 'machine') return;
+    if (machineView !== 'memory' && machineView !== 'cycles') return;
+    void refreshForView().catch((error) => setStatus(errorText(error)));
+  }, [tab, machineView, refreshForView]);
 
   const disabled = !ready || busy;
   const memoryRows = (snapshot?.data ?? []).filter(
     (word) => !onlyWritten || word.written || word.label || word.text,
   );
+  const codeLines = (program?.code ?? []).filter((line) => line.used);
+  const historyRows = (snapshot?.history ?? []).slice(-60);
+  const pipe = snapshot?.pipeline;
+  const fpUnits = [
+    ...(pipe?.add ?? []).map((slot, index) => ({
+      key: `a${index}`,
+      label: `A${index}`,
+      slot,
+      className: 'pipe-add',
+    })),
+    ...(pipe?.mul ?? []).map((slot, index) => ({
+      key: `m${index}`,
+      label: `M${index}`,
+      slot,
+      className: 'pipe-mul',
+    })),
+    { key: 'div', label: 'DIV', slot: pipe?.div, className: 'pipe-div' },
+  ].filter((unit) => unit.slot?.active);
+
+  useEffect(() => {
+    if (tab !== 'code') return;
+    const row = codeListRef.current?.querySelector<HTMLElement>('.code-row.pc');
+    row?.scrollIntoView({ block: 'center' });
+  }, [tab, snapshot?.pc, program]);
 
   return (
     <div className="app">
@@ -335,6 +430,45 @@ export function App() {
           </section>
         )}
 
+        {tab === 'code' && (
+          <section className="panel code-panel">
+            <div className="panel-head">
+              <h2>Código</h2>
+              <span className="hint">{codeLines.length} instrucciones</span>
+            </div>
+            <div className="code-list" ref={codeListRef}>
+              {codeLines.length === 0 ? (
+                <div className="empty-state">Ensamblá un programa para ver el código.</div>
+              ) : (
+                codeLines.map((line) => {
+                  const hasBreakpoint = snapshot?.breakpoints.includes(line.addr) ?? false;
+                  const atPc = snapshot?.pc === line.addr;
+                  return (
+                    <div key={line.addr} className={`code-row ${atPc ? 'pc' : ''}`}>
+                      <button
+                        className={`code-bp ${hasBreakpoint ? 'active' : ''}`}
+                        aria-label={`Alternar breakpoint en 0x${line.addr.toString(16)}`}
+                        aria-pressed={hasBreakpoint}
+                        disabled={running || busy}
+                        onClick={() => void toggleBreakpoint(line.addr)}
+                      >
+                        ●
+                      </button>
+                      <span className="mono code-addr">
+                        0x{line.addr.toString(16).padStart(4, '0')}
+                      </span>
+                      <span className="mono code-word">{line.word}</span>
+                      <span className="code-text" title={line.text}>
+                        {line.text}
+                      </span>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </section>
+        )}
+
         {tab === 'machine' && (
           <section className="panel machine-panel">
             <div className="segmented" role="tablist" aria-label="Máquina">
@@ -342,7 +476,8 @@ export function App() {
                 [
                   ['regs', 'Registros'],
                   ['memory', 'Memoria'],
-                  ['stats', 'Estadísticas'],
+                  ['cycles', 'Ciclos'],
+                  ['stats', 'Stats'],
                 ] as const
               ).map(([id, label]) => (
                 <button
@@ -407,6 +542,73 @@ export function App() {
                           <span className="mem-text">
                             {word.text || (word.label ? `${word.label}:` : '')}
                           </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+
+              {machineView === 'cycles' && (
+                <>
+                  <h3 className="section-title">Pipeline</h3>
+                  <div className="pipeline-view">
+                    <div className="pipe-row">
+                      <StageBox label="IF" slot={pipe?.if} className="pipe-if" />
+                      <StageBox label="ID" slot={pipe?.id} className="pipe-id" />
+                      <StageBox label="EX" slot={pipe?.ex} className="pipe-ex" />
+                      <StageBox label="MEM" slot={pipe?.mem} className="pipe-mem" />
+                      <StageBox label="WB" slot={pipe?.wb} className="pipe-wb" />
+                    </div>
+                    {fpUnits.length > 0 && (
+                      <div className="pipe-row pipe-fp-row">
+                        {fpUnits.map((unit) => (
+                          <StageBox
+                            key={unit.key}
+                            label={unit.label}
+                            slot={unit.slot}
+                            className={unit.className}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <h3 className="section-title">
+                    Ciclos <span className="hint">últimas {historyRows.length}</span>
+                  </h3>
+                  {historyRows.length === 0 ? (
+                    <div className="empty-state">
+                      Ejecutá el programa para ver la evolución de las etapas.
+                    </div>
+                  ) : (
+                    <div className="cycle-list">
+                      {historyRows.map((entry, index) => (
+                        <div
+                          className="cycle-row"
+                          key={`${entry.addr}-${entry.startCycle}-${index}`}
+                        >
+                          <div className="cycle-label">
+                            <span className="mono" title={entry.mnemonic}>
+                              {entry.mnemonic || `0x${entry.addr.toString(16)}`}
+                            </span>
+                            <span className="hint">c{entry.startCycle}</span>
+                          </div>
+                          <div className="cycle-cells">
+                            {entry.cells.map((cell, cellIndex) => (
+                              <span
+                                key={cellIndex}
+                                className={`cycle-cell stage-${stageClass(cell.stage)} ${
+                                  cell.cause ? 'cause' : ''
+                                }`}
+                                title={`Ciclo ${entry.startCycle + cellIndex}: ${cell.stage}${
+                                  cell.cause ? ` (${cell.cause})` : ''
+                                }`}
+                              >
+                                {cell.cause ? causeLabel(cell.cause) : cell.stage}
+                              </span>
+                            ))}
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -496,6 +698,7 @@ export function App() {
         {(
           [
             ['editor', 'Editor'],
+            ['code', 'Código'],
             ['machine', 'Máquina'],
             ['terminal', 'Terminal'],
           ] as const

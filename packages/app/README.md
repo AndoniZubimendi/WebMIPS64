@@ -11,9 +11,11 @@ Primera versión navegable:
   ensamblador;
 - ensamblar, paso, multi-paso, ejecutar y detener;
 - barra de estado con ciclos, instrucciones y PC;
-- pestaña **Máquina** con Registros, Memoria y Estadísticas;
+- pestaña **Máquina** con Registros, Memoria, Ciclos y Estadísticas;
 - memoria de datos con filtro “solo escritas” y valores hexadecimales;
 - estadísticas de ciclos, instrucciones, CPI, atascos y accesos a memoria;
+- vista compacta de pipeline y de ciclos por instrucción, con RAW/WAW/WAR,
+  BTS y BMS;
 - terminal de texto con entrada por teclado;
 - layout mobile-first con bottom navigation;
 - ajuste de líneas para leer comentarios largos en celular;
@@ -55,9 +57,8 @@ npm run preview    # preview del build en 0.0.0.0:4173
 
 ## Próximos pasos
 
-- Memoria y estadísticas.
-- Vista de código con breakpoints.
-- Ciclos y pipeline compactos.
-- Máquina del tiempo y eventos.
+- Terminal gráfica 50×50.
+- Máquina del tiempo y bitácora de eventos.
 - Layout de escritorio con dos o tres columnas.
 - PWA y precache.
+- Pruebas E2E en dispositivos.

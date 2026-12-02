@@ -889,8 +889,8 @@ El plan se puso en marcha:
 - worker, host, protocolo y cliente Promise-based;
 - ejecución por lotes con cancelación y lotes adaptados a móvil;
 - primera app mobile-first en `packages/app/` con editor CodeMirror 6 (cargado
-  en un chunk aparte), ensamblado, ejecución/paso/detención, registros,
-  memoria y estadísticas;
+  en un chunk aparte), ensamblado, ejecución/paso/detención, código con
+  breakpoints, registros, memoria, ciclos, pipeline y estadísticas;
 - tests de Vitest y comandos `npm run golden:check`, `npm test`,
   `npm run dev` y `npm run build:app`;
 - licencia AGPL-3.0 y atribuciones en `NOTICE`.

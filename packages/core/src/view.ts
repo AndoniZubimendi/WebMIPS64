@@ -33,6 +33,7 @@ import {
 } from './types';
 import { f64, toHex64 } from './int64';
 import { pack, pack32 } from './memory';
+import { recStatus } from './history';
 import { registerName } from './utils';
 import type { Sim } from './sim';
 
@@ -423,8 +424,11 @@ export function getSnapshotView(s: Sim): SnapshotView {
       startCycle: st,
       cells: [],
     };
-    for (let j = 0; j <= s.cycles - st; j++) {
+    for (let j = 0; j <= s.cycles - st && j < recStatus; j++) {
       const [stg, sub, c] = h.get(i, j);
+      // La instrucción ya salió del pipeline: no agregar celdas vacías
+      // hasta el ciclo actual (eso inflaba el snapshot en programas largos).
+      if (stg === 0) break;
       const cell: HistCellView = {
         stage: stageName(stg, sub),
       };

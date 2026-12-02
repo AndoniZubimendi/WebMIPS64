@@ -320,9 +320,211 @@ button.link {
   padding-bottom: 12px;
 }
 
+.code-panel {
+  overflow: hidden;
+}
+
+.code-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-bottom: 8px;
+}
+
+.code-row {
+  display: grid;
+  grid-template-columns: 28px 52px 70px minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+  padding: 3px 8px;
+  border-left: 3px solid transparent;
+  font-size: 11px;
+}
+
+.code-row:nth-child(even) {
+  background: var(--bg-2);
+}
+
+.code-row.pc {
+  border-left-color: var(--primary);
+  background: rgba(97, 161, 70, 0.14);
+}
+
+.code-bp {
+  width: 26px;
+  min-height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  opacity: 0.45;
+}
+
+.code-bp.active {
+  color: #2563eb;
+  opacity: 1;
+}
+
+.code-addr {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.code-word {
+  color: var(--muted);
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.code-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+@media (max-width: 380px) {
+  .code-row {
+    grid-template-columns: 26px 48px minmax(0, 1fr);
+  }
+
+  .code-word {
+    display: none;
+  }
+}
+
 .machine-panel {
   overflow: hidden;
 }
+
+.pipeline-view {
+  padding: 8px 12px;
+  overflow-x: auto;
+}
+
+.pipe-row {
+  display: flex;
+  gap: 4px;
+  min-width: max-content;
+}
+
+.pipe-row + .pipe-row {
+  margin-top: 6px;
+}
+
+.pipe-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 58px;
+  padding: 5px 6px;
+  border: 1px solid var(--border);
+  border-top-width: 3px;
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.pipe-box.active {
+  background: var(--bg-2);
+}
+
+.pipe-if { border-top-color: #eab308; }
+.pipe-id { border-top-color: #06b6d4; }
+.pipe-ex { border-top-color: #ef4444; }
+.pipe-mem { border-top-color: #22c55e; }
+.pipe-wb { border-top-color: #d946ef; }
+.pipe-add { border-top-color: #15803d; }
+.pipe-mul { border-top-color: #0e7490; }
+.pipe-div { border-top-color: #ca8a04; }
+
+.pipe-label {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.pipe-mnem {
+  max-width: 82px;
+  overflow: hidden;
+  color: var(--fg);
+  font-size: 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pipe-fp-row .pipe-box {
+  min-width: 46px;
+}
+
+.cycle-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.cycle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cycle-row:nth-child(even) {
+  background: var(--bg-2);
+}
+
+.cycle-label {
+  display: flex;
+  flex: 0 0 78px;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.cycle-label .mono {
+  overflow: hidden;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cycle-label .hint {
+  font-size: 9px;
+}
+
+.cycle-cells {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.cycle-cell {
+  flex: 0 0 auto;
+  min-width: 28px;
+  padding: 2px 3px;
+  border-radius: 4px;
+  background: var(--bg-2);
+  color: var(--fg);
+  font-size: 9px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.cycle-cell.stage-if { background: #fef9c3; color: #713f12; }
+.cycle-cell.stage-id { background: #cffafe; color: #155e75; }
+.cycle-cell.stage-ex { background: #fee2e2; color: #991b1b; }
+.cycle-cell.stage-mem { background: #dcfce7; color: #166534; }
+.cycle-cell.stage-wb { background: #fae8ff; color: #86198f; }
+.cycle-cell.stage-a { background: #dcfce7; color: #166534; }
+.cycle-cell.stage-m { background: #cffafe; color: #155e75; }
+.cycle-cell.stage-div { background: #fef9c3; color: #713f12; }
+.cycle-cell.cause { background: #fee2e2; color: #991b1b; }
 
 .segmented {
   display: flex;
@@ -556,8 +758,8 @@ button.link {
 
 .bottom-nav {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
   background: var(--panel);
   border-top: 1px solid var(--border);
@@ -565,10 +767,12 @@ button.link {
 
 .bottom-nav button {
   min-height: 44px;
+  padding: 4px 2px;
   border: 0;
   background: transparent;
   color: var(--muted);
   border-radius: 10px;
+  font-size: 12px;
 }
 
 .bottom-nav button.active {
