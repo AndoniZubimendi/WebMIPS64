@@ -455,6 +455,34 @@ button.link {
   border-top: 1px solid var(--border);
 }
 
+.editor-panel {
+  position: relative;
+}
+
+.editor-panel.drop-target {
+  outline: 2px dashed var(--primary);
+  outline-offset: -4px;
+}
+
+.editor-panel.drop-target::after {
+  content: "Soltá el archivo .s o .asm";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(97, 161, 70, 0.14);
+  color: var(--primary-dark);
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.file-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .example-select {
   min-height: 38px;
   max-width: 150px;

@@ -3,13 +3,13 @@ import { validateConfig } from '@webmips64/core';
 import type { EngineClient } from '@webmips64/core/client';
 import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DEFAULT_PROGRAM } from '../lib/defaultProgram';
 import { type AppSettings, DEFAULT_SETTINGS, integerIn } from '../lib/settings';
 import { BATCH, errorText, type MachineView, snapshotOptions, statusLabel } from '../lib/ui';
 import { createSimClient } from '../sim/client';
 
 interface UseSimulationOptions {
   source: string;
+  initialSource: string;
   onChangeSource: (source: string) => void;
   machineView: MachineView;
   machineViewVisible: boolean;
@@ -26,6 +26,7 @@ interface UseSimulationOptions {
 
 export function useSimulation({
   source,
+  initialSource,
   onChangeSource,
   machineView,
   machineViewVisible,
@@ -50,6 +51,7 @@ export function useSimulation({
   const clientRef = useRef<EngineClient | null>(null);
   const stopRef = useRef(false);
   const bootSettingsRef = useRef(settings);
+  const bootSourceRef = useRef(initialSource);
 
   const refresh = useCallback(
     async (withData = false, withHistory = false): Promise<SnapshotView> => {
@@ -77,7 +79,7 @@ export function useSimulation({
         const boot = bootSettingsRef.current;
         await client.call('boot', boot.config);
         await client.call('setSnapshotCap', boot.snapshotCap);
-        const loaded = await client.call('load', DEFAULT_PROGRAM);
+        const loaded = await client.call('load', bootSourceRef.current);
         if (!active) return;
         if (!loaded.ok) {
           setErrors(loaded.errors);
@@ -113,57 +115,51 @@ export function useSimulation({
     void refreshForView().catch((error) => setStatus(errorText(error)));
   }, [machineView, machineViewVisible, ready, refreshForView]);
 
-  const assemble = useCallback(async () => {
-    const client = clientRef.current;
-    if (!client || busy || running) return;
-    setBusy(true);
-    setErrors(null);
-    setStatus('Ensamblando…');
-    try {
-      const result = await client.call('load', source);
-      if (!result.ok) {
-        setErrors(result.errors);
-        setStatus('Error de ensamblado');
-        return;
+  const loadProgram = useCallback(
+    async (text: string, label: string): Promise<boolean> => {
+      const client = clientRef.current;
+      if (!client || busy || running) return false;
+      setBusy(true);
+      setErrors(null);
+      setStatus('Cargando…');
+      try {
+        const result = await client.call('load', text);
+        if (!result.ok) {
+          setErrors(result.errors);
+          setStatus('Error de ensamblado');
+          return false;
+        }
+        setProgram(await client.call('program'));
+        await refreshForView();
+        setStatus(label);
+        return true;
+      } catch (error) {
+        setStatus(errorText(error));
+        return false;
+      } finally {
+        setBusy(false);
       }
-      setProgram(await client.call('program'));
-      await refreshForView();
-      setStatus('Ensamblado');
-    } catch (error) {
-      setStatus(errorText(error));
-    } finally {
-      setBusy(false);
-    }
-  }, [busy, refreshForView, running, source]);
+    },
+    [busy, refreshForView, running],
+  );
+
+  const assemble = useCallback(() => loadProgram(source, 'Ensamblado'), [loadProgram, source]);
 
   const loadExample = useCallback(
     async (file: string) => {
-      const client = clientRef.current;
-      if (!client || busy || running) return;
-      setBusy(true);
-      setErrors(null);
+      if (busy || running) return;
       setStatus(`Cargando ${file}.s…`);
       try {
         const response = await fetch(`${import.meta.env.BASE_URL}examples/${file}.s`);
         if (!response.ok) throw new Error(`No se pudo cargar ${file}.s`);
         const text = await response.text();
         onChangeSource(text);
-        const result = await client.call('load', text);
-        if (!result.ok) {
-          setErrors(result.errors);
-          setStatus('Error de ensamblado');
-          return;
-        }
-        setProgram(await client.call('program'));
-        await refreshForView();
-        setStatus(`Ejemplo: ${file}.s`);
+        await loadProgram(text, `Ejemplo: ${file}.s`);
       } catch (error) {
         setStatus(errorText(error));
-      } finally {
-        setBusy(false);
       }
     },
-    [busy, onChangeSource, refreshForView, running],
+    [busy, loadProgram, onChangeSource, running],
   );
 
   const stepOnce = useCallback(async () => {
@@ -437,7 +433,9 @@ export function useSimulation({
     busy,
     running,
     status,
+    setStatus,
     assemble,
+    loadProgram,
     loadExample,
     stepOnce,
     stepMulti,

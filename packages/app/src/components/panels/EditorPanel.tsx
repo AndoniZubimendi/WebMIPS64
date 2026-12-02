@@ -1,5 +1,5 @@
 import type { AsmError } from '@webmips64/core';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { EXAMPLES } from '../../lib/examples';
 
 const CodeEditor = lazy(() =>
@@ -14,6 +14,11 @@ interface EditorPanelProps {
   errors: AsmError[] | null;
   disabled: boolean;
   running: boolean;
+  fileName: string | null;
+  onOpenFile: () => void;
+  onSaveFile: () => void;
+  onShareFile: () => void;
+  onDropFile: (file: File) => void;
   onToggleWrap: () => void;
   onAssemble: () => void;
   onReset: () => void;
@@ -28,13 +33,34 @@ export function EditorPanel({
   errors,
   disabled,
   running,
+  fileName,
+  onOpenFile,
+  onSaveFile,
+  onShareFile,
+  onDropFile,
   onToggleWrap,
   onAssemble,
   onReset,
   onLoadExample,
 }: EditorPanelProps) {
+  const [dragging, setDragging] = useState(false);
+
   return (
-    <section className="panel editor-panel">
+    <section
+      className={`panel editor-panel ${dragging ? 'drop-target' : ''}`}
+      aria-label="Editor de programa"
+      onDragOver={(event) => {
+        event.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={(event) => {
+        event.preventDefault();
+        setDragging(false);
+        const file = event.dataTransfer.files[0];
+        if (file) onDropFile(file);
+      }}
+    >
       <div className="panel-head">
         <h2>Editor</h2>
         <button
@@ -67,6 +93,15 @@ export function EditorPanel({
         <button type="button" onClick={onReset} disabled={disabled || running}>
           Reset
         </button>
+        <button type="button" className="chip" onClick={onOpenFile} disabled={disabled || running}>
+          Abrir
+        </button>
+        <button type="button" className="chip" onClick={onSaveFile} disabled={running}>
+          Guardar
+        </button>
+        <button type="button" className="chip" onClick={onShareFile} disabled={running}>
+          Compartir
+        </button>
         <select
           className="example-select"
           aria-label="Cargar ejemplo"
@@ -85,7 +120,9 @@ export function EditorPanel({
             </option>
           ))}
         </select>
-        <span className="muted small">{source.length} caracteres</span>
+        <span className="muted small file-name">
+          {fileName ?? 'Sin archivo'} · {source.length} caracteres
+        </span>
       </div>
       {errors && errors.length > 0 && (
         <div className="errors">

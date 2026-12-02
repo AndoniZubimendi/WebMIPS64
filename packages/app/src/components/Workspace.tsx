@@ -25,10 +25,15 @@ interface WorkspaceProps {
   busy: boolean;
   running: boolean;
   disabled: boolean;
+  fileName: string | null;
   onChangeSource: (value: string) => void;
   onChangeLeftView: (view: LeftView) => void;
   onChangeSideView: (view: SideView) => void;
   onOpenSettings: () => void;
+  onOpenFile: () => void;
+  onSaveFile: () => void;
+  onShareFile: () => void;
+  onDropFile: (file: File) => void;
   onToggleWrap: () => void;
   onAssemble: () => void;
   onReset: () => void;
@@ -58,10 +63,15 @@ export function Workspace({
   busy,
   running,
   disabled,
+  fileName,
   onChangeSource,
   onChangeLeftView,
   onChangeSideView,
   onOpenSettings,
+  onOpenFile,
+  onSaveFile,
+  onShareFile,
+  onDropFile,
   onToggleWrap,
   onAssemble,
   onReset,
@@ -100,6 +110,11 @@ export function Workspace({
           errors={errors}
           disabled={disabled}
           running={running}
+          fileName={fileName}
+          onOpenFile={onOpenFile}
+          onSaveFile={onSaveFile}
+          onShareFile={onShareFile}
+          onDropFile={onDropFile}
           onToggleWrap={onToggleWrap}
           onAssemble={onAssemble}
           onReset={onReset}

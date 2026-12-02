@@ -27,6 +27,8 @@ Se publica automáticamente desde `main` con GitHub Actions. El workflow CI
   terminal gráfica.
 - **Layout de escritorio** de 2–3 columnas y **panel de Ajustes** con
   arquitectura, latencias, memorias, multi-paso, snapshots, tema y fuente.
+- **Archivos y compartir**: abrir `.s`/`.asm`, guardar/descargar, drag & drop,
+  recordar el último programa y compartir por URL (hash), sin backend.
 - **Soporte móvil** definido como requisito de primera clase.
 - **Calidad**: tests unitarios/integración, paridad golden 91/91, E2E con
   Playwright, CI y lint/formato con Biome.

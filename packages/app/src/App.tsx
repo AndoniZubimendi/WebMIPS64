@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { type ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { AppHeader } from './components/AppHeader';
 import { MobileNav } from './components/MobileNav';
 import { SettingsDialog } from './components/SettingsDialog';
@@ -9,8 +9,16 @@ import { useMediaQuery } from './hooks/useMediaQuery';
 import { useSettings } from './hooks/useSettings';
 import { useSimulation } from './hooks/useSimulation';
 import { useUiPreferences } from './hooks/useUiPreferences';
-import { DEFAULT_PROGRAM } from './lib/defaultProgram';
-import type { LayoutMode } from './lib/ui';
+import {
+  decodeProgramFromHash,
+  openProgramWithPicker,
+  readInitialProgram,
+  saveProgramFile,
+  shareProgram,
+  suggestedFileName,
+  writeFileSession,
+} from './lib/programFiles';
+import { errorText, type LayoutMode } from './lib/ui';
 
 export function App() {
   const {
@@ -43,7 +51,10 @@ export function App() {
     resetSettingsDraft,
   } = useSettings();
 
-  const [source, setSource] = useState(DEFAULT_PROGRAM);
+  const [initialProgram] = useState(readInitialProgram);
+  const [source, setSource] = useState(initialProgram.source);
+  const [fileName, setFileName] = useState<string | null>(initialProgram.name);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const wide = useMediaQuery('(min-width: 1200px)');
   const desktop = useMediaQuery('(min-width: 900px)');
@@ -63,6 +74,7 @@ export function App() {
 
   const simulation = useSimulation({
     source,
+    initialSource: initialProgram.source,
     onChangeSource: setSource,
     machineView,
     machineViewVisible: desktop || tab === 'machine',
@@ -85,7 +97,9 @@ export function App() {
     busy,
     running,
     status,
+    setStatus,
     assemble,
+    loadProgram,
     loadExample,
     stepOnce,
     stepMulti,
@@ -117,6 +131,22 @@ export function App() {
     };
   }, []);
 
+  // Recordar el último programa editado/abierto entre sesiones.
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      writeFileSession({ name: fileName, source });
+    }, 400);
+    return () => window.clearTimeout(timeout);
+  }, [fileName, source]);
+
+  // Si el usuario edita un programa compartido, el hash deja de representarlo.
+  useEffect(() => {
+    const shared = decodeProgramFromHash(window.location.hash);
+    if (shared !== null && shared !== source) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, [source]);
+
   // Al esperar entrada, llevar al usuario a la terminal correspondiente.
   useEffect(() => {
     if (snapshot?.status === 'waiting_input') focusTerminal();
@@ -133,12 +163,85 @@ export function App() {
 
   const disabled = !ready || busy;
 
+  const openProgramText = useCallback(
+    async (name: string | null, text: string) => {
+      setSource(text);
+      setFileName(name);
+      writeFileSession({ name, source: text });
+      await loadProgram(text, name ? `Archivo: ${name}` : 'Programa abierto');
+    },
+    [loadProgram],
+  );
+
+  const openFile = useCallback(async () => {
+    if (busy || running) return;
+    const result = await openProgramWithPicker();
+    if (result.kind === 'file') {
+      await openProgramText(result.name, result.text);
+      return;
+    }
+    if (result.kind === 'cancelled') return;
+    if (result.kind === 'error') setStatus(result.message);
+    fileInputRef.current?.click();
+  }, [busy, openProgramText, running, setStatus]);
+
+  const onFileInputChange = useCallback(
+    async (event: ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      try {
+        await openProgramText(file.name, await file.text());
+      } catch (error) {
+        setStatus(errorText(error));
+      }
+    },
+    [openProgramText, setStatus],
+  );
+
+  const saveFile = useCallback(async () => {
+    if (running) return;
+    const name = suggestedFileName(fileName);
+    const result = await saveProgramFile(source, name);
+    if (result === 'cancelled') {
+      setStatus('Guardado cancelado');
+      return;
+    }
+    setFileName(name);
+    writeFileSession({ name, source });
+    setStatus(result === 'saved' ? `Guardado: ${name}` : `Descargado: ${name}`);
+  }, [fileName, running, source, setStatus]);
+
+  const shareFile = useCallback(async () => {
+    const result = await shareProgram(source);
+    setStatus(result.message);
+  }, [setStatus, source]);
+
+  const dropFile = useCallback(
+    async (file: File) => {
+      try {
+        await openProgramText(file.name, await file.text());
+      } catch (error) {
+        setStatus(errorText(error));
+      }
+    },
+    [openProgramText, setStatus],
+  );
+
   const timeTravel = snapshot?.timeTravel;
   const canStepBack = (timeTravel?.position ?? 0) > 0;
   const canStepForward = timeTravel !== undefined && timeTravel.position + 1 < timeTravel.length;
 
   return (
     <div className="app">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".s,.asm,text/plain"
+        hidden
+        aria-label="Abrir archivo"
+        onChange={(event) => void onFileInputChange(event)}
+      />
       <AppHeader
         disabled={disabled}
         running={running}
@@ -179,14 +282,22 @@ export function App() {
         busy={busy}
         running={running}
         disabled={disabled}
+        fileName={fileName}
         onChangeSource={setSource}
         onChangeLeftView={setLeftView}
         onChangeSideView={setSideView}
         onOpenSettings={openSettings}
+        onOpenFile={openFile}
+        onSaveFile={saveFile}
+        onShareFile={shareFile}
+        onDropFile={(file) => void dropFile(file)}
         onToggleWrap={() => setWrapLines((value) => !value)}
         onAssemble={assemble}
         onReset={reset}
-        onLoadExample={(file) => void loadExample(file)}
+        onLoadExample={(file) => {
+          setFileName(`${file}.s`);
+          void loadExample(file);
+        }}
         onToggleBreakpoint={(address) => void toggleBreakpoint(address)}
         onMachineViewChange={setMachineView}
         onOnlyWrittenChange={setOnlyWritten}
