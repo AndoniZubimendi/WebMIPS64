@@ -1,6 +1,13 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { DEFAULT_CONFIG, messageText, registerName } from '@webmips64/core';
-import type { AsmError, Message } from '@webmips64/core';
+import {
+  CONFIG_LIMITS,
+  DEFAULT_CONFIG,
+  messageText,
+  registerName,
+  sanitizeConfig,
+  validateConfig,
+} from '@webmips64/core';
+import type { AsmError, Config, Message } from '@webmips64/core';
 import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { DEFAULT_PROGRAM } from './lib/defaultProgram';
 import { EXAMPLES } from './lib/examples';
@@ -14,6 +21,17 @@ const CodeEditor = lazy(() =>
 type Tab = 'editor' | 'code' | 'machine' | 'events' | 'terminal';
 type MachineView = 'regs' | 'memory' | 'cycles' | 'stats';
 type EventFilter = 'all' | 'stalls' | 'errors';
+type LeftView = 'editor' | 'code';
+type SideView = 'terminal' | 'events';
+type LayoutMode = 'mobile' | 'tablet' | 'wide';
+
+interface UiState {
+  tab?: Tab;
+  leftView?: LeftView;
+  sideView?: SideView;
+  machineView?: MachineView;
+  wrapLines?: boolean;
+}
 
 const snapshotOptions = (withData: boolean, withHistory = false) => ({
   includeData: withData,
@@ -21,6 +39,82 @@ const snapshotOptions = (withData: boolean, withHistory = false) => ({
 });
 const BATCH = 5_000;
 const CYCLE_CELL = 34;
+const UI_STORAGE_KEY = 'webmips.ui.v1';
+const SETTINGS_STORAGE_KEY = 'webmips.settings.v1';
+
+type ThemeMode = 'system' | 'light' | 'dark';
+
+interface AppSettings {
+  config: Config;
+  stepCount: number;
+  snapshotCap: number;
+  theme: ThemeMode;
+  editorFontSize: number;
+}
+
+const DEFAULT_SETTINGS: AppSettings = {
+  config: { ...DEFAULT_CONFIG },
+  stepCount: 5,
+  snapshotCap: 10_000,
+  theme: 'system',
+  editorFontSize: 14,
+};
+
+function integerIn(value: unknown, min: number, max: number, fallback: number): number {
+  const number = typeof value === 'number' ? Math.trunc(value) : Number.NaN;
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(max, Math.max(min, number));
+}
+
+function readSettings(): AppSettings {
+  const defaults: AppSettings = { ...DEFAULT_SETTINGS, config: { ...DEFAULT_CONFIG } };
+  if (typeof window === 'undefined') return defaults;
+  try {
+    const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
+    if (!raw) return defaults;
+    const parsed = JSON.parse(raw) as Partial<AppSettings>;
+    const theme: ThemeMode =
+      parsed.theme === 'light' || parsed.theme === 'dark' ? parsed.theme : 'system';
+    return {
+      config: sanitizeConfig({ ...DEFAULT_CONFIG, ...(parsed.config ?? {}) }),
+      stepCount: integerIn(parsed.stepCount, 1, 1_000, defaults.stepCount),
+      snapshotCap: integerIn(parsed.snapshotCap, 100, 50_000, defaults.snapshotCap),
+      theme,
+      editorFontSize: integerIn(parsed.editorFontSize, 11, 24, defaults.editorFontSize),
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+function readUiState(): UiState {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(UI_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? (parsed as UiState) : {};
+  } catch {
+    return {};
+  }
+}
+
+function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState(() =>
+    typeof window === 'undefined' ? false : window.matchMedia(query).matches,
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const media = window.matchMedia(query);
+    const update = () => setMatches(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, [query]);
+
+  return matches;
+}
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -188,12 +282,15 @@ function eventLabel(code: string): string {
 }
 
 export function App() {
+  const [initialUi] = useState(readUiState);
   const [source, setSource] = useState(DEFAULT_PROGRAM);
   const [snapshot, setSnapshot] = useState<SnapshotView | null>(null);
   const [program, setProgram] = useState<ProgramView | null>(null);
   const [errors, setErrors] = useState<AsmError[] | null>(null);
-  const [tab, setTab] = useState<Tab>('editor');
-  const [machineView, setMachineView] = useState<MachineView>('regs');
+  const [tab, setTab] = useState<Tab>(initialUi.tab ?? 'editor');
+  const [leftView, setLeftView] = useState<LeftView>(initialUi.leftView ?? 'editor');
+  const [sideView, setSideView] = useState<SideView>(initialUi.sideView ?? 'terminal');
+  const [machineView, setMachineView] = useState<MachineView>(initialUi.machineView ?? 'regs');
   const [onlyWritten, setOnlyWritten] = useState(true);
   const [eventFilter, setEventFilter] = useState<EventFilter>('all');
   const [ready, setReady] = useState(false);
@@ -202,8 +299,20 @@ export function App() {
   const [status, setStatus] = useState('Iniciando…');
   const [input, setInput] = useState('');
   const [wrapLines, setWrapLines] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 899px)').matches,
+    () =>
+      initialUi.wrapLines ??
+      (typeof window !== 'undefined' && window.matchMedia('(max-width: 899px)').matches),
   );
+  const [settings, setSettings] = useState<AppSettings>(readSettings);
+  const [settingsDraft, setSettingsDraft] = useState<AppSettings>(settings);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
+
+  const bootSettingsRef = useRef(settings);
+
+  const wide = useMediaQuery('(min-width: 1200px)');
+  const desktop = useMediaQuery('(min-width: 900px)');
+  const layout: LayoutMode = wide ? 'wide' : desktop ? 'tablet' : 'mobile';
 
   const clientRef = useRef<EngineClient | null>(null);
   const stopRef = useRef(false);
@@ -228,14 +337,47 @@ export function App() {
     };
   }, []);
 
+  // Recordar las vistas y preferencias de layout entre sesiones.
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        UI_STORAGE_KEY,
+        JSON.stringify({ tab, leftView, sideView, machineView, wrapLines }),
+      );
+    } catch {
+      // localStorage puede no estar disponible (modo privado, cuota, etc.).
+    }
+  }, [tab, leftView, sideView, machineView, wrapLines]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+    } catch {
+      // Ignorar fallos de persistencia.
+    }
+  }, [settings]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (settings.theme === 'system') delete root.dataset.theme;
+    else root.dataset.theme = settings.theme;
+    root.style.setProperty('--editor-font-size', `${settings.editorFontSize}px`);
+  }, [settings.editorFontSize, settings.theme]);
+
   const refresh = useCallback(async (withData = false, withHistory = false): Promise<SnapshotView> => {
     const client = clientRef.current;
     if (!client) throw new Error('El motor no está listo.');
     const next = await client.call('snapshot', snapshotOptions(withData, withHistory));
     setSnapshot(next);
-    if (next.status === 'waiting_input') setTab('terminal');
     return next;
   }, []);
+
+  // Al esperar entrada, llevar al usuario a la terminal correspondiente.
+  useEffect(() => {
+    if (snapshot?.status !== 'waiting_input') return;
+    if (desktop) setSideView('terminal');
+    else setTab('terminal');
+  }, [desktop, snapshot?.status]);
 
   const refreshForView = useCallback(
     () => refresh(machineView === 'memory', machineView === 'cycles'),
@@ -270,7 +412,9 @@ export function App() {
 
     (async () => {
       try {
-        await client.call('boot', DEFAULT_CONFIG);
+        const boot = bootSettingsRef.current;
+        await client.call('boot', boot.config);
+        await client.call('setSnapshotCap', boot.snapshotCap);
         const loaded = await client.call('load', DEFAULT_PROGRAM);
         if (!active) return;
         if (!loaded.ok) {
@@ -371,7 +515,7 @@ export function App() {
     if (!client || busy || running) return;
     setBusy(true);
     try {
-      const result = await client.call('stepN', 5);
+      const result = await client.call('stepN', settings.stepCount);
       const next = await refreshForView();
       setStatus(statusLabel(next, result.messages));
     } catch (error) {
@@ -379,7 +523,7 @@ export function App() {
     } finally {
       setBusy(false);
     }
-  }, [busy, refreshForView, running]);
+  }, [busy, refreshForView, running, settings.stepCount]);
 
   const runEngine = useCallback(async () => {
     const client = clientRef.current;
@@ -394,14 +538,19 @@ export function App() {
       });
       const next = await client.call('snapshot', snapshotOptions(machineView === 'memory', machineView === 'cycles'));
       setSnapshot(next);
-      if (next.screen.drawn) setTab('terminal');
+      if (next.screen.drawn) {
+        if (desktop) setSideView('terminal');
+        else setTab('terminal');
+      }
       if (next.status === 'waiting_input') {
-        setTab('terminal');
+        if (desktop) setSideView('terminal');
+        else setTab('terminal');
         setStatus('Esperando entrada');
       } else if (next.status === 'halted') {
         setStatus('Finalizado');
       } else if (result.stoppedBy === 'breakpoint') {
-        setTab('code');
+        if (desktop) setLeftView('code');
+        else setTab('code');
         setStatus('Breakpoint');
       } else if (result.stoppedBy === 'limit') {
         setStatus('Pausado');
@@ -413,7 +562,7 @@ export function App() {
     } finally {
       setRunning(false);
     }
-  }, [busy, machineView, running]);
+  }, [busy, desktop, machineView, running]);
 
   const stop = useCallback(() => {
     stopRef.current = true;
@@ -435,6 +584,85 @@ export function App() {
       setBusy(false);
     }
   }, [busy, refreshForView, running]);
+
+  const openSettings = useCallback(() => {
+    setSettingsDraft(settings);
+    setSettingsError(null);
+    setSettingsOpen(true);
+  }, [settings]);
+
+  const updateDraftConfig = useCallback((patch: Partial<Config>) => {
+    setSettingsDraft((draft) => ({
+      ...draft,
+      config: { ...draft.config, ...patch },
+    }));
+  }, []);
+
+  const resetSettingsDraft = useCallback(() => {
+    setSettingsDraft({ ...DEFAULT_SETTINGS, config: { ...DEFAULT_CONFIG } });
+    setSettingsError(null);
+  }, []);
+
+  const applySettings = useCallback(async () => {
+    const client = clientRef.current;
+    if (!client || busy || running) return;
+    setBusy(true);
+    setSettingsError(null);
+    setStatus('Aplicando ajustes…');
+    try {
+      const next: AppSettings = {
+        config: { ...settingsDraft.config },
+        stepCount: integerIn(settingsDraft.stepCount, 1, 1_000, DEFAULT_SETTINGS.stepCount),
+        snapshotCap: integerIn(
+          settingsDraft.snapshotCap,
+          100,
+          50_000,
+          DEFAULT_SETTINGS.snapshotCap,
+        ),
+        theme: settingsDraft.theme,
+        editorFontSize: integerIn(
+          settingsDraft.editorFontSize,
+          11,
+          24,
+          DEFAULT_SETTINGS.editorFontSize,
+        ),
+      };
+      const invalid = validateConfig(next.config);
+      if (invalid) {
+        setSettingsError(invalid);
+        setStatus('Configuración inválida');
+        return;
+      }
+      const configured = await client.call('setConfig', next.config);
+      if (!configured.ok) {
+        setSettingsError(configured.error ?? 'Configuración inválida');
+        setStatus('Configuración inválida');
+        return;
+      }
+      await client.call('setSnapshotCap', next.snapshotCap);
+      const loaded = await client.call('load', source);
+      if (!loaded.ok) {
+        setErrors(loaded.errors);
+        setStatus('Error de ensamblado');
+      } else {
+        setErrors(null);
+        setProgram(await client.call('program'));
+        const snap = await client.call(
+          'snapshot',
+          snapshotOptions(machineView === 'memory', machineView === 'cycles'),
+        );
+        setSnapshot(snap);
+        setStatus('Ajustes aplicados');
+      }
+      setSettings(next);
+      setSettingsOpen(false);
+    } catch (error) {
+      setSettingsError(errorText(error));
+      setStatus(errorText(error));
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, machineView, running, settingsDraft, source]);
 
   const toggleBreakpoint = useCallback(async (address: number) => {
     const client = clientRef.current;
@@ -533,12 +761,19 @@ export function App() {
   }, [busy, input, runEngine]);
 
   useEffect(() => {
-    if (tab !== 'machine') return;
+    if (!ready) return;
+    if (!desktop && tab !== 'machine') return;
     if (machineView !== 'memory' && machineView !== 'cycles') return;
     void refreshForView().catch((error) => setStatus(errorText(error)));
-  }, [tab, machineView, refreshForView]);
+  }, [desktop, machineView, ready, refreshForView, tab]);
 
   const disabled = !ready || busy;
+  const showEditor = desktop ? leftView === 'editor' : tab === 'editor';
+  const showCode = desktop ? leftView === 'code' : tab === 'code';
+  const showMachine = desktop || tab === 'machine';
+  const showEvents = desktop ? sideView === 'events' : tab === 'events';
+  const showTerminal = desktop ? sideView === 'terminal' : tab === 'terminal';
+  const showCycles = showMachine && machineView === 'cycles';
   const memoryRows = (snapshot?.data ?? []).filter(
     (word) => !onlyWritten || word.written || word.label || word.text,
   );
@@ -571,22 +806,31 @@ export function App() {
   const mulLastX = -150 + (2 + 3 * (mulLatency - 1)) * mulUnit + mulShift;
 
   useEffect(() => {
-    if (tab !== 'code') return;
+    if (!showCode) return;
     const row = codeListRef.current?.querySelector<HTMLElement>('.code-row.pc');
     row?.scrollIntoView({ block: 'center' });
-  }, [tab, snapshot?.pc, program]);
+  }, [showCode, snapshot?.pc, program]);
 
   useEffect(() => {
-    if (tab !== 'machine' || machineView !== 'cycles') return;
+    if (!showCycles) return;
     const element = cyclesRef.current;
     if (element) element.scrollLeft = element.scrollWidth;
-  }, [tab, machineView]);
+  }, [layout, showCycles]);
 
   useEffect(() => {
-    if (tab !== 'events') return;
+    if (!showEvents) return;
     const element = eventsRef.current;
     if (element) element.scrollTop = element.scrollHeight;
-  }, [tab, visibleEvents.length]);
+  }, [showEvents, visibleEvents.length]);
+
+  useEffect(() => {
+    if (!settingsOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSettingsOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [settingsOpen]);
 
   return (
     <div className="app">
@@ -596,7 +840,7 @@ export function App() {
         </div>
         <div className="toolbar">
           <button onClick={stepOnce} disabled={disabled || running}>Paso</button>
-          <button onClick={stepMulti} disabled={disabled || running}>+5</button>
+          <button onClick={stepMulti} disabled={disabled || running}>+{settings.stepCount}</button>
           <button className="primary" onClick={runEngine} disabled={disabled || running}>
             Ejecutar
           </button>
@@ -651,8 +895,55 @@ export function App() {
         </span>
       </div>
 
-      <main className="content">
-        {tab === 'editor' && (
+      <main className={`content ${desktop ? `desktop layout-${layout}` : ''}`}>
+        {desktop && (
+          <div className="desktop-viewbar" role="toolbar" aria-label="Vistas de escritorio">
+            <div className="viewbar-group viewbar-program" role="group" aria-label="Vista del programa">
+              <span className="viewbar-label">Programa</span>
+              <button
+                className={leftView === 'editor' ? 'active' : ''}
+                aria-pressed={leftView === 'editor'}
+                onClick={() => setLeftView('editor')}
+              >
+                Editor
+              </button>
+              <button
+                className={leftView === 'code' ? 'active' : ''}
+                aria-pressed={leftView === 'code'}
+                onClick={() => setLeftView('code')}
+              >
+                Código
+              </button>
+            </div>
+            <div className="viewbar-group viewbar-output" role="group" aria-label="Vista de salida">
+              <span className="viewbar-label">Salida</span>
+              <button
+                className={sideView === 'terminal' ? 'active' : ''}
+                aria-pressed={sideView === 'terminal'}
+                onClick={() => setSideView('terminal')}
+              >
+                Terminal
+              </button>
+              <button
+                className={sideView === 'events' ? 'active' : ''}
+                aria-pressed={sideView === 'events'}
+                onClick={() => setSideView('events')}
+              >
+                Eventos
+              </button>
+            </div>
+            <button
+              className="viewbar-settings"
+              aria-label="Ajustes"
+              title="Ajustes"
+              onClick={openSettings}
+            >
+              ⚙ Ajustes
+            </button>
+          </div>
+        )}
+
+        {showEditor && (
           <section className="panel editor-panel">
             <div className="panel-head">
               <h2>Editor</h2>
@@ -717,7 +1008,7 @@ export function App() {
           </section>
         )}
 
-        {tab === 'code' && (
+        {showCode && (
           <section className="panel code-panel">
             <div className="panel-head">
               <h2>Código</h2>
@@ -756,7 +1047,7 @@ export function App() {
           </section>
         )}
 
-        {tab === 'machine' && (
+        {showMachine && (
           <section className="panel machine-panel">
             <div className="segmented" role="tablist" aria-label="Máquina">
               {(
@@ -1035,7 +1326,7 @@ export function App() {
           </section>
         )}
 
-        {tab === 'events' && (
+        {showEvents && (
           <section className="panel events-panel">
             <div className="panel-head">
               <h2>Eventos</h2>
@@ -1105,7 +1396,7 @@ export function App() {
           </section>
         )}
 
-        {tab === 'terminal' && (
+        {showTerminal && (
           <section className="panel terminal-panel">
             <div className="panel-head">
               <h2>Terminal</h2>
@@ -1162,26 +1453,304 @@ export function App() {
         )}
       </main>
 
-      <nav className="bottom-nav" aria-label="Vistas">
-        {(
-          [
-            ['editor', 'Editor'],
-            ['code', 'Código'],
-            ['machine', 'Máquina'],
-            ['events', 'Eventos'],
-            ['terminal', 'Terminal'],
-          ] as const
-        ).map(([id, label]) => (
+      {!desktop && (
+        <nav className="bottom-nav" aria-label="Vistas">
+          {(
+            [
+              ['editor', 'Editor'],
+              ['code', 'Código'],
+              ['machine', 'Máquina'],
+              ['events', 'Eventos'],
+              ['terminal', 'Terminal'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              className={tab === id ? 'active' : ''}
+              aria-current={tab === id ? 'page' : undefined}
+              onClick={() => setTab(id)}
+            >
+              {label}
+            </button>
+          ))}
           <button
-            key={id}
-            className={tab === id ? 'active' : ''}
-            aria-current={tab === id ? 'page' : undefined}
-            onClick={() => setTab(id)}
+            className={settingsOpen ? 'active' : ''}
+            aria-haspopup="dialog"
+            onClick={openSettings}
           >
-            {label}
+            Ajustes
           </button>
-        ))}
-      </nav>
+        </nav>
+      )}
+
+      {settingsOpen && (
+        <div
+          className="modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setSettingsOpen(false);
+          }}
+        >
+          <div
+            className="settings-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-title"
+          >
+            <div className="settings-head">
+              <h2 id="settings-title">Ajustes</h2>
+              <button
+                className="settings-close"
+                aria-label="Cerrar ajustes"
+                onClick={() => setSettingsOpen(false)}
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="settings-body">
+              <section className="settings-section">
+                <h3>Arquitectura</h3>
+                <label className="settings-toggle">
+                  <span>
+                    <strong>Forwarding</strong>
+                    <small>Adelantamiento de resultados entre etapas.</small>
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={settingsDraft.config.forwarding}
+                    onChange={(event) =>
+                      updateDraftConfig({ forwarding: event.target.checked })
+                    }
+                  />
+                </label>
+                <label className="settings-toggle">
+                  <span>
+                    <strong>Delay slot</strong>
+                    <small>Ejecuta la instrucción siguiente a un salto.</small>
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={settingsDraft.config.delaySlot}
+                    onChange={(event) =>
+                      updateDraftConfig({
+                        delaySlot: event.target.checked,
+                        btb: event.target.checked ? false : settingsDraft.config.btb,
+                      })
+                    }
+                  />
+                </label>
+                <label className="settings-toggle">
+                  <span>
+                    <strong>BTB</strong>
+                    <small>Branch Target Buffer con predicción de saltos.</small>
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={settingsDraft.config.btb}
+                    disabled={settingsDraft.config.delaySlot}
+                    onChange={(event) => updateDraftConfig({ btb: event.target.checked })}
+                  />
+                </label>
+                {settingsDraft.config.delaySlot && (
+                  <p className="hint">Delay slot y BTB son mutuamente excluyentes.</p>
+                )}
+              </section>
+
+              <section className="settings-section">
+                <h3>Unidades y memoria</h3>
+                <div className="settings-grid">
+                  <label className="settings-field">
+                    <span>Latencia ADD</span>
+                    <input
+                      type="number"
+                      min={CONFIG_LIMITS.addLatency[0]}
+                      max={CONFIG_LIMITS.addLatency[1]}
+                      value={settingsDraft.config.addLatency}
+                      onChange={(event) => {
+                        if (event.target.value !== '') {
+                          updateDraftConfig({ addLatency: Number(event.target.value) });
+                        }
+                      }}
+                    />
+                  </label>
+                  <label className="settings-field">
+                    <span>Latencia MUL</span>
+                    <input
+                      type="number"
+                      min={CONFIG_LIMITS.mulLatency[0]}
+                      max={CONFIG_LIMITS.mulLatency[1]}
+                      value={settingsDraft.config.mulLatency}
+                      onChange={(event) => {
+                        if (event.target.value !== '') {
+                          updateDraftConfig({ mulLatency: Number(event.target.value) });
+                        }
+                      }}
+                    />
+                  </label>
+                  <label className="settings-field">
+                    <span>Latencia DIV</span>
+                    <input
+                      type="number"
+                      min={CONFIG_LIMITS.divLatency[0]}
+                      max={CONFIG_LIMITS.divLatency[1]}
+                      value={settingsDraft.config.divLatency}
+                      onChange={(event) => {
+                        if (event.target.value !== '') {
+                          updateDraftConfig({ divLatency: Number(event.target.value) });
+                        }
+                      }}
+                    />
+                  </label>
+                  <label className="settings-field">
+                    <span>Memoria de código</span>
+                    <select
+                      value={settingsDraft.config.codeBits}
+                      onChange={(event) =>
+                        updateDraftConfig({ codeBits: Number(event.target.value) })
+                      }
+                    >
+                      {Array.from(
+                        {
+                          length:
+                            CONFIG_LIMITS.codeBits[1] - CONFIG_LIMITS.codeBits[0] + 1,
+                        },
+                        (_, index) => CONFIG_LIMITS.codeBits[0] + index,
+                      ).map((bits) => (
+                        <option key={bits} value={bits}>
+                          {2 ** bits} B ({bits} bits)
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="settings-field">
+                    <span>Memoria de datos</span>
+                    <select
+                      value={settingsDraft.config.dataBits}
+                      onChange={(event) =>
+                        updateDraftConfig({ dataBits: Number(event.target.value) })
+                      }
+                    >
+                      {Array.from(
+                        {
+                          length:
+                            CONFIG_LIMITS.dataBits[1] - CONFIG_LIMITS.dataBits[0] + 1,
+                        },
+                        (_, index) => CONFIG_LIMITS.dataBits[0] + index,
+                      ).map((bits) => (
+                        <option key={bits} value={bits}>
+                          {2 ** bits} B ({bits} bits)
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              </section>
+
+              <section className="settings-section">
+                <h3>Ejecución</h3>
+                <div className="settings-grid">
+                  <label className="settings-field">
+                    <span>Instrucciones por «+N»</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={1_000}
+                      value={settingsDraft.stepCount}
+                      onChange={(event) => {
+                        if (event.target.value !== '') {
+                          setSettingsDraft((draft) => ({
+                            ...draft,
+                            stepCount: Number(event.target.value),
+                          }));
+                        }
+                      }}
+                    />
+                  </label>
+                  <label className="settings-field">
+                    <span>Límite de snapshots</span>
+                    <input
+                      type="number"
+                      min={100}
+                      max={50_000}
+                      step={100}
+                      value={settingsDraft.snapshotCap}
+                      onChange={(event) => {
+                        if (event.target.value !== '') {
+                          setSettingsDraft((draft) => ({
+                            ...draft,
+                            snapshotCap: Number(event.target.value),
+                          }));
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
+                <p className="hint">
+                  La máquina del tiempo guarda un snapshot por ciclo. En equipos con poca
+                  memoria conviene bajarlo a 1.000–2.000.
+                </p>
+              </section>
+
+              <section className="settings-section">
+                <h3>Apariencia</h3>
+                <div className="settings-grid">
+                  <label className="settings-field">
+                    <span>Tema</span>
+                    <select
+                      value={settingsDraft.theme}
+                      onChange={(event) =>
+                        setSettingsDraft((draft) => ({
+                          ...draft,
+                          theme: event.target.value as ThemeMode,
+                        }))
+                      }
+                    >
+                      <option value="system">Sistema</option>
+                      <option value="light">Claro</option>
+                      <option value="dark">Oscuro</option>
+                    </select>
+                  </label>
+                  <label className="settings-field">
+                    <span>Fuente del editor (px)</span>
+                    <input
+                      type="number"
+                      min={11}
+                      max={24}
+                      value={settingsDraft.editorFontSize}
+                      onChange={(event) => {
+                        if (event.target.value !== '') {
+                          setSettingsDraft((draft) => ({
+                            ...draft,
+                            editorFontSize: Number(event.target.value),
+                          }));
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
+              </section>
+            </div>
+
+            {settingsError && <p className="settings-error">{settingsError}</p>}
+
+            <div className="settings-actions">
+              <button onClick={resetSettingsDraft} disabled={busy || running}>
+                Restablecer
+              </button>
+              <span className="hint settings-note">
+                Al aplicar se reensambla el programa y se reinicia la ejecución.
+              </span>
+              <button
+                className="primary"
+                onClick={() => void applySettings()}
+                disabled={busy || running}
+              >
+                Aplicar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

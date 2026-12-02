@@ -28,7 +28,7 @@ const editorTheme = EditorView.theme({
   },
   '.cm-scroller': {
     fontFamily: 'var(--mono)',
-    fontSize: '14px',
+    fontSize: 'var(--editor-font-size, 14px)',
     lineHeight: '1.5',
     overflow: 'auto',
   },
