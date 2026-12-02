@@ -9,6 +9,11 @@ Vonsim es la referencia: su layout cambia a tabs en pantallas chicas y mantiene
 los controles principales siempre accesibles. WebMIPS64 va a seguir la misma
 idea, adaptada a un simulador de pipeline con más paneles.
 
+**Supuesto de dispositivo:** la mayoría de los estudiantes usa un Android de
+gama baja o media (2–3 GB de RAM, CPU modesta, pantalla chica, red limitada).
+El diseño es **low-end first**. Los presupuestos concretos de bundle, memoria y
+rendimiento están en [`RENDIMIENTO.md`](RENDIMIENTO.md).
+
 ---
 
 ## 1. Principios

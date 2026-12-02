@@ -437,6 +437,7 @@ al UI solo el snapshot solicitado.
 | Máquina del tiempo costosa o incompleta | Media | Medio | Snapshots binarios en worker, límite configurable, tests de restore |
 | UI con demasiados paneles y complejidad | Media | Medio | Perspectivas, paneles colapsables, layout responsive, MVP por fases |
 | Rendimiento en bucles largos | Media | Bajo/Medio | Lotes, throttling de UI, optimización de `BigInt` si hace falta |
+| Dispositivos de gama baja | Alta | Alto | Perfil low-end, code splitting, topes de historial/snapshots, pruebas en Android de 2 GB |
 | Licencia AGPL de Vonsim | Baja si no se copia código | Alto | Inspiración visual, código propio, revisión legal |
 | Licencia del fork de Andoni | Media | Alto | Confirmar autoría/permiso; conservar NOTICE y atribuciones |
 | Deriva entre QtMips64 y WebMIPS64 | Alta a largo plazo | Medio | Oráculo C++ y suite de paridad en CI |
@@ -664,7 +665,12 @@ interface EngineApi {
 ### 11.7 Responsive y móvil
 
 El soporte móvil es un requisito de primera clase. El diseño detallado está en
-[`MOVIL.md`](MOVIL.md).
+[`MOVIL.md`](MOVIL.md) y los presupuestos de rendimiento para gama baja en
+[`RENDIMIENTO.md`](RENDIMIENTO.md).
+
+Supuesto principal: la mayoría de los estudiantes usa Android de gama baja o
+media, con 2–3 GB de RAM y conectividad limitada. Por eso el orden de
+implementación y las pruebas son **low-end first**.
 
 - Escritorio: layout completo con paneles.
 - Tablet: dos columnas; paneles inferiores colapsables.
@@ -695,6 +701,7 @@ El soporte móvil es un requisito de primera clase. El diseño detallado está e
 - CI de lint/test/build.
 - Licencia AGPL-3.0, NOTICE y atribuciones.
 - Documento de arquitectura y contratos.
+- Presupuesto de rendimiento y target de navegadores (`RENDIMIENTO.md`).
 
 ### Fase 1 — Motor y paridad (2–3 semanas)
 
@@ -719,14 +726,18 @@ El soporte móvil es un requisito de primera clase. El diseño detallado está e
 - Máquina del tiempo.
 - Bitácora de eventos.
 - API de programa, registros, memoria y terminal.
+- Perfil low-end: topes de historial/snapshots, actualización throttleada y
+  transferencia de datos bajo demanda.
 
 ### Fase 3 — Shell y editor (1,5–2 semanas)
 
-- Layout responsive inspirado en Vonsim.
+- Layout mobile-first inspirado en Vonsim.
+- Bottom navigation en móvil; paneles redimensionables en escritorio.
 - Header, controles, barra de estado.
 - Tema claro/oscuro, tipografías, tokens.
 - CodeMirror 6 con lenguaje MIPS64, lint, breakpoints.
-- Abrir/guardar/arrastrar archivos.
+- Carga diferida del editor y de los paneles pesados.
+- Abrir/guardar/arrastrar archivos con fallback para iOS.
 - Ejemplos y configuración.
 
 ### Fase 4 — Paneles (2–3 semanas)
@@ -747,11 +758,12 @@ El soporte móvil es un requisito de primera clase. El diseño detallado está e
 - Documentación de usuario.
 - Deploy en GitHub Pages.
 - Pruebas cross-browser.
+- Lighthouse mobile y prueba real en Android de 2 GB.
 
 ### Fase 6 — Endurecimiento (1 semana)
 
 - Paridad amplia con QtMips64.
-- Optimización de rendimiento.
+- Optimización de rendimiento en gama baja (incluido `BigInt` si hace falta).
 - Corrección de bugs.
 - Release 1.0.
 

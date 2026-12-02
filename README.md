@@ -17,6 +17,7 @@ Documentación:
 
 - [Relevamiento y estudio de factibilidad](docs/RELEVAMIENTO.md)
 - [Diseño de soporte móvil](docs/MOVIL.md)
+- [Rendimiento y dispositivos de gama baja](docs/RENDIMIENTO.md)
 - [Cobertura del corpus de pruebas](testdata/COVERAGE.md)
 - [Oráculo de comportamiento](tools/oracle/README.md)
 - [Core TypeScript](packages/core/README.md)
