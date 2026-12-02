@@ -1,0 +1,287 @@
+import type { Config } from '@webmips64/core';
+import { CONFIG_LIMITS } from '@webmips64/core';
+import type { Dispatch, SetStateAction } from 'react';
+import type { AppSettings, ThemeMode } from '../lib/settings';
+
+interface SettingsDialogProps {
+  settings: AppSettings;
+  error: string | null;
+  busy: boolean;
+  running: boolean;
+  onChangeConfig: (patch: Partial<Config>) => void;
+  onChangeSettings: Dispatch<SetStateAction<AppSettings>>;
+  onReset: () => void;
+  onApply: () => void;
+  onClose: () => void;
+}
+
+export function SettingsDialog({
+  settings,
+  error,
+  busy,
+  running,
+  onChangeConfig,
+  onChangeSettings,
+  onReset,
+  onApply,
+  onClose,
+}: SettingsDialogProps) {
+  return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: el backdrop solo cierra al hacer click fuera del diálogo.
+    <div
+      className="modal-backdrop"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div
+        className="settings-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-title"
+      >
+        <div className="settings-head">
+          <h2 id="settings-title">Ajustes</h2>
+          <button
+            type="button"
+            className="settings-close"
+            aria-label="Cerrar ajustes"
+            onClick={onClose}
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="settings-body">
+          <section className="settings-section">
+            <h3>Arquitectura</h3>
+            <label className="settings-toggle">
+              <span>
+                <strong>Forwarding</strong>
+                <small>Adelantamiento de resultados entre etapas.</small>
+              </span>
+              <input
+                type="checkbox"
+                checked={settings.config.forwarding}
+                onChange={(event) => onChangeConfig({ forwarding: event.target.checked })}
+              />
+            </label>
+            <label className="settings-toggle">
+              <span>
+                <strong>Delay slot</strong>
+                <small>Ejecuta la instrucción siguiente a un salto.</small>
+              </span>
+              <input
+                type="checkbox"
+                checked={settings.config.delaySlot}
+                onChange={(event) =>
+                  onChangeConfig({
+                    delaySlot: event.target.checked,
+                    btb: event.target.checked ? false : settings.config.btb,
+                  })
+                }
+              />
+            </label>
+            <label className="settings-toggle">
+              <span>
+                <strong>BTB</strong>
+                <small>Branch Target Buffer con predicción de saltos.</small>
+              </span>
+              <input
+                type="checkbox"
+                checked={settings.config.btb}
+                disabled={settings.config.delaySlot}
+                onChange={(event) => onChangeConfig({ btb: event.target.checked })}
+              />
+            </label>
+            {settings.config.delaySlot && (
+              <p className="hint">Delay slot y BTB son mutuamente excluyentes.</p>
+            )}
+          </section>
+
+          <section className="settings-section">
+            <h3>Unidades y memoria</h3>
+            <div className="settings-grid">
+              <label className="settings-field">
+                <span>Latencia ADD</span>
+                <input
+                  type="number"
+                  min={CONFIG_LIMITS.addLatency[0]}
+                  max={CONFIG_LIMITS.addLatency[1]}
+                  value={settings.config.addLatency}
+                  onChange={(event) => {
+                    if (event.target.value !== '') {
+                      onChangeConfig({ addLatency: Number(event.target.value) });
+                    }
+                  }}
+                />
+              </label>
+              <label className="settings-field">
+                <span>Latencia MUL</span>
+                <input
+                  type="number"
+                  min={CONFIG_LIMITS.mulLatency[0]}
+                  max={CONFIG_LIMITS.mulLatency[1]}
+                  value={settings.config.mulLatency}
+                  onChange={(event) => {
+                    if (event.target.value !== '') {
+                      onChangeConfig({ mulLatency: Number(event.target.value) });
+                    }
+                  }}
+                />
+              </label>
+              <label className="settings-field">
+                <span>Latencia DIV</span>
+                <input
+                  type="number"
+                  min={CONFIG_LIMITS.divLatency[0]}
+                  max={CONFIG_LIMITS.divLatency[1]}
+                  value={settings.config.divLatency}
+                  onChange={(event) => {
+                    if (event.target.value !== '') {
+                      onChangeConfig({ divLatency: Number(event.target.value) });
+                    }
+                  }}
+                />
+              </label>
+              <label className="settings-field">
+                <span>Memoria de código</span>
+                <select
+                  value={settings.config.codeBits}
+                  onChange={(event) => onChangeConfig({ codeBits: Number(event.target.value) })}
+                >
+                  {Array.from(
+                    {
+                      length: CONFIG_LIMITS.codeBits[1] - CONFIG_LIMITS.codeBits[0] + 1,
+                    },
+                    (_, index) => CONFIG_LIMITS.codeBits[0] + index,
+                  ).map((bits) => (
+                    <option key={bits} value={bits}>
+                      {2 ** bits} B ({bits} bits)
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="settings-field">
+                <span>Memoria de datos</span>
+                <select
+                  value={settings.config.dataBits}
+                  onChange={(event) => onChangeConfig({ dataBits: Number(event.target.value) })}
+                >
+                  {Array.from(
+                    {
+                      length: CONFIG_LIMITS.dataBits[1] - CONFIG_LIMITS.dataBits[0] + 1,
+                    },
+                    (_, index) => CONFIG_LIMITS.dataBits[0] + index,
+                  ).map((bits) => (
+                    <option key={bits} value={bits}>
+                      {2 ** bits} B ({bits} bits)
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </section>
+
+          <section className="settings-section">
+            <h3>Ejecución</h3>
+            <div className="settings-grid">
+              <label className="settings-field">
+                <span>Instrucciones por «+N»</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={1_000}
+                  value={settings.stepCount}
+                  onChange={(event) => {
+                    if (event.target.value !== '') {
+                      onChangeSettings((draft) => ({
+                        ...draft,
+                        stepCount: Number(event.target.value),
+                      }));
+                    }
+                  }}
+                />
+              </label>
+              <label className="settings-field">
+                <span>Límite de snapshots</span>
+                <input
+                  type="number"
+                  min={100}
+                  max={50_000}
+                  step={100}
+                  value={settings.snapshotCap}
+                  onChange={(event) => {
+                    if (event.target.value !== '') {
+                      onChangeSettings((draft) => ({
+                        ...draft,
+                        snapshotCap: Number(event.target.value),
+                      }));
+                    }
+                  }}
+                />
+              </label>
+            </div>
+            <p className="hint">
+              La máquina del tiempo guarda un snapshot por ciclo. En equipos con poca memoria
+              conviene bajarlo a 1.000–2.000.
+            </p>
+          </section>
+
+          <section className="settings-section">
+            <h3>Apariencia</h3>
+            <div className="settings-grid">
+              <label className="settings-field">
+                <span>Tema</span>
+                <select
+                  value={settings.theme}
+                  onChange={(event) =>
+                    onChangeSettings((draft) => ({
+                      ...draft,
+                      theme: event.target.value as ThemeMode,
+                    }))
+                  }
+                >
+                  <option value="system">Sistema</option>
+                  <option value="light">Claro</option>
+                  <option value="dark">Oscuro</option>
+                </select>
+              </label>
+              <label className="settings-field">
+                <span>Fuente del editor (px)</span>
+                <input
+                  type="number"
+                  min={11}
+                  max={24}
+                  value={settings.editorFontSize}
+                  onChange={(event) => {
+                    if (event.target.value !== '') {
+                      onChangeSettings((draft) => ({
+                        ...draft,
+                        editorFontSize: Number(event.target.value),
+                      }));
+                    }
+                  }}
+                />
+              </label>
+            </div>
+          </section>
+        </div>
+
+        {error && <p className="settings-error">{error}</p>}
+
+        <div className="settings-actions">
+          <button type="button" onClick={onReset} disabled={busy || running}>
+            Restablecer
+          </button>
+          <span className="hint settings-note">
+            Al aplicar se reensambla el programa y se reinicia la ejecución.
+          </span>
+          <button type="button" className="primary" onClick={onApply} disabled={busy || running}>
+            Aplicar
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
