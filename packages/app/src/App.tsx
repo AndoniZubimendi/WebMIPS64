@@ -1,0 +1,371 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { DEFAULT_CONFIG, messageText, registerName } from '@webmips64/core';
+import type { AsmError, Message } from '@webmips64/core';
+import type { SnapshotView } from '@webmips64/core/view';
+import { DEFAULT_PROGRAM } from './lib/defaultProgram';
+import { createSimClient } from './sim/client';
+import type { EngineClient } from '@webmips64/core/client';
+
+type Tab = 'editor' | 'regs' | 'terminal';
+
+const LITE = { includeData: false, includeHistory: false } as const;
+const BATCH = 5_000;
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function statusLabel(snapshot: SnapshotView | null, messages?: Message[] | null): string {
+  if (snapshot?.status === 'waiting_input') return 'Esperando entrada';
+  if (snapshot?.status === 'halted') return 'Finalizado';
+  const message = messages?.find((m) => !m.code.endsWith('_stall')) ?? messages?.[0];
+  if (message) return messageText(message);
+  return 'Listo';
+}
+
+function pcHex(pc: number | undefined): string {
+  return `0x${(pc ?? 0).toString(16).padStart(8, '0')}`;
+}
+
+export function App() {
+  const [source, setSource] = useState(DEFAULT_PROGRAM);
+  const [snapshot, setSnapshot] = useState<SnapshotView | null>(null);
+  const [errors, setErrors] = useState<AsmError[] | null>(null);
+  const [tab, setTab] = useState<Tab>('editor');
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [status, setStatus] = useState('Iniciando…');
+  const [input, setInput] = useState('');
+
+  const clientRef = useRef<EngineClient | null>(null);
+  const stopRef = useRef(false);
+
+  const refresh = useCallback(async (): Promise<SnapshotView> => {
+    const client = clientRef.current;
+    if (!client) throw new Error('El motor no está listo.');
+    const next = await client.call('snapshot', LITE);
+    setSnapshot(next);
+    if (next.status === 'waiting_input') setTab('terminal');
+    return next;
+  }, []);
+
+  useEffect(() => {
+    const client = createSimClient();
+    clientRef.current = client;
+    let active = true;
+
+    (async () => {
+      try {
+        await client.call('boot', DEFAULT_CONFIG);
+        const loaded = await client.call('load', DEFAULT_PROGRAM);
+        if (!active) return;
+        if (!loaded.ok) {
+          setErrors(loaded.errors);
+          setStatus('Error al ensamblar');
+          setReady(true);
+          return;
+        }
+        const next = await client.call('snapshot', LITE);
+        if (!active) return;
+        setSnapshot(next);
+        setStatus('Listo');
+        setReady(true);
+      } catch (error) {
+        if (active) {
+          setStatus(errorText(error));
+          setReady(true);
+        }
+      }
+    })();
+
+    return () => {
+      active = false;
+      client.terminate();
+      if (clientRef.current === client) clientRef.current = null;
+    };
+  }, []);
+
+  const assemble = useCallback(async () => {
+    const client = clientRef.current;
+    if (!client || busy || running) return;
+    setBusy(true);
+    setErrors(null);
+    setStatus('Ensamblando…');
+    try {
+      const result = await client.call('load', source);
+      if (!result.ok) {
+        setErrors(result.errors);
+        setStatus('Error de ensamblado');
+        return;
+      }
+      await refresh();
+      setStatus('Ensamblado');
+    } catch (error) {
+      setStatus(errorText(error));
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, running, refresh, source]);
+
+  const stepOnce = useCallback(async () => {
+    const client = clientRef.current;
+    if (!client || busy || running) return;
+    setBusy(true);
+    try {
+      const result = await client.call('step');
+      const next = await refresh();
+      setStatus(statusLabel(next, result.messages));
+    } catch (error) {
+      setStatus(errorText(error));
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, running, refresh]);
+
+  const stepMulti = useCallback(async () => {
+    const client = clientRef.current;
+    if (!client || busy || running) return;
+    setBusy(true);
+    try {
+      const result = await client.call('stepN', 5);
+      const next = await refresh();
+      setStatus(statusLabel(next, result.messages));
+    } catch (error) {
+      setStatus(errorText(error));
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, running, refresh]);
+
+  const runEngine = useCallback(async () => {
+    const client = clientRef.current;
+    if (!client || busy || running) return;
+    setRunning(true);
+    stopRef.current = false;
+    setStatus('Ejecutando…');
+    try {
+      const result = await client.run({
+        batch: BATCH,
+        shouldStop: () => stopRef.current,
+      });
+      const next = await client.call('snapshot', LITE);
+      setSnapshot(next);
+      if (next.status === 'waiting_input') {
+        setTab('terminal');
+        setStatus('Esperando entrada');
+      } else if (next.status === 'halted') {
+        setStatus('Finalizado');
+      } else if (result.stoppedBy === 'breakpoint') {
+        setStatus('Breakpoint');
+      } else if (result.stoppedBy === 'limit') {
+        setStatus('Pausado');
+      } else {
+        setStatus('Listo');
+      }
+    } catch (error) {
+      setStatus(errorText(error));
+    } finally {
+      setRunning(false);
+    }
+  }, [busy, running]);
+
+  const stop = useCallback(() => {
+    stopRef.current = true;
+    setStatus('Deteniendo…');
+  }, []);
+
+  const reset = useCallback(async () => {
+    const client = clientRef.current;
+    if (!client || busy || running) return;
+    setBusy(true);
+    try {
+      await client.call('reset', false);
+      await refresh();
+      setErrors(null);
+      setStatus('Reset');
+    } catch (error) {
+      setStatus(errorText(error));
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, running, refresh]);
+
+  const sendInput = useCallback(async () => {
+    const client = clientRef.current;
+    if (!client || busy) return;
+    const value = input;
+    if (!value) return;
+    try {
+      const result = await client.call('sendInput', value);
+      if (!result.ok) {
+        setStatus(result.error ?? 'Entrada inválida');
+        return;
+      }
+      setInput('');
+      await runEngine();
+    } catch (error) {
+      setStatus(errorText(error));
+    }
+  }, [busy, input, runEngine]);
+
+  const disabled = !ready || busy;
+
+  return (
+    <div className="app">
+      <header className="appbar">
+        <div className="brand">
+          Web<span>MIPS64</span>
+        </div>
+        <div className="toolbar">
+          <button onClick={stepOnce} disabled={disabled || running}>Paso</button>
+          <button onClick={stepMulti} disabled={disabled || running}>+5</button>
+          <button className="primary" onClick={runEngine} disabled={disabled || running}>
+            Ejecutar
+          </button>
+          <button className="danger" onClick={stop} disabled={!running}>
+            Detener
+          </button>
+        </div>
+      </header>
+
+      <div className="statusline">
+        <span className={`status-pill ${snapshot?.status ?? 'idle'}`}>{status}</span>
+        <span>{snapshot?.cycles ?? 0} ciclos</span>
+        <span>{snapshot?.instructions ?? 0} instr.</span>
+        <span className="mono">{pcHex(snapshot?.pc)}</span>
+        {snapshot?.status === 'waiting_input' && (
+          <button className="link" onClick={() => setTab('terminal')}>
+            Ir a terminal
+          </button>
+        )}
+      </div>
+
+      <main className="content">
+        {tab === 'editor' && (
+          <section className="panel editor-panel">
+            <div className="panel-head">
+              <h2>Editor</h2>
+              <span className="hint">MIPS64</span>
+            </div>
+            <textarea
+              className="editor mono"
+              value={source}
+              onChange={(event) => setSource(event.target.value)}
+              readOnly={running}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+              wrap="off"
+              aria-label="Código ensamblador MIPS64"
+            />
+            <div className="editor-actions">
+              <button className="primary" onClick={assemble} disabled={disabled || running}>
+                Ensamblar
+              </button>
+              <button onClick={reset} disabled={disabled || running}>
+                Reset
+              </button>
+              <span className="muted small">
+                {source.length} caracteres
+              </span>
+            </div>
+            {errors && errors.length > 0 && (
+              <div className="errors">
+                <strong>Errores de ensamblado</strong>
+                <ul>
+                  {errors.map((error, index) => (
+                    <li key={`${error.line}-${index}`}>
+                      <span className="mono">L{error.line}</span> {error.code}: {error.text}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+        )}
+
+        {tab === 'regs' && (
+          <section className="panel scroll-panel">
+            <div className="panel-head">
+              <h2>Registros</h2>
+              <span className="hint">{snapshot?.regs.length ?? 0} enteros · {snapshot?.fregs.length ?? 0} FP</span>
+            </div>
+            <div className="reg-grid">
+              {(snapshot?.regs ?? []).map((reg, index) => (
+                <div className="reg-row" key={`r${index}`}>
+                  <span className="reg-name">{registerName(index, false)}</span>
+                  <span className={`reg-value mono source-${reg.source}`}>{reg.value}</span>
+                </div>
+              ))}
+            </div>
+            <h3 className="section-title">Punto flotante</h3>
+            <div className="reg-grid">
+              {(snapshot?.fregs ?? []).map((reg, index) => (
+                <div className="reg-row" key={`f${index}`}>
+                  <span className="reg-name">f{index}</span>
+                  <span className={`reg-value mono source-${reg.source}`}>{reg.bits}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {tab === 'terminal' && (
+          <section className="panel terminal-panel">
+            <div className="panel-head">
+              <h2>Terminal</h2>
+              <span className="hint">{snapshot?.screen.drawn ? 'gráficos' : 'texto'}</span>
+            </div>
+            <pre className="terminal-output">{snapshot?.terminal || 'Sin salida todavía.'}</pre>
+            {snapshot?.status === 'waiting_input' && (
+              <form
+                className="terminal-input"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void sendInput();
+                }}
+              >
+                <label htmlFor="terminal-value">
+                  {snapshot.inputKind === 'char' ? 'Carácter' : 'Valor'}
+                </label>
+                <input
+                  id="terminal-value"
+                  autoFocus
+                  value={input}
+                  onChange={(event) => setInput(event.target.value)}
+                  maxLength={snapshot.inputKind === 'char' ? 1 : 64}
+                  inputMode={snapshot.inputKind === 'char' ? 'text' : 'decimal'}
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                />
+                <button className="primary" type="submit" disabled={!input}>
+                  Enviar
+                </button>
+              </form>
+            )}
+          </section>
+        )}
+      </main>
+
+      <nav className="bottom-nav" aria-label="Vistas">
+        {(
+          [
+            ['editor', 'Editor'],
+            ['regs', 'Registros'],
+            ['terminal', 'Terminal'],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            className={tab === id ? 'active' : ''}
+            aria-current={tab === id ? 'page' : undefined}
+            onClick={() => setTab(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}

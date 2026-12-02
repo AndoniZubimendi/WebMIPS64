@@ -10,12 +10,17 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -p packages/core/tsconfig.json --noEmit",
+    "typecheck:app": "tsc -p packages/app/tsconfig.json --noEmit",
+    "dev": "npm run dev -w @webmips64/app",
+    "build:app": "npm run build -w @webmips64/app",
+    "preview": "npm run preview -w @webmips64/app",
     "oracle:build": "cmake -S tools/oracle -B build/oracle -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build/oracle",
     "golden": "python3 tools/generate-golden.py",
     "golden:check": "python3 tools/generate-golden.py --check"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "playwright-core": "^1.65.2",
     "typescript": "~5.9.3",
     "vitest": "^3.2.4"
   }
