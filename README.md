@@ -31,6 +31,7 @@ Documentación:
 - [Diseño de soporte móvil](docs/MOVIL.md)
 - [Rendimiento y dispositivos de gama media](docs/RENDIMIENTO.md)
 - [Publicación en GitHub Pages](docs/DEPLOY.md)
+- [Backlog e ideas para discutir](docs/BACKLOG.md)
 - [Cobertura del corpus de pruebas](testdata/COVERAGE.md)
 - [Oráculo de comportamiento](tools/oracle/README.md)
 - [Core TypeScript](packages/core/README.md)

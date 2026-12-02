@@ -3,6 +3,7 @@ import { DEFAULT_CONFIG, messageText, registerName } from '@webmips64/core';
 import type { AsmError, Message } from '@webmips64/core';
 import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { DEFAULT_PROGRAM } from './lib/defaultProgram';
+import { EXAMPLES } from './lib/examples';
 import { createSimClient } from './sim/client';
 import type { EngineClient } from '@webmips64/core/client';
 
@@ -109,6 +110,7 @@ export function App() {
   const clientRef = useRef<EngineClient | null>(null);
   const stopRef = useRef(false);
   const codeListRef = useRef<HTMLDivElement>(null);
+  const screenCanvasRef = useRef<HTMLCanvasElement>(null);
 
   // La altura visible cambia con la barra de direcciones y el teclado virtual.
   useEffect(() => {
@@ -139,6 +141,27 @@ export function App() {
     () => refresh(machineView === 'memory', machineView === 'cycles'),
     [machineView, refresh],
   );
+
+  useEffect(() => {
+    const canvas = screenCanvasRef.current;
+    const screen = snapshot?.screen;
+    if (!canvas || !screen || !screen.pixels) return;
+    const width = screen.width || 50;
+    const height = screen.height || 50;
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    const binary = atob(screen.pixels);
+    const image = context.createImageData(width, height);
+    for (let i = 0; i < width * height; i++) {
+      image.data[i * 4] = binary.charCodeAt(i * 3);
+      image.data[i * 4 + 1] = binary.charCodeAt(i * 3 + 1);
+      image.data[i * 4 + 2] = binary.charCodeAt(i * 3 + 2);
+      image.data[i * 4 + 3] = 255;
+    }
+    context.putImageData(image, 0, 0);
+  }, [snapshot?.screen]);
 
   useEffect(() => {
     const client = createSimClient();
@@ -201,6 +224,33 @@ export function App() {
     }
   }, [busy, refreshForView, running, source]);
 
+  const loadExample = useCallback(async (file: string) => {
+    const client = clientRef.current;
+    if (!client || busy || running) return;
+    setBusy(true);
+    setErrors(null);
+    setStatus(`Cargando ${file}.s…`);
+    try {
+      const response = await fetch(`${import.meta.env.BASE_URL}examples/${file}.s`);
+      if (!response.ok) throw new Error(`No se pudo cargar ${file}.s`);
+      const text = await response.text();
+      setSource(text);
+      const result = await client.call('load', text);
+      if (!result.ok) {
+        setErrors(result.errors);
+        setStatus('Error de ensamblado');
+        return;
+      }
+      setProgram(await client.call('program'));
+      await refreshForView();
+      setStatus(`Ejemplo: ${file}.s`);
+    } catch (error) {
+      setStatus(errorText(error));
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, refreshForView, running]);
+
   const stepOnce = useCallback(async () => {
     const client = clientRef.current;
     if (!client || busy || running) return;
@@ -244,6 +294,7 @@ export function App() {
       });
       const next = await client.call('snapshot', snapshotOptions(machineView === 'memory', machineView === 'cycles'));
       setSnapshot(next);
+      if (next.screen.drawn) setTab('terminal');
       if (next.status === 'waiting_input') {
         setTab('terminal');
         setStatus('Esperando entrada');
@@ -411,6 +462,24 @@ export function App() {
               <button onClick={reset} disabled={disabled || running}>
                 Reset
               </button>
+              <select
+                className="example-select"
+                aria-label="Cargar ejemplo"
+                value=""
+                disabled={disabled || running}
+                onChange={(event) => {
+                  const file = event.target.value;
+                  event.target.value = '';
+                  if (file) void loadExample(file);
+                }}
+              >
+                <option value="">Ejemplos…</option>
+                {EXAMPLES.map((example) => (
+                  <option key={example.file} value={example.file}>
+                    {example.label}
+                  </option>
+                ))}
+              </select>
               <span className="muted small">
                 {source.length} caracteres
               </span>
@@ -663,7 +732,27 @@ export function App() {
               <h2>Terminal</h2>
               <span className="hint">{snapshot?.screen.drawn ? 'gráficos' : 'texto'}</span>
             </div>
-            <pre className="terminal-output">{snapshot?.terminal || 'Sin salida todavía.'}</pre>
+            {(!snapshot?.screen.drawn || (snapshot?.terminal ?? '').trim().length > 0) && (
+              <pre className="terminal-output">
+                {snapshot?.terminal || 'Sin salida todavía.'}
+              </pre>
+            )}
+            {snapshot?.screen.drawn && (
+              <div
+                className={`terminal-graphics ${
+                  (snapshot.terminal ?? '').trim().length === 0 ? 'graphics-only' : ''
+                }`}
+              >
+                <span className="hint">Pantalla gráfica 50×50</span>
+                <canvas
+                  ref={screenCanvasRef}
+                  className="pixel-canvas"
+                  width={50}
+                  height={50}
+                  aria-label="Pantalla gráfica de la terminal"
+                />
+              </div>
+            )}
             {snapshot?.status === 'waiting_input' && (
               <form
                 className="terminal-input"

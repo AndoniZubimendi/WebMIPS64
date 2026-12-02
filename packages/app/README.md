@@ -17,6 +17,8 @@ Primera versión navegable:
 - vista compacta de pipeline y de ciclos por instrucción, con RAW/WAW/WAR,
   BTS y BMS;
 - terminal de texto con entrada por teclado;
+- terminal gráfica 50×50 en canvas, probada con el ejemplo `tux.s`;
+- selector de ejemplos incluidos en `public/examples/`;
 - layout mobile-first con bottom navigation;
 - ajuste de líneas para leer comentarios largos en celular;
 - altura adaptada a `visualViewport` y safe areas.
@@ -57,8 +59,8 @@ npm run preview    # preview del build en 0.0.0.0:4173
 
 ## Próximos pasos
 
-- Terminal gráfica 50×50.
 - Máquina del tiempo y bitácora de eventos.
 - Layout de escritorio con dos o tres columnas.
 - PWA y precache.
 - Pruebas E2E en dispositivos.
+- Modo de concentración / ocultar E/S (ver `docs/BACKLOG.md`).

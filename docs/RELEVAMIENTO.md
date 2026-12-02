@@ -890,7 +890,8 @@ El plan se puso en marcha:
 - ejecución por lotes con cancelación y lotes adaptados a móvil;
 - primera app mobile-first en `packages/app/` con editor CodeMirror 6 (cargado
   en un chunk aparte), ensamblado, ejecución/paso/detención, código con
-  breakpoints, registros, memoria, ciclos, pipeline y estadísticas;
+  breakpoints, registros, memoria, ciclos, pipeline, estadísticas y terminal
+  gráfica 50×50;
 - tests de Vitest y comandos `npm run golden:check`, `npm test`,
   `npm run dev` y `npm run build:app`;
 - licencia AGPL-3.0 y atribuciones en `NOTICE`.

@@ -300,6 +300,17 @@ button.link {
   border-top: 1px solid var(--border);
 }
 
+.example-select {
+  min-height: 38px;
+  max-width: 150px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--fg);
+  font-size: 12px;
+}
+
 .errors {
   max-height: 34%;
   overflow: auto;
@@ -726,6 +737,39 @@ button.link {
   font-family: var(--mono);
   font-size: 13px;
   line-height: 1.45;
+}
+
+.terminal-graphics {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  border-top: 1px solid #44403c;
+}
+
+.terminal-graphics.graphics-only {
+  flex: 1;
+  justify-content: center;
+  border-top: 0;
+}
+
+.terminal-graphics.graphics-only .pixel-canvas {
+  width: min(70vw, 300px);
+}
+
+.terminal-graphics .hint {
+  color: #a8a29e;
+}
+
+.pixel-canvas {
+  width: min(52vw, 200px);
+  height: auto;
+  aspect-ratio: 1;
+  background: #fff;
+  border: 1px solid #57534e;
+  border-radius: 4px;
+  image-rendering: pixelated;
 }
 
 .terminal-input {
