@@ -13,6 +13,16 @@
   --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
   --sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --radius: 14px;
+  --cm-comment: #6b7280;
+  --cm-label: #7c3aed;
+  --cm-directive: #b45309;
+  --cm-opcode: #1d4ed8;
+  --cm-number: #047857;
+  --cm-string: #be123c;
+  --cm-register: #0e7490;
+  --cm-identifier: #374151;
+  --cm-active: rgba(97, 161, 70, 0.08);
+  --cm-selection: rgba(97, 161, 70, 0.22);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -28,6 +38,16 @@
     --primary-dark: #61a146;
     --danger: #f87171;
     --warn: #fbbf24;
+    --cm-comment: #9ca3af;
+    --cm-label: #c4b5fd;
+    --cm-directive: #fbbf24;
+    --cm-opcode: #93c5fd;
+    --cm-number: #6ee7b7;
+    --cm-string: #fda4af;
+    --cm-register: #67e8f9;
+    --cm-identifier: #d6d3d1;
+    --cm-active: rgba(130, 189, 105, 0.08);
+    --cm-selection: rgba(130, 189, 105, 0.25);
   }
 }
 
@@ -234,27 +254,26 @@ button.link {
   font-size: 11px;
 }
 
-.editor {
+.cm-host {
   flex: 1;
-  width: 100%;
   min-height: 0;
-  padding: 12px;
-  border: 0;
-  resize: none;
-  outline: none;
-  background: var(--panel);
-  color: var(--fg);
-  font-size: 16px;
-  line-height: 1.45;
-  tab-size: 4;
-  white-space: pre;
-  overflow: auto;
+  overflow: hidden;
 }
 
-.editor.wrap {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+.editor-loading {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.cm-host .cm-editor {
+  height: 100%;
+}
+
+.cm-host .cm-scroller {
+  overscroll-behavior: contain;
 }
 
 .chip {
@@ -438,10 +457,6 @@ button.link {
 @media (min-width: 900px) {
   .content {
     padding: 16px;
-  }
-
-  .editor {
-    font-size: 13px;
   }
 
   .appbar {

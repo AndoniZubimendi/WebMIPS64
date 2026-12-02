@@ -11,8 +11,8 @@ Simulador educativo de MIPS64 para navegador, basado en el motor de
 - **Paridad 91/91** contra el oráculo de QtMips64.
 - **67/67 instrucciones** y **14/14 directivas** cubiertas por el corpus.
 - **Worker, protocolo y cliente** listos para la UI.
-- **Primera app mobile-first** en `packages/app/`: editor, ensamblar,
-  ejecutar/paso/detener, registros y terminal.
+- **Primera app mobile-first** en `packages/app/`: editor CodeMirror 6,
+  ensamblar, ejecutar/paso/detener, registros y terminal.
 - **Soporte móvil** definido como requisito de primera clase.
 
 Documentación:

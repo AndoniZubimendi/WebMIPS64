@@ -1,0 +1,61 @@
+# @webmips64/app
+
+Aplicación web mobile-first de WebMIPS64. React + Vite + TypeScript, con el
+motor en un Web Worker.
+
+## Estado
+
+Primera versión navegable:
+
+- editor CodeMirror 6 con resaltado MIPS64, números de línea y diagnóstico del
+  ensamblador;
+- ensamblar, paso, multi-paso, ejecutar y detener;
+- barra de estado con ciclos, instrucciones y PC;
+- registros enteros y de punto flotante;
+- terminal de texto con entrada por teclado;
+- layout mobile-first con bottom navigation;
+- ajuste de líneas para leer comentarios largos en celular;
+- altura adaptada a `visualViewport` y safe areas.
+
+## Arquitectura
+
+```text
+App.tsx
+ ├── CodeEditor.tsx   CodeMirror cargado en un chunk aparte
+ ├── sim/client.ts    EngineClient + worker
+ └── sim/worker.ts    createEngineHost + Engine
+```
+
+El worker es la única fuente de verdad. La UI envía comandos, recibe snapshots
+livianos y actualiza la vista sin bloquear el hilo principal.
+
+## Bundle actual
+
+| Artefacto | Tamaño | Gzip |
+|---|---:|---:|
+| JS del shell | 234 KB | 73,5 KB |
+| Chunk del editor | 404 KB | 131,5 KB |
+| Worker | 62 KB | ~20 KB |
+| CSS | 6,6 KB | 2,2 KB |
+
+El editor se carga con `import()` después del shell. El total ronda los
+205 KB gzip, dentro del presupuesto de gama media.
+
+## Comandos
+
+Desde la raíz de `webmips/`:
+
+```sh
+npm run dev        # Vite en 0.0.0.0:5173
+npm run build:app  # build de producción
+npm run preview    # preview del build en 0.0.0.0:4173
+```
+
+## Próximos pasos
+
+- Memoria y estadísticas.
+- Vista de código con breakpoints.
+- Ciclos y pipeline compactos.
+- Máquina del tiempo y eventos.
+- Layout de escritorio con dos o tres columnas.
+- PWA y precache.

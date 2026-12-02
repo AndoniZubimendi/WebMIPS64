@@ -1,10 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_CONFIG, messageText, registerName } from '@webmips64/core';
 import type { AsmError, Message } from '@webmips64/core';
 import type { SnapshotView } from '@webmips64/core/view';
 import { DEFAULT_PROGRAM } from './lib/defaultProgram';
 import { createSimClient } from './sim/client';
 import type { EngineClient } from '@webmips64/core/client';
+
+const CodeEditor = lazy(() =>
+  import('./components/CodeEditor').then((module) => ({ default: module.CodeEditor })),
+);
 
 type Tab = 'editor' | 'regs' | 'terminal';
 
@@ -273,17 +277,15 @@ export function App() {
                 Ajustar líneas
               </button>
             </div>
-            <textarea
-              className={`editor mono ${wrapLines ? 'wrap' : ''}`}
-              value={source}
-              onChange={(event) => setSource(event.target.value)}
-              readOnly={running}
-              spellCheck={false}
-              autoCapitalize="off"
-              autoCorrect="off"
-              wrap={wrapLines ? 'soft' : 'off'}
-              aria-label="Código ensamblador MIPS64"
-            />
+            <Suspense fallback={<div className="editor-loading">Cargando editor…</div>}>
+              <CodeEditor
+                value={source}
+                onChange={setSource}
+                readOnly={running}
+                wrap={wrapLines}
+                errors={errors}
+              />
+            </Suspense>
             <div className="editor-actions">
               <button className="primary" onClick={assemble} disabled={disabled || running}>
                 Ensamblar
