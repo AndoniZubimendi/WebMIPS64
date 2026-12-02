@@ -11,7 +11,9 @@ Primera versión navegable:
   ensamblador;
 - ensamblar, paso, multi-paso, ejecutar y detener;
 - barra de estado con ciclos, instrucciones y PC;
-- registros enteros y de punto flotante;
+- pestaña **Máquina** con Registros, Memoria y Estadísticas;
+- memoria de datos con filtro “solo escritas” y valores hexadecimales;
+- estadísticas de ciclos, instrucciones, CPI, atascos y accesos a memoria;
 - terminal de texto con entrada por teclado;
 - layout mobile-first con bottom navigation;
 - ajuste de líneas para leer comentarios largos en celular;

@@ -10,9 +10,13 @@ const CodeEditor = lazy(() =>
   import('./components/CodeEditor').then((module) => ({ default: module.CodeEditor })),
 );
 
-type Tab = 'editor' | 'regs' | 'terminal';
+type Tab = 'editor' | 'machine' | 'terminal';
+type MachineView = 'regs' | 'memory' | 'stats';
 
-const LITE = { includeData: false, includeHistory: false } as const;
+const snapshotOptions = (withData: boolean) => ({
+  includeData: withData,
+  includeHistory: false,
+});
 const BATCH = 5_000;
 
 function errorText(error: unknown): string {
@@ -31,11 +35,22 @@ function pcHex(pc: number | undefined): string {
   return `0x${(pc ?? 0).toString(16).padStart(8, '0')}`;
 }
 
+function Stat({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className="stat-card">
+      <span className="stat-label">{label}</span>
+      <span className="stat-value mono">{value}</span>
+    </div>
+  );
+}
+
 export function App() {
   const [source, setSource] = useState(DEFAULT_PROGRAM);
   const [snapshot, setSnapshot] = useState<SnapshotView | null>(null);
   const [errors, setErrors] = useState<AsmError[] | null>(null);
   const [tab, setTab] = useState<Tab>('editor');
+  const [machineView, setMachineView] = useState<MachineView>('regs');
+  const [onlyWritten, setOnlyWritten] = useState(true);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [running, setRunning] = useState(false);
@@ -64,10 +79,10 @@ export function App() {
     };
   }, []);
 
-  const refresh = useCallback(async (): Promise<SnapshotView> => {
+  const refresh = useCallback(async (withData = false): Promise<SnapshotView> => {
     const client = clientRef.current;
     if (!client) throw new Error('El motor no está listo.');
-    const next = await client.call('snapshot', LITE);
+    const next = await client.call('snapshot', snapshotOptions(withData));
     setSnapshot(next);
     if (next.status === 'waiting_input') setTab('terminal');
     return next;
@@ -89,7 +104,7 @@ export function App() {
           setReady(true);
           return;
         }
-        const next = await client.call('snapshot', LITE);
+        const next = await client.call('snapshot', snapshotOptions(false));
         if (!active) return;
         setSnapshot(next);
         setStatus('Listo');
@@ -122,14 +137,14 @@ export function App() {
         setStatus('Error de ensamblado');
         return;
       }
-      await refresh();
+      await refresh(machineView === 'memory');
       setStatus('Ensamblado');
     } catch (error) {
       setStatus(errorText(error));
     } finally {
       setBusy(false);
     }
-  }, [busy, running, refresh, source]);
+  }, [busy, machineView, running, refresh, source]);
 
   const stepOnce = useCallback(async () => {
     const client = clientRef.current;
@@ -137,14 +152,14 @@ export function App() {
     setBusy(true);
     try {
       const result = await client.call('step');
-      const next = await refresh();
+      const next = await refresh(machineView === 'memory');
       setStatus(statusLabel(next, result.messages));
     } catch (error) {
       setStatus(errorText(error));
     } finally {
       setBusy(false);
     }
-  }, [busy, running, refresh]);
+  }, [busy, machineView, running, refresh]);
 
   const stepMulti = useCallback(async () => {
     const client = clientRef.current;
@@ -152,14 +167,14 @@ export function App() {
     setBusy(true);
     try {
       const result = await client.call('stepN', 5);
-      const next = await refresh();
+      const next = await refresh(machineView === 'memory');
       setStatus(statusLabel(next, result.messages));
     } catch (error) {
       setStatus(errorText(error));
     } finally {
       setBusy(false);
     }
-  }, [busy, running, refresh]);
+  }, [busy, machineView, running, refresh]);
 
   const runEngine = useCallback(async () => {
     const client = clientRef.current;
@@ -172,7 +187,7 @@ export function App() {
         batch: BATCH,
         shouldStop: () => stopRef.current,
       });
-      const next = await client.call('snapshot', LITE);
+      const next = await client.call('snapshot', snapshotOptions(machineView === 'memory'));
       setSnapshot(next);
       if (next.status === 'waiting_input') {
         setTab('terminal');
@@ -191,7 +206,7 @@ export function App() {
     } finally {
       setRunning(false);
     }
-  }, [busy, running]);
+  }, [busy, machineView, running]);
 
   const stop = useCallback(() => {
     stopRef.current = true;
@@ -204,7 +219,7 @@ export function App() {
     setBusy(true);
     try {
       await client.call('reset', false);
-      await refresh();
+      await refresh(machineView === 'memory');
       setErrors(null);
       setStatus('Reset');
     } catch (error) {
@@ -212,7 +227,7 @@ export function App() {
     } finally {
       setBusy(false);
     }
-  }, [busy, running, refresh]);
+  }, [busy, machineView, running, refresh]);
 
   const sendInput = useCallback(async () => {
     const client = clientRef.current;
@@ -232,7 +247,15 @@ export function App() {
     }
   }, [busy, input, runEngine]);
 
+  useEffect(() => {
+    if (tab !== 'machine' || machineView !== 'memory') return;
+    void refresh(true).catch((error) => setStatus(errorText(error)));
+  }, [tab, machineView, refresh]);
+
   const disabled = !ready || busy;
+  const memoryRows = (snapshot?.data ?? []).filter(
+    (word) => !onlyWritten || word.written || word.label || word.text,
+  );
 
   return (
     <div className="app">
@@ -312,28 +335,122 @@ export function App() {
           </section>
         )}
 
-        {tab === 'regs' && (
-          <section className="panel scroll-panel">
-            <div className="panel-head">
-              <h2>Registros</h2>
-              <span className="hint">{snapshot?.regs.length ?? 0} enteros · {snapshot?.fregs.length ?? 0} FP</span>
-            </div>
-            <div className="reg-grid">
-              {(snapshot?.regs ?? []).map((reg, index) => (
-                <div className="reg-row" key={`r${index}`}>
-                  <span className="reg-name">{registerName(index, false)}</span>
-                  <span className={`reg-value mono source-${reg.source}`}>{reg.value}</span>
-                </div>
+        {tab === 'machine' && (
+          <section className="panel machine-panel">
+            <div className="segmented" role="tablist" aria-label="Máquina">
+              {(
+                [
+                  ['regs', 'Registros'],
+                  ['memory', 'Memoria'],
+                  ['stats', 'Estadísticas'],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  role="tab"
+                  aria-selected={machineView === id}
+                  className={machineView === id ? 'active' : ''}
+                  onClick={() => setMachineView(id)}
+                >
+                  {label}
+                </button>
               ))}
             </div>
-            <h3 className="section-title">Punto flotante</h3>
-            <div className="reg-grid">
-              {(snapshot?.fregs ?? []).map((reg, index) => (
-                <div className="reg-row" key={`f${index}`}>
-                  <span className="reg-name">f{index}</span>
-                  <span className={`reg-value mono source-${reg.source}`}>{reg.bits}</span>
-                </div>
-              ))}
+
+            <div className="machine-body">
+              {machineView === 'regs' && (
+                <>
+                  <h3 className="section-title">Registros enteros</h3>
+                  <div className="reg-grid">
+                    {(snapshot?.regs ?? []).map((reg, index) => (
+                      <div className="reg-row" key={`r${index}`}>
+                        <span className="reg-name">{registerName(index, false)}</span>
+                        <span className={`reg-value mono source-${reg.source}`}>{reg.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <h3 className="section-title">Punto flotante</h3>
+                  <div className="reg-grid">
+                    {(snapshot?.fregs ?? []).map((reg, index) => (
+                      <div className="reg-row" key={`f${index}`}>
+                        <span className="reg-name">f{index}</span>
+                        <span className={`reg-value mono source-${reg.source}`}>{reg.bits}</span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {machineView === 'memory' && (
+                <>
+                  <div className="memory-toolbar">
+                    <label className="check">
+                      <input
+                        type="checkbox"
+                        checked={onlyWritten}
+                        onChange={(event) => setOnlyWritten(event.target.checked)}
+                      />
+                      Solo escritas
+                    </label>
+                    <span className="hint">{memoryRows.length} palabras</span>
+                  </div>
+                  {memoryRows.length === 0 ? (
+                    <div className="empty-state">No hay palabras escritas todavía.</div>
+                  ) : (
+                    <div className="mem-list">
+                      {memoryRows.map((word) => (
+                        <div className="mem-row" key={word.addr}>
+                          <span className="mono mem-addr">
+                            0x{word.addr.toString(16).padStart(4, '0')}
+                          </span>
+                          <span className="mono mem-val">{word.value}</span>
+                          <span className="mem-text">
+                            {word.text || (word.label ? `${word.label}:` : '')}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+
+              {machineView === 'stats' && (
+                <>
+                  <h3 className="section-title">Ejecución</h3>
+                  <div className="stats-grid">
+                    <Stat label="Ciclos" value={snapshot?.cycles ?? 0} />
+                    <Stat label="Instrucciones" value={snapshot?.instructions ?? 0} />
+                    <Stat
+                      label="CPI"
+                      value={
+                        snapshot && snapshot.instructions > 0
+                          ? snapshot.stats.cpi.toFixed(3)
+                          : '—'
+                      }
+                    />
+                    <Stat label="PC" value={pcHex(snapshot?.pc)} />
+                  </div>
+                  <h3 className="section-title">Atascos</h3>
+                  <div className="stats-grid">
+                    <Stat label="RAW" value={snapshot?.stats.rawStalls ?? 0} />
+                    <Stat label="WAW" value={snapshot?.stats.wawStalls ?? 0} />
+                    <Stat label="WAR" value={snapshot?.stats.warStalls ?? 0} />
+                    <Stat label="Estructurales" value={snapshot?.stats.structuralStalls ?? 0} />
+                    <Stat label="Branch taken" value={snapshot?.stats.branchTakenStalls ?? 0} />
+                    <Stat
+                      label="Mispredicción"
+                      value={snapshot?.stats.branchMispredictionStalls ?? 0}
+                    />
+                  </div>
+                  <h3 className="section-title">Memoria y accesos</h3>
+                  <div className="stats-grid">
+                    <Stat label="Loads" value={snapshot?.stats.loads ?? 0} />
+                    <Stat label="Stores" value={snapshot?.stats.stores ?? 0} />
+                    <Stat label="Código" value={`${snapshot?.stats.codeSize ?? 0} B`} />
+                    <Stat label="Datos" value={`${snapshot?.stats.dataSize ?? 0} B`} />
+                  </div>
+                </>
+              )}
             </div>
           </section>
         )}
@@ -379,7 +496,7 @@ export function App() {
         {(
           [
             ['editor', 'Editor'],
-            ['regs', 'Registros'],
+            ['machine', 'Máquina'],
             ['terminal', 'Terminal'],
           ] as const
         ).map(([id, label]) => (
