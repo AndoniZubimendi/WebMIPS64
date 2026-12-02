@@ -10,7 +10,13 @@ interface StatusBarProps {
 export function StatusBar({ snapshot, status, onFocusTerminal }: StatusBarProps) {
   return (
     <div className="statusline">
-      <span className={`status-pill ${snapshot?.status ?? 'idle'}`}>{status}</span>
+      <span
+        className={`status-pill ${snapshot?.status ?? 'idle'}`}
+        role="status"
+        aria-live="polite"
+      >
+        {status}
+      </span>
       <span>{snapshot?.cycles ?? 0} ciclos</span>
       <span>{snapshot?.instructions ?? 0} instr.</span>
       <span className="mono">{pcHex(snapshot?.pc)}</span>

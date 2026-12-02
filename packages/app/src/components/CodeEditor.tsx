@@ -5,7 +5,7 @@ import { indentWithTab } from '@codemirror/commands';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { type Diagnostic, lintGutter, setDiagnostics } from '@codemirror/lint';
 import { Compartment, EditorState, type Extension } from '@codemirror/state';
-import { EditorView, keymap } from '@codemirror/view';
+import { EditorView, keymap, ViewPlugin } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import type { AsmError } from '@webmips64/core';
 import { basicSetup } from 'codemirror';
@@ -91,6 +91,15 @@ function readOnlyExtensions(readOnly: boolean): Extension {
   return readOnly ? [EditorState.readOnly.of(true), EditorView.editable.of(false)] : [];
 }
 
+const focusScroller = ViewPlugin.fromClass(
+  class {
+    constructor(view: EditorView) {
+      view.scrollDOM.tabIndex = 0;
+      view.scrollDOM.setAttribute('aria-label', 'Área de desplazamiento del editor');
+    }
+  },
+);
+
 export function CodeEditor({
   value,
   onChange,
@@ -119,11 +128,13 @@ export function CodeEditor({
         syntaxHighlighting(highlight),
         lintGutter(),
         editorTheme,
+        focusScroller,
         EditorState.tabSize.of(4),
         keymap.of([indentWithTab]),
         readOnlyCompartment.of(readOnlyExtensions(readOnly)),
         wrapCompartment.of(wrap ? EditorView.lineWrapping : []),
         EditorView.contentAttributes.of({
+          'aria-label': 'Editor de código MIPS64',
           spellcheck: 'false',
           autocapitalize: 'off',
           autocorrect: 'off',

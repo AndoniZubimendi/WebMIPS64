@@ -107,7 +107,7 @@ export function TerminalPanel({ snapshot, onSendInput }: TerminalPanelProps) {
       </div>
 
       {(!snapshot?.screen.drawn || terminal.trim().length > 0 || textCleared) && (
-        <pre className="terminal-output" ref={outputRef}>
+        <pre className="terminal-output" ref={outputRef} role="log" aria-live="polite">
           {textCleared ? '' : terminal || 'Sin salida todavía.'}
         </pre>
       )}

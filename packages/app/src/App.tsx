@@ -6,6 +6,7 @@ import { SettingsDialog } from './components/SettingsDialog';
 import { StatusBar } from './components/StatusBar';
 import { Timeline } from './components/Timeline';
 import { Workspace } from './components/Workspace';
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { useSettings } from './hooks/useSettings';
 import { useSimulation } from './hooks/useSimulation';
@@ -131,6 +132,17 @@ export function App() {
       window.removeEventListener('resize', update);
     };
   }, []);
+
+  useKeyboardShortcuts({
+    enabled: !settingsOpen,
+    running,
+    onStep: stepOnce,
+    onStepMulti: stepMulti,
+    onRun: runEngine,
+    onStop: stop,
+    onStepBack: stepBack,
+    onStepForward: stepForward,
+  });
 
   // Recordar el último programa editado/abierto entre sesiones.
   useEffect(() => {

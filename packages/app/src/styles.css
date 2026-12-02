@@ -5,15 +5,24 @@
   --panel: #fafaf9;
   --border: #d6d3d1;
   --fg: #1c1917;
-  --muted: #78716c;
+  --muted: #57534e;
   --primary: #61a146;
   --primary-dark: #4c8435;
+  --primary-text: #3f6f2b;
+  --primary-button: #3f6f2b;
+  --primary-button-hover: #2f5a1f;
   --danger: #dc2626;
   --warn: #b45309;
+  --ok-bg: #dcfce7;
+  --ok-fg: #166534;
+  --warn-bg: #fef3c7;
+  --warn-fg: #92400e;
+  --danger-bg: #fef2f2;
+  --danger-fg: #991b1b;
   --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --radius: 14px;
-  --cm-comment: #6b7280;
+  --cm-comment: #4b5563;
   --cm-label: #7c3aed;
   --cm-directive: #b45309;
   --cm-opcode: #1d4ed8;
@@ -36,8 +45,17 @@
     --muted: #a8a29e;
     --primary: #82bd69;
     --primary-dark: #61a146;
+    --primary-text: #82bd69;
+    --primary-button: #4c8435;
+    --primary-button-hover: #3f6f2b;
     --danger: #f87171;
     --warn: #fbbf24;
+    --ok-bg: #052e16;
+    --ok-fg: #bbf7d0;
+    --warn-bg: #451a03;
+    --warn-fg: #fde68a;
+    --danger-bg: #450a0a;
+    --danger-fg: #fecaca;
     --cm-comment: #9ca3af;
     --cm-label: #c4b5fd;
     --cm-directive: #fbbf24;
@@ -62,8 +80,17 @@
   --muted: #a8a29e;
   --primary: #82bd69;
   --primary-dark: #61a146;
+  --primary-text: #82bd69;
+  --primary-button: #4c8435;
+  --primary-button-hover: #3f6f2b;
   --danger: #f87171;
   --warn: #fbbf24;
+  --ok-bg: #052e16;
+  --ok-fg: #bbf7d0;
+  --warn-bg: #451a03;
+  --warn-fg: #fde68a;
+  --danger-bg: #450a0a;
+  --danger-fg: #fecaca;
   --cm-comment: #9ca3af;
   --cm-label: #c4b5fd;
   --cm-directive: #fbbf24;
@@ -132,15 +159,20 @@ button:disabled {
   cursor: default;
 }
 
+:where(button, input, select, textarea, a, [role="tab"]):focus-visible {
+  outline: 2px solid var(--primary-text);
+  outline-offset: 2px;
+}
+
 button.primary {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--primary-button);
+  border-color: var(--primary-button);
   color: #fff;
 }
 
 button.primary:hover:not(:disabled) {
-  background: var(--primary-dark);
-  border-color: var(--primary-dark);
+  background: var(--primary-button-hover);
+  border-color: var(--primary-button-hover);
 }
 
 button.danger {
@@ -154,7 +186,7 @@ button.link {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--primary);
+  color: var(--primary-text);
   text-decoration: underline;
   font-weight: 600;
 }
@@ -191,7 +223,7 @@ button.link {
 }
 
 .brand span {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .toolbar {
@@ -229,18 +261,18 @@ button.link {
 }
 
 .status-pill.halted {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--danger-bg);
+  color: var(--danger-fg);
 }
 
 .status-pill.waiting_input {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--warn-bg);
+  color: var(--warn-fg);
 }
 
 .status-pill.ok {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--ok-bg);
+  color: var(--ok-fg);
 }
 
 .timeline {
@@ -264,7 +296,7 @@ button.link {
 .timeline input[type="range"] {
   flex: 1;
   min-width: 0;
-  accent-color: var(--primary);
+  accent-color: var(--primary-text);
 }
 
 .timeline .hint {
@@ -358,7 +390,7 @@ button.link {
 
 .viewbar-group button.active {
   background: var(--bg-2);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .content.desktop .editor-panel,
@@ -441,8 +473,8 @@ button.link {
 }
 
 .chip.active {
-  border-color: var(--primary);
-  color: var(--primary);
+  border-color: var(--primary-text);
+  color: var(--primary-text);
   background: transparent;
 }
 
@@ -499,8 +531,8 @@ button.link {
   overflow: auto;
   padding: 8px 12px;
   border-top: 1px solid var(--border);
-  background: #fef2f2;
-  color: #991b1b;
+  background: var(--danger-bg);
+  color: var(--danger-fg);
   font-size: 12px;
 }
 
@@ -540,7 +572,7 @@ button.link {
 }
 
 .code-row.pc {
-  border-left-color: var(--primary);
+  border-left-color: var(--primary-text);
   background: rgba(97, 161, 70, 0.14);
 }
 
@@ -617,7 +649,7 @@ button.link {
 
 .events-filter button.active {
   background: var(--bg-2);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .event-list {
@@ -858,7 +890,7 @@ button.link {
 
 .segmented button.active {
   background: var(--bg-2);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .machine-body {
@@ -888,7 +920,7 @@ button.link {
 .check input {
   width: 16px;
   height: 16px;
-  accent-color: var(--primary);
+  accent-color: var(--primary-text);
 }
 
 .mem-list {
@@ -1159,7 +1191,7 @@ button.link {
 
 .bottom-nav button.active {
   background: var(--bg-2);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .pwa-toast {
@@ -1303,7 +1335,7 @@ button.link {
   flex: 0 0 auto;
   width: 18px;
   height: 18px;
-  accent-color: var(--primary);
+  accent-color: var(--primary-text);
 }
 
 .settings-grid {
@@ -1335,8 +1367,8 @@ button.link {
   margin: 0;
   padding: 8px 16px;
   border-top: 1px solid var(--border);
-  background: #fef2f2;
-  color: #991b1b;
+  background: var(--danger-bg);
+  color: var(--danger-fg);
   font-size: 12px;
 }
 
@@ -1416,5 +1448,39 @@ button.link {
   .segmented button {
     padding: 4px 2px;
     font-size: 11px;
+  }
+}
+
+@media (pointer: coarse) {
+  .toolbar button,
+  .editor-actions button,
+  .editor-actions .example-select,
+  .segmented button,
+  .events-filter button,
+  .terminal-input button,
+  .terminal-input input,
+  .settings-actions button,
+  .settings-field input,
+  .settings-field select,
+  .settings-close,
+  .pwa-toast button,
+  .timeline button,
+  .timeline input[type="range"] {
+    min-height: 44px;
+  }
+
+  .chip {
+    min-height: 40px;
+  }
+
+  .code-bp {
+    position: relative;
+    min-height: 28px;
+  }
+
+  .code-bp::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
   }
 }

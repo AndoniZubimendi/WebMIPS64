@@ -1,6 +1,7 @@
 import type { Config } from '@webmips64/core';
 import { CONFIG_LIMITS } from '@webmips64/core';
 import type { Dispatch, SetStateAction } from 'react';
+import { useEffect, useRef } from 'react';
 import type { AppSettings, ThemeMode } from '../lib/settings';
 import { recommendedSnapshotCap } from '../lib/settings';
 
@@ -27,6 +28,53 @@ export function SettingsDialog({
   onApply,
   onClose,
 }: SettingsDialogProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const focusables = () =>
+      Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.offsetParent !== null);
+
+    const first = focusables()[0];
+    (first ?? dialog).focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+      const nodes = focusables();
+      if (nodes.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const firstNode = nodes[0];
+      const lastNode = nodes[nodes.length - 1];
+      if (document.activeElement === dialog) {
+        event.preventDefault();
+        (event.shiftKey ? lastNode : firstNode).focus();
+      } else if (event.shiftKey && document.activeElement === firstNode) {
+        event.preventDefault();
+        lastNode.focus();
+      } else if (!event.shiftKey && document.activeElement === lastNode) {
+        event.preventDefault();
+        firstNode.focus();
+      }
+    };
+
+    dialog.addEventListener('keydown', onKeyDown);
+    return () => {
+      dialog.removeEventListener('keydown', onKeyDown);
+      previousFocusRef.current?.focus();
+    };
+  }, []);
+
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: el backdrop solo cierra al hacer click fuera del diálogo.
     <div
@@ -40,6 +88,8 @@ export function SettingsDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-title"
+        ref={dialogRef}
+        tabIndex={-1}
       >
         <div className="settings-head">
           <h2 id="settings-title">Ajustes</h2>

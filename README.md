@@ -38,6 +38,8 @@ Se publica automáticamente desde `main` con GitHub Actions. El workflow CI
   separada y resaltado de la columna del ciclo actual.
 - **Terminal pulida**: limpieza de texto/gráficos (sin tocar la simulación),
   auto-scroll de salida y entrada móvil con borrado de carácter.
+- **Accesibilidad**: atajos F7/F8/F4/F5, foco visible, trampa de foco en
+  Ajustes, contraste revisado y pruebas con axe en claro/oscuro.
 - **Soporte móvil** definido como requisito de primera clase.
 - **Calidad**: tests unitarios/integración, paridad golden 91/91, E2E con
   Playwright, CI y lint/formato con Biome.
@@ -133,6 +135,29 @@ npm run preview
 - Instalación en Android/Chrome desde el menú del navegador.
 - En iOS/Safari: Compartir → Añadir a pantalla de inicio.
 - Probar offline con `npm run test:e2e:pwa` (build con base `/WebMIPS64/`).
+
+## Atajos de teclado
+
+| Tecla | Acción |
+|---|---|
+| `F7` | Paso |
+| `F8` | Multi-paso |
+| `F4` | Ejecutar |
+| `F5` | Detener |
+| `Shift+F7` | Ciclo anterior |
+| `Shift+F8` | Ciclo siguiente |
+| `Escape` | Cerrar Ajustes o detener la ejecución |
+
+En algunos teclados hay que usar `Fn` para las teclas de función.
+
+## Accesibilidad
+
+- Atajos de teclado en desktop.
+- Foco visible en controles.
+- Trampa de foco y restauración al cerrar Ajustes.
+- Contraste revisado en tema claro y oscuro.
+- Pruebas con axe (`e2e/a11y.spec.ts`), sin violaciones críticas/serias.
+- Objetivos táctiles ampliados en controles principales.
 
 ## Rendimiento
 

@@ -27,6 +27,8 @@ export function Timeline({
         type="button"
         className="link"
         aria-label="Ciclo anterior"
+        title="Ciclo anterior (Shift+F7)"
+        aria-keyshortcuts="Shift+F7"
         disabled={!canStepBack || busy || running}
         onClick={onStepBack}
       >
@@ -45,6 +47,8 @@ export function Timeline({
         type="button"
         className="link"
         aria-label="Ciclo siguiente"
+        title="Ciclo siguiente (Shift+F8)"
+        aria-keyshortcuts="Shift+F8"
         disabled={!canStepForward || busy || running}
         onClick={onStepForward}
       >
