@@ -1,0 +1,107 @@
+import type { SnapshotView } from '@webmips64/core/view';
+import { useEffect, useRef } from 'react';
+import { causeLabel, stageColor, textOnStage } from '../../lib/stages';
+import { CYCLE_CELL, type LayoutMode } from '../../lib/ui';
+
+interface CyclesViewProps {
+  snapshot: SnapshotView | null;
+  layout: LayoutMode;
+}
+
+export function CyclesView({ snapshot, layout }: CyclesViewProps) {
+  const cyclesRef = useRef<HTMLDivElement>(null);
+  const historyRows = (snapshot?.history ?? []).slice(-60);
+  const historyBase = historyRows.length
+    ? Math.min(...historyRows.map((entry) => entry.startCycle))
+    : 0;
+  const historyEnd = historyRows.length
+    ? Math.max(
+        ...historyRows.map((entry) => entry.startCycle + Math.max(0, entry.cells.length - 1)),
+      )
+    : 0;
+  const historyCols = Math.max(1, historyEnd - historyBase + 1);
+  const currentCycle = snapshot?.cycles ?? 0;
+  const showCurrent = currentCycle >= historyBase && currentCycle < historyBase + historyCols;
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-scrollear al final al cambiar de layout o historial.
+  useEffect(() => {
+    const element = cyclesRef.current;
+    if (element) element.scrollLeft = element.scrollWidth;
+  }, [layout, historyRows.length]);
+
+  return (
+    <>
+      <div className="cycles-heading">
+        <h3 className="section-title">Ciclos</h3>
+        <span className="hint">
+          {currentCycle > 0 ? `Ciclo actual ${currentCycle} · ` : ''}
+          últimas {historyRows.length} instrucciones
+        </span>
+      </div>
+      {historyRows.length === 0 ? (
+        <div className="empty-state">Ejecutá el programa para ver la evolución de las etapas.</div>
+      ) : (
+        <div className="cycles-view" ref={cyclesRef}>
+          <div className="cycles-inner" style={{ width: 96 + historyCols * CYCLE_CELL }}>
+            {showCurrent && (
+              <span
+                className="cycles-current-band"
+                style={{
+                  left: 96 + (currentCycle - historyBase) * CYCLE_CELL,
+                  width: CYCLE_CELL,
+                }}
+                aria-hidden="true"
+              />
+            )}
+            <div className="cycles-header">
+              <div className="cycles-corner">Instrucción</div>
+              <div className="cycles-header-track" style={{ width: historyCols * CYCLE_CELL }}>
+                {Array.from({ length: historyCols }, (_, i) => (
+                  <span
+                    key={i}
+                    className="cycle-head"
+                    style={{ left: i * CYCLE_CELL, width: CYCLE_CELL }}
+                  >
+                    {historyBase + i + 1}
+                  </span>
+                ))}
+              </div>
+            </div>
+            {historyRows.map((entry, index) => (
+              <div className="cycles-row" key={`${entry.addr}-${entry.startCycle}-${index}`}>
+                <div className="cycles-label">
+                  <span className="mono" title={entry.mnemonic}>
+                    {entry.mnemonic || `0x${entry.addr.toString(16)}`}
+                  </span>
+                </div>
+                <div className="cycles-track" style={{ width: historyCols * CYCLE_CELL }}>
+                  {entry.cells.map((cell, cellIndex) => {
+                    if (!cell.stage) return null;
+                    const color = stageColor(cell.stage);
+                    return (
+                      <span
+                        key={cellIndex}
+                        className={`cycle-cell ${cell.cause ? 'cause' : ''}`}
+                        style={{
+                          left: (entry.startCycle - historyBase + cellIndex) * CYCLE_CELL + 1,
+                          width: CYCLE_CELL - 2,
+                          backgroundColor: color,
+                          color: textOnStage(color),
+                        }}
+                        title={`Ciclo ${entry.startCycle + cellIndex + 1}: ${cell.stage}${
+                          cell.cause ? ` (${cell.cause})` : ''
+                        }`}
+                      >
+                        {cell.cause ? causeLabel(cell.cause) : cell.stage}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

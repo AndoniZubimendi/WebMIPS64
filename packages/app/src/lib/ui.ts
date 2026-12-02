@@ -3,7 +3,7 @@ import { messageText } from '@webmips64/core';
 import type { SnapshotView } from '@webmips64/core/view';
 
 export type Tab = 'editor' | 'code' | 'machine' | 'events' | 'terminal';
-export type MachineView = 'regs' | 'memory' | 'cycles' | 'stats';
+export type MachineView = 'cycles' | 'regs' | 'memory' | 'pipeline' | 'stats';
 export type EventFilter = 'all' | 'stalls' | 'errors';
 export type LeftView = 'editor' | 'code';
 export type SideView = 'terminal' | 'events';

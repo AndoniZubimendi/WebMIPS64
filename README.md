@@ -34,6 +34,8 @@ Se publica automáticamente desde `main` con GitHub Actions. El workflow CI
   offline.
 - **Máquina del tiempo optimizada**: snapshots copy-on-write, registros
   compactos y perfil conservador según `navigator.deviceMemory`/núcleos.
+- **Ciclos como vista principal** de la máquina, con pipeline en una pestaña
+  separada y resaltado de la columna del ciclo actual.
 - **Soporte móvil** definido como requisito de primera clase.
 - **Calidad**: tests unitarios/integración, paridad golden 91/91, E2E con
   Playwright, CI y lint/formato con Biome.

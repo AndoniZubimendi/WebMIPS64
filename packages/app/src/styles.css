@@ -687,6 +687,26 @@ button.link {
   overflow-x: auto;
 }
 
+.pipeline-heading,
+.cycles-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 12px 4px;
+}
+
+.pipeline-heading .section-title,
+.cycles-heading .section-title {
+  margin: 0;
+}
+
+.pipeline-heading .hint,
+.cycles-heading .hint {
+  text-align: right;
+}
+
 .pipeline-svg {
   display: block;
   width: 100%;
@@ -703,6 +723,18 @@ button.link {
 
 .cycles-inner {
   min-width: max-content;
+  position: relative;
+}
+
+.cycles-current-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(97, 161, 70, 0.1);
+  border-left: 1px solid var(--primary);
+  border-right: 1px solid var(--primary);
+  pointer-events: none;
+  z-index: 3;
 }
 
 .cycles-header,
@@ -798,6 +830,7 @@ button.link {
   font-size: 9px;
   font-weight: 700;
   text-align: center;
+  z-index: 2;
 }
 
 .cycle-cell.cause {
@@ -1346,5 +1379,10 @@ button.link {
 
   .statusline span:nth-child(3) {
     display: none;
+  }
+
+  .segmented button {
+    padding: 4px 2px;
+    font-size: 11px;
   }
 }

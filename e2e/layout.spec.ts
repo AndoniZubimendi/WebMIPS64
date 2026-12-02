@@ -22,6 +22,10 @@ test('respeta el layout de cada viewport', async ({ page }, testInfo) => {
 
     await clickView(page, 'Máquina');
     await expect(page.locator('.machine-panel')).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Ciclos', exact: true })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
 
     await clickView(page, 'Terminal');
     await expect(page.locator('.terminal-panel')).toBeVisible();
@@ -43,6 +47,10 @@ test('respeta el layout de cada viewport', async ({ page }, testInfo) => {
   await expect(editor).toBeVisible();
   await expect(machine).toBeVisible();
   await expect(side).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Ciclos', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
 
   const editorBox = await editor.boundingBox();
   const machineBox = await machine.boundingBox();
