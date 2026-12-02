@@ -1032,6 +1032,38 @@ button.link {
   color: #a8a29e;
 }
 
+.terminal-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  border-bottom: 1px solid #44403c;
+}
+
+.terminal-panel .chip {
+  border-color: #57534e;
+  color: #d6d3d1;
+  background: transparent;
+}
+
+.terminal-panel .chip:hover:not(:disabled) {
+  background: #292524;
+}
+
+.terminal-erase {
+  min-width: 40px;
+  padding: 0 8px;
+  font-size: 16px;
+}
+
+.terminal-cleared-hint {
+  margin: 0;
+  padding: 8px 12px;
+  color: #a8a29e;
+  font-size: 11px;
+}
+
 .terminal-output {
   flex: 1;
   min-height: 0;

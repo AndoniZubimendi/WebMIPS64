@@ -8,20 +8,34 @@ interface TerminalPanelProps {
 
 export function TerminalPanel({ snapshot, onSendInput }: TerminalPanelProps) {
   const [input, setInput] = useState('');
+  const [textCleared, setTextCleared] = useState(false);
+  const [graphicsCleared, setGraphicsCleared] = useState(false);
   const screenCanvasRef = useRef<HTMLCanvasElement>(null);
   const terminalInputRef = useRef<HTMLInputElement>(null);
+  const outputRef = useRef<HTMLPreElement>(null);
+  const textAtClearRef = useRef('');
+  const graphicsAtClearRef = useRef('');
+
+  const terminal = snapshot?.terminal ?? '';
+  const screen = snapshot?.screen;
+  const pixels = screen?.pixels ?? '';
+  const width = screen?.width ?? 50;
+  const height = screen?.height ?? 50;
 
   useEffect(() => {
     const canvas = screenCanvasRef.current;
-    const screen = snapshot?.screen;
-    if (!canvas || !screen?.pixels) return;
-    const width = screen.width || 50;
-    const height = screen.height || 50;
-    canvas.width = width;
-    canvas.height = height;
+    if (!canvas) return;
     const context = canvas.getContext('2d');
     if (!context) return;
-    const binary = atob(screen.pixels);
+    canvas.width = width;
+    canvas.height = height;
+    if (graphicsCleared) {
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, width, height);
+      return;
+    }
+    if (!pixels) return;
+    const binary = atob(pixels);
     const image = context.createImageData(width, height);
     for (let i = 0; i < width * height; i++) {
       image.data[i * 4] = binary.charCodeAt(i * 3);
@@ -30,17 +44,43 @@ export function TerminalPanel({ snapshot, onSendInput }: TerminalPanelProps) {
       image.data[i * 4 + 3] = 255;
     }
     context.putImageData(image, 0, 0);
-  }, [snapshot?.screen]);
+  }, [graphicsCleared, height, pixels, width]);
 
   useEffect(() => {
     if (snapshot?.status !== 'waiting_input') return;
     terminalInputRef.current?.focus();
   }, [snapshot?.status]);
 
+  useEffect(() => {
+    if (!textCleared) return;
+    if (terminal !== textAtClearRef.current) setTextCleared(false);
+  }, [terminal, textCleared]);
+
+  useEffect(() => {
+    if (!graphicsCleared) return;
+    if (pixels !== graphicsAtClearRef.current) setGraphicsCleared(false);
+  }, [graphicsCleared, pixels]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: seguir el final de la salida.
+  useEffect(() => {
+    const element = outputRef.current;
+    if (element) element.scrollTop = element.scrollHeight;
+  }, [terminal]);
+
   const submit = async () => {
     if (!input) return;
     const accepted = await onSendInput(input);
     if (accepted) setInput('');
+  };
+
+  const clearText = () => {
+    textAtClearRef.current = terminal;
+    setTextCleared(true);
+  };
+
+  const clearGraphics = () => {
+    graphicsAtClearRef.current = pixels;
+    setGraphicsCleared(true);
   };
 
   return (
@@ -49,8 +89,32 @@ export function TerminalPanel({ snapshot, onSendInput }: TerminalPanelProps) {
         <h2>Terminal</h2>
         <span className="hint">{snapshot?.screen.drawn ? 'gráficos' : 'texto'}</span>
       </div>
-      {(!snapshot?.screen.drawn || (snapshot?.terminal ?? '').trim().length > 0) && (
-        <pre className="terminal-output">{snapshot?.terminal || 'Sin salida todavía.'}</pre>
+
+      <div className="terminal-toolbar">
+        <button type="button" className="chip" onClick={clearText} disabled={!terminal}>
+          Limpiar texto
+        </button>
+        <button
+          type="button"
+          className="chip"
+          onClick={clearGraphics}
+          disabled={!snapshot?.screen.drawn}
+        >
+          Limpiar gráficos
+        </button>
+        {textCleared && <span className="hint">Vista de texto limpia</span>}
+        {graphicsCleared && <span className="hint">Vista gráfica limpia</span>}
+      </div>
+
+      {(!snapshot?.screen.drawn || terminal.trim().length > 0 || textCleared) && (
+        <pre className="terminal-output" ref={outputRef}>
+          {textCleared ? '' : terminal || 'Sin salida todavía.'}
+        </pre>
+      )}
+      {textCleared && (
+        <p className="terminal-cleared-hint">
+          Esto solo limpia la vista; la máquina conserva su salida.
+        </p>
       )}
       {snapshot?.screen.drawn && (
         <div
@@ -86,9 +150,22 @@ export function TerminalPanel({ snapshot, onSendInput }: TerminalPanelProps) {
             onChange={(event) => setInput(event.target.value)}
             maxLength={snapshot.inputKind === 'char' ? 1 : 64}
             inputMode={snapshot.inputKind === 'char' ? 'text' : 'decimal'}
+            enterKeyHint="send"
+            autoComplete="off"
+            spellCheck={false}
             autoCapitalize="off"
             autoCorrect="off"
           />
+          <button
+            type="button"
+            className="terminal-erase"
+            onClick={() => setInput((value) => value.slice(0, -1))}
+            disabled={!input}
+            aria-label="Borrar último carácter"
+            title="Borrar último carácter"
+          >
+            ⌫
+          </button>
           <button className="primary" type="submit" disabled={!input}>
             Enviar
           </button>
