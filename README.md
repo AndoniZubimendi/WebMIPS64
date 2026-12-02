@@ -11,8 +11,9 @@ Simulador educativo de MIPS64 para navegador, basado en el motor de
 - **Paridad 91/91** contra el oráculo de QtMips64.
 - **67/67 instrucciones** y **14/14 directivas** cubiertas por el corpus.
 - **Worker, protocolo y cliente** listos para la UI.
+- **Primera app mobile-first** en `packages/app/`: editor, ensamblar,
+  ejecutar/paso/detener, registros y terminal.
 - **Soporte móvil** definido como requisito de primera clase.
-- Todavía no hay aplicación web.
 
 Documentación:
 
@@ -28,6 +29,7 @@ Documentación:
 ```text
 webmips/
 ├── packages/core/        motor TypeScript (ensamblador, pipeline, memoria, E/S)
+├── packages/app/         app React/Vite mobile-first
 ├── tools/
 │   ├── oracle/           oráculo C++ sobre QtMips64/src/core
 │   └── generate-golden.py generador de trazas
@@ -51,9 +53,17 @@ npm run oracle:build
 npm run golden
 npm run golden:check
 
-# Tests del core (incluye la comparación contra el oráculo)
+# Tests y tipos
 npm test
 npm run typecheck
+npm run typecheck:app
+
+# App de desarrollo (escucha en 0.0.0.0:5173)
+npm run dev
+
+# Build de producción y preview local (0.0.0.0:4173)
+npm run build:app
+npm run preview
 ```
 
 ## Estrategia
@@ -61,8 +71,8 @@ npm run typecheck
 1. Reutilizar el motor TypeScript de `tsmips64` como base.
 2. Usar el core C++ de QtMips64 como oráculo de comportamiento.
 3. Portar el motor a TypeScript hasta que produzca las mismas trazas.
-4. Construir una interfaz nueva con React, TypeScript, Vite, Tailwind y
-   CodeMirror 6, inspirada en Vonsim.
+4. Construir una interfaz nueva con React, TypeScript y Vite, mobile-first,
+   inspirada en Vonsim. CSS propio al inicio y CodeMirror 6 para el editor.
 5. Desplegar como aplicación estática/PWA, sin backend.
 
 ## Licencia
