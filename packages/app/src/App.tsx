@@ -1,6 +1,7 @@
 import { type ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { AppHeader } from './components/AppHeader';
 import { MobileNav } from './components/MobileNav';
+import { PwaUpdatePrompt } from './components/PwaUpdatePrompt';
 import { SettingsDialog } from './components/SettingsDialog';
 import { StatusBar } from './components/StatusBar';
 import { Timeline } from './components/Timeline';
@@ -328,6 +329,8 @@ export function App() {
           onClose={closeSettings}
         />
       )}
+
+      {import.meta.env.PROD && <PwaUpdatePrompt />}
     </div>
   );
 }

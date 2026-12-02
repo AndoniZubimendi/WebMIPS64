@@ -29,6 +29,9 @@ Se publica automáticamente desde `main` con GitHub Actions. El workflow CI
   arquitectura, latencias, memorias, multi-paso, snapshots, tema y fuente.
 - **Archivos y compartir**: abrir `.s`/`.asm`, guardar/descargar, drag & drop,
   recordar el último programa y compartir por URL (hash), sin backend.
+- **PWA/offline**: manifest instalable, service worker con precache del shell,
+  worker, CSS, iconos y ejemplos, aviso de actualización y funcionamiento
+  offline.
 - **Soporte móvil** definido como requisito de primera clase.
 - **Calidad**: tests unitarios/integración, paridad golden 91/91, E2E con
   Playwright, CI y lint/formato con Biome.
@@ -62,6 +65,7 @@ WebMIPS64/
 ├── .github/workflows/    CI y deploy a GitHub Pages
 ├── biome.json            lint y formato
 ├── playwright.config.ts  configuración E2E
+├── playwright.pwa.config.ts configuración E2E PWA/offline
 └── docs/                 relevamiento y documentación de diseño
 ```
 
@@ -92,6 +96,7 @@ npm run check
 # E2E (instalar Chromium una vez si hace falta)
 npx playwright install chromium
 npm run test:e2e
+npm run test:e2e:pwa   # build + preview + service worker/offline
 
 # App de desarrollo (escucha en 0.0.0.0:5173)
 npm run dev
@@ -109,6 +114,15 @@ npm run preview
 4. Construir una interfaz nueva con React, TypeScript y Vite, mobile-first,
    inspirada en Vonsim. CSS propio al inicio y CodeMirror 6 para el editor.
 5. Desplegar como aplicación estática/PWA, sin backend.
+
+## PWA
+
+- Manifest y service worker generados con `vite-plugin-pwa`.
+- Precache del shell, worker, CSS, iconos y ejemplos.
+- Aviso de disponibilidad offline y de nueva versión.
+- Instalación en Android/Chrome desde el menú del navegador.
+- En iOS/Safari: Compartir → Añadir a pantalla de inicio.
+- Probar offline con `npm run test:e2e:pwa` (build con base `/WebMIPS64/`).
 
 ## Licencia
 

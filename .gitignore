@@ -18,6 +18,7 @@ dist-ssr/
 .vite/
 coverage/
 playwright-report/
+playwright-report-pwa/
 test-results/
 blob-report/
 .lighthouseci/

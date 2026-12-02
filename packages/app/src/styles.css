@@ -1097,6 +1097,49 @@ button.link {
   color: var(--primary);
 }
 
+.pwa-toast {
+  position: fixed;
+  z-index: 90;
+  left: 12px;
+  right: 12px;
+  bottom: calc(70px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--fg);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  font-size: 12px;
+}
+
+.pwa-toast span {
+  flex: 1;
+  min-width: 0;
+}
+
+.pwa-close {
+  width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+}
+
+@media (min-width: 900px) {
+  .pwa-toast {
+    left: auto;
+    right: 16px;
+    bottom: 16px;
+    max-width: 380px;
+  }
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
