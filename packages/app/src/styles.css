@@ -199,6 +199,9 @@ button.link {
   max-width: 1680px;
   margin: 0 auto;
   width: 100%;
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
+  padding-left: env(safe-area-inset-left);
   overflow: hidden;
 }
 
@@ -233,6 +236,15 @@ button.link {
   justify-content: flex-end;
   gap: 4px;
   flex-wrap: wrap;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  min-width: 36px;
+  padding: 0;
 }
 
 .statusline {
@@ -1434,12 +1446,25 @@ button.link {
 }
 
 @media (max-width: 420px) {
+  .appbar {
+    gap: 4px;
+  }
+
   .brand {
     font-size: 16px;
   }
 
+  .toolbar {
+    gap: 2px;
+  }
+
   .toolbar button {
     padding: 6px 8px;
+  }
+
+  .icon-button {
+    width: 32px;
+    min-width: 32px;
   }
 
   .statusline span:nth-child(3) {

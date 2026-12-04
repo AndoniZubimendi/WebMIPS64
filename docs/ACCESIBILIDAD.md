@@ -16,7 +16,9 @@ el procedimiento reproducible para que la revisión no dependa de memoria.
 
 El criterio es no tener violaciones `critical` ni `serious` de WCAG 2.0/2.1 A y
 AA. Las regiones con scroll (máquina, ciclos y pipeline) son accesibles con
-teclado y tienen nombre accesible.
+teclado y tienen nombre accesible. El control de pantalla completa tiene nombre
+accesible y estado (`aria-pressed`), y se oculta si el navegador no expone la
+Fullscreen API.
 
 ## Revisión con lector de pantalla
 
@@ -39,6 +41,8 @@ teclado y tienen nombre accesible.
    ciclo sea comprensible.
 9. Abrí **Ajustes**: el foco debe quedar dentro del modal, `Escape` debe cerrarlo
    y el foco debe volver al botón que lo abrió.
+10. Probá el botón de pantalla completa y verificá que se pueda salir con
+    `Escape` o con el mismo botón.
 
 ### Android (TalkBack + Chrome)
 

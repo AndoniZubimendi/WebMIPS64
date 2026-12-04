@@ -75,6 +75,18 @@ del ciclo actual se resalta en verde. Los colores de las celdas indican la etapa
 - Tocá un evento para saltar al ciclo correspondiente si está dentro del
   historial de la máquina del tiempo.
 
+## Pantalla completa
+
+El botón **⛶** de la barra superior activa el modo pantalla completa cuando el
+navegador lo permite. En Android/Chrome oculta las barras del sistema para
+aprovechar toda la pantalla; en escritorio hace lo mismo que `F11`. Volvé a
+tocarlo (o usá `Esc`) para salir.
+
+En iPhone/iPad, Safari no permite pantalla completa para páginas web. La
+alternativa es instalar la PWA y abrirla desde la pantalla de inicio; se verá en
+modo standalone, sin la barra del navegador (aunque puede quedar visible la barra
+de estado de iOS).
+
 ## Máquina del tiempo
 
 La barra superior permite retroceder y avanzar por la ejecución:

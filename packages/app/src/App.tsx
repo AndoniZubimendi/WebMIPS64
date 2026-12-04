@@ -6,6 +6,7 @@ import { SettingsDialog } from './components/SettingsDialog';
 import { StatusBar } from './components/StatusBar';
 import { Timeline } from './components/Timeline';
 import { Workspace } from './components/Workspace';
+import { useFullscreen } from './hooks/useFullscreen';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { useSettings } from './hooks/useSettings';
@@ -61,6 +62,7 @@ export function App() {
   const wide = useMediaQuery('(min-width: 1200px)');
   const desktop = useMediaQuery('(min-width: 900px)');
   const layout: LayoutMode = wide ? 'wide' : desktop ? 'tablet' : 'mobile';
+  const fullscreen = useFullscreen();
 
   const focusTerminal = useCallback(() => {
     if (desktop) setSideView('terminal');
@@ -259,10 +261,13 @@ export function App() {
         disabled={disabled}
         running={running}
         stepCount={settings.stepCount}
+        fullscreenAvailable={fullscreen.supported}
+        fullscreenActive={fullscreen.active}
         onStep={stepOnce}
         onStepMulti={stepMulti}
         onRun={runEngine}
         onStop={stop}
+        onToggleFullscreen={() => void fullscreen.toggle()}
       />
 
       <StatusBar snapshot={snapshot} status={status} onFocusTerminal={focusTerminal} />

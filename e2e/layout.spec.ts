@@ -20,6 +20,9 @@ test('respeta el layout de cada viewport', async ({ page }, testInfo) => {
     await expect(page.locator('.editor-panel')).toBeVisible();
     await expect(page.locator('.machine-panel')).toHaveCount(0);
 
+    const appbarBox = await page.locator('.appbar').boundingBox();
+    expect(appbarBox?.height ?? 0).toBeLessThan(70);
+
     await clickView(page, 'Máquina');
     await expect(page.locator('.machine-panel')).toBeVisible();
     await expect(page.getByRole('tab', { name: 'Ciclos', exact: true })).toHaveAttribute(
