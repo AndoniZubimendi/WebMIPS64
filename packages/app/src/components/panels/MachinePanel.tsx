@@ -1,6 +1,7 @@
 // biome-ignore-all lint/a11y/noNoninteractiveTabindex: las regiones con scroll deben ser enfocables para poder desplazarlas con teclado.
 import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { useI18n } from '../../hooks/useI18n';
+import { currentPc } from '../../lib/currentCycle';
 import { collectUsedRegisters } from '../../lib/registers';
 import { type LayoutMode, type MachineView, pcHex, type RegisterTab } from '../../lib/ui';
 import { Stat } from '../Stat';
@@ -177,7 +178,7 @@ export function MachinePanel({
                 label="CPI"
                 value={snapshot && snapshot.instructions > 0 ? snapshot.stats.cpi.toFixed(3) : '—'}
               />
-              <Stat label="PC" value={pcHex(snapshot?.pc)} />
+              <Stat label="PC" value={pcHex(currentPc(snapshot))} />
             </div>
             <h3 className="section-title">{t('machine.stalls')}</h3>
             <div className="stats-grid">

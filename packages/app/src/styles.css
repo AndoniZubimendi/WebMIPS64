@@ -495,8 +495,7 @@ button.link {
 }
 
 .cm-editor .cm-current-instruction {
-  background: var(--cm-current-bg);
-  box-shadow: inset 3px 0 0 var(--cm-current-color);
+  box-shadow: inset 4px 0 0 var(--cm-current-color);
 }
 
 .cm-host .cm-scroller {

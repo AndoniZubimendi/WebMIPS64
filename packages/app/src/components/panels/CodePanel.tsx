@@ -1,6 +1,7 @@
 import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { useEffect, useRef } from 'react';
 import { useI18n } from '../../hooks/useI18n';
+import { currentIfAddress } from '../../lib/currentCycle';
 
 interface CodePanelProps {
   program: ProgramView | null;
@@ -20,12 +21,13 @@ export function CodePanel({
   const { t } = useI18n();
   const listRef = useRef<HTMLDivElement>(null);
   const codeLines = (program?.code ?? []).filter((line) => line.used);
+  const currentIf = currentIfAddress(snapshot);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: re-scrollear cuando cambia el PC o se reensambla el programa.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-scrollear cuando cambia el IF del ciclo actual o se reensambla el programa.
   useEffect(() => {
     const row = listRef.current?.querySelector<HTMLElement>('.code-row.pc');
     row?.scrollIntoView({ block: 'center' });
-  }, [snapshot?.pc, program]);
+  }, [currentIf, program]);
 
   return (
     <section className="panel code-panel">
@@ -39,7 +41,7 @@ export function CodePanel({
         ) : (
           codeLines.map((line) => {
             const hasBreakpoint = snapshot?.breakpoints.includes(line.addr) ?? false;
-            const atPc = snapshot?.pc === line.addr;
+            const atPc = currentIf === line.addr;
             return (
               <div key={line.addr} className={`code-row ${atPc ? 'pc' : ''}`}>
                 <button

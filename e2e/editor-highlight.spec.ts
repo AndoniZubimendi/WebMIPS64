@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { gotoApp } from './helpers';
+import { gotoApp, showCode, showMachine } from './helpers';
 
 const SOURCE = `.text
     daddi r1, r0, 1
@@ -7,7 +7,7 @@ const SOURCE = `.text
     halt
 `;
 
-test('resalta todas las instrucciones del cauce con el color de su etapa', async ({ page }) => {
+test('resalta las instrucciones del ciclo actual con el color de su etapa', async ({ page }) => {
   await gotoApp(page);
   await page.locator('input[type=file]').setInputFiles({
     name: 'highlight.s',
@@ -19,6 +19,9 @@ test('resalta todas las instrucciones del cauce con el color de su etapa', async
   const highlighted = page.locator('.cm-current-instruction');
   const stage = (name: string) => page.locator(`.cm-current-instruction[data-stage="${name}"]`);
 
+  await expect(highlighted).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Paso', exact: true }).click();
   await expect(highlighted).toHaveCount(1);
   await expect(stage('IF')).toContainText('daddi r1');
   await expect(stage('IF')).toHaveAttribute('style', /--cm-current-color: #ffff00/);
@@ -50,4 +53,49 @@ test('resalta todas las instrucciones del cauce con el color de su etapa', async
   await expect(stage('WB')).toHaveAttribute('style', /--cm-current-color: #ff00ff/);
   await expect(stage('MEM')).toContainText('daddi r2');
   await expect(stage('EX')).toContainText('halt');
+});
+
+test('mantiene el editor alineado con la columna actual de ciclos', async ({ page }, testInfo) => {
+  await gotoApp(page);
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'highlight-align.s',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(SOURCE),
+  });
+  await expect(page.locator('.file-name')).toContainText('highlight-align.s');
+
+  await page.getByRole('button', { name: 'Paso', exact: true }).click();
+  await page.getByRole('button', { name: 'Paso', exact: true }).click();
+
+  const highlighted = page.locator('.cm-current-instruction');
+  const stage = (name: string) => page.locator(`.cm-current-instruction[data-stage="${name}"]`);
+
+  await expect(highlighted).toHaveCount(2);
+  await expect(stage('ID')).toContainText('daddi r1');
+  await expect(stage('IF')).toContainText('daddi r2');
+  await expect(highlighted.filter({ hasText: 'halt' })).toHaveCount(0);
+
+  await showMachine(page, testInfo);
+  await page.getByRole('tab', { name: 'Ciclos', exact: true }).click();
+
+  const row = (mnemonic: string) =>
+    page.locator('.cycles-row').filter({ hasText: mnemonic }).first();
+
+  await expect(page.locator('.cycles-row')).toHaveCount(2);
+  await expect(row('daddi r1').locator('.cycle-cell')).toHaveText(['IF', 'ID']);
+  await expect(row('daddi r2').locator('.cycle-cell')).toHaveText(['IF']);
+  await expect(row('halt')).toHaveCount(0);
+
+  await page.getByRole('tab', { name: 'Pipeline', exact: true }).click();
+  const pipelineTitles = await page.locator('.pipeline-svg title').allTextContents();
+  expect(pipelineTitles).toContain('ID: daddi r1, r0, 1 @ 0x0');
+  expect(pipelineTitles).toContain('IF: daddi r2, r0, 2 @ 0x4');
+  expect(pipelineTitles.some((title) => title.startsWith('EX: '))).toBe(false);
+
+  await expect(page.locator('.statusline .mono')).toHaveText('0x00000004');
+
+  await showCode(page);
+  const currentRow = page.locator('.code-row.pc');
+  await expect(currentRow).toContainText('daddi r2, r0, 2');
+  await expect(currentRow).not.toContainText('daddi r1');
 });

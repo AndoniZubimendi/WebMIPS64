@@ -131,7 +131,7 @@ const currentInstructionsField = StateField.define<DecorationSet>({
               class: 'cm-current-instruction',
               attributes: {
                 'data-stage': instruction.stage,
-                style: `--cm-current-color: ${instruction.color}; --cm-current-bg: ${instruction.color}24`,
+                style: `--cm-current-color: ${instruction.color}`,
               },
             }).range(instruction.from),
           ),
