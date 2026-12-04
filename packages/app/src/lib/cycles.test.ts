@@ -17,7 +17,7 @@ describe('cycleCellLabel', () => {
     expect(labels(entry)).toEqual(['IF', '', '', '', 'ID']);
   });
 
-  it('muestra los stalls de ID y deja ID en el ciclo de avance', () => {
+  it('muestra la causa en cada ciclo de atasco de ID', () => {
     const entry: HistEntryView = {
       addr: 8,
       mnemonic: 'mul.d',
@@ -31,14 +31,36 @@ describe('cycleCellLabel', () => {
         { stage: 'M0' },
       ],
     };
-    expect(labels(entry)).toEqual(['IF', 'WAR', 'WAR', 'WAR', 'ID', 'M0']);
+    expect(labels(entry)).toEqual(['IF', 'ID', 'WAR', 'WAR', 'WAR', 'M0']);
     expect(entry.cells.map((_, index) => cycleCellCause(entry, index))).toEqual([
       undefined,
-      'war',
-      'war',
-      'war',
       undefined,
+      'war',
+      'war',
+      'war',
       undefined,
     ]);
+  });
+
+  it('no cambia las etiquetas de ciclos pasados al conocer el ciclo siguiente', () => {
+    const stalled: HistEntryView = {
+      addr: 8,
+      mnemonic: 'mul.d',
+      startCycle: 2,
+      cells: [
+        { stage: 'IF' },
+        { stage: 'ID' },
+        { stage: 'ID', cause: 'war' },
+        { stage: 'ID', cause: 'war' },
+        { stage: 'ID', cause: 'war' },
+      ],
+    };
+    const before = labels(stalled);
+
+    stalled.cells.push({ stage: 'M0' });
+
+    expect(before).toEqual(['IF', 'ID', 'WAR', 'WAR', 'WAR']);
+    expect(labels(stalled).slice(0, before.length)).toEqual(before);
+    expect(labels(stalled).at(-1)).toBe('M0');
   });
 });

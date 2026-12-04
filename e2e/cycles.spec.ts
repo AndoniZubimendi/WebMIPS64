@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures';
 import { gotoApp, loadExample, runAndWaitForHalt, showMachine } from './helpers';
 
-test('no repite etapas y ordena los stalls de ID en ciclos', async ({ page }, testInfo) => {
+test('no repite etapas y muestra la causa en cada ciclo de atasco', async ({ page }, testInfo) => {
   await gotoApp(page);
   await loadExample(page, 'war');
   await runAndWaitForHalt(page);
@@ -24,10 +24,10 @@ test('no repite etapas y ordena los stalls de ID en ciclos', async ({ page }, te
 
   await expect(row('mul.d').locator('.cycle-cell')).toHaveText([
     'IF',
-    'WAR',
-    'WAR',
-    'WAR',
     'ID',
+    'WAR',
+    'WAR',
+    'WAR',
     'M0',
     'M1',
     'M2',
@@ -40,9 +40,36 @@ test('no repite etapas y ordena los stalls de ID en ciclos', async ({ page }, te
   ]);
 
   const mulCells = row('mul.d').locator('.cycle-cell');
-  await expect(mulCells.filter({ hasText: 'WAR' })).toHaveCount(3);
-  await expect(mulCells.nth(4)).toHaveText('ID');
-  await expect(mulCells.nth(4)).not.toHaveClass(/cause/);
+  const warCells = mulCells.filter({ hasText: 'WAR' });
+  await expect(warCells).toHaveCount(3);
+  expect(
+    await warCells.evaluateAll((elements) =>
+      elements.map((element) => element.classList.contains('cause')),
+    ),
+  ).toEqual([true, true, true]);
+  await expect(mulCells.nth(1)).toHaveText('ID');
+  await expect(mulCells.nth(1)).not.toHaveClass(/cause/);
+});
+
+test('no reetiqueta ciclos pasados al avanzar sobre un atasco', async ({ page }, testInfo) => {
+  await gotoApp(page);
+  await loadExample(page, 'war');
+  for (let step = 0; step < 7; step++) {
+    await page.getByRole('button', { name: 'Paso', exact: true }).click();
+  }
+  await showMachine(page, testInfo);
+  await page.getByRole('tab', { name: 'Ciclos', exact: true }).click();
+
+  const mulCells = page
+    .locator('.cycles-row')
+    .filter({ hasText: 'mul.d' })
+    .first()
+    .locator('.cycle-cell');
+
+  await expect(mulCells).toHaveText(['IF', 'ID', 'WAR', 'WAR', 'WAR']);
+
+  await page.getByRole('button', { name: 'Paso', exact: true }).click();
+  await expect(mulCells).toHaveText(['IF', 'ID', 'WAR', 'WAR', 'WAR', 'M0']);
 });
 
 test('no muestra instrucciones que todavía no entraron al cauce', async ({ page }, testInfo) => {
