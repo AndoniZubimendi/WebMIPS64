@@ -1,4 +1,4 @@
-@layer theme, components, utilities;
+@layer theme, base, components, utilities;
 
 /* Tailwind se incorpora sin preflight para no alterar los estilos existentes
    durante la migración gradual. Los componentes se migran de a uno. */
@@ -139,88 +139,90 @@
   color-scheme: light;
 }
 
-* {
-  box-sizing: border-box;
-}
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
 
-html,
-body,
-#root {
-  height: 100%;
-  margin: 0;
-}
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
 
-body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--sans);
-  font-size: 14px;
-  -webkit-tap-highlight-color: transparent;
-  overscroll-behavior-y: contain;
-  overflow: hidden;
-}
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--sans);
+    font-size: 14px;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+    overflow: hidden;
+  }
 
-button,
-input,
-textarea {
-  font: inherit;
-  color: inherit;
-}
+  button,
+  input,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
 
-button {
-  min-height: 38px;
-  padding: 6px 12px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--panel);
-  font-weight: 600;
-  font-size: 13px;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease;
-}
+  button {
+    min-height: 38px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--panel);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease;
+  }
 
-button:hover:not(:disabled) {
-  background: var(--bg-2);
-}
+  button:hover:not(:disabled) {
+    background: var(--bg-2);
+  }
 
-button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
+  button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
 
-:where(button, input, select, textarea, a, [role="tab"], [tabindex]):focus-visible {
-  outline: 2px solid var(--primary-text);
-  outline-offset: 2px;
-}
+  :where(button, input, select, textarea, a, [role="tab"], [tabindex]):focus-visible {
+    outline: 2px solid var(--primary-text);
+    outline-offset: 2px;
+  }
 
-button.primary {
-  background: var(--primary-button);
-  border-color: var(--primary-button);
-  color: #fff;
-}
+  button.primary {
+    background: var(--primary-button);
+    border-color: var(--primary-button);
+    color: #fff;
+  }
 
-button.primary:hover:not(:disabled) {
-  background: var(--primary-button-hover);
-  border-color: var(--primary-button-hover);
-}
+  button.primary:hover:not(:disabled) {
+    background: var(--primary-button-hover);
+    border-color: var(--primary-button-hover);
+  }
 
-button.danger {
-  color: var(--danger);
-  border-color: var(--border);
-  background: transparent;
-}
+  button.danger {
+    color: var(--danger);
+    border-color: var(--border);
+    background: transparent;
+  }
 
-button.link {
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--primary-text);
-  text-decoration: underline;
-  font-weight: 600;
+  button.link {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--primary-text);
+    text-decoration: underline;
+    font-weight: 600;
+  }
 }
 
 .app {
@@ -361,62 +363,6 @@ button.link {
 .panel-resize-handle[data-resize-handle-state="drag"],
 .panel-resize-handle[data-resize-handle-state="hover"] {
   background: var(--border);
-}
-
-.desktop-viewbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.viewbar-group {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  margin: 0;
-  min-inline-size: 0;
-  padding: 3px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--panel);
-}
-
-.viewbar-group:last-child {
-  margin-left: auto;
-}
-
-.viewbar-output {
-  margin-left: auto;
-}
-
-.viewbar-settings {
-  min-height: 34px;
-  padding: 4px 12px;
-  font-size: 12px;
-}
-
-.viewbar-label {
-  padding: 0 6px;
-  color: var(--muted);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.viewbar-group button {
-  min-height: 28px;
-  padding: 3px 10px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  border-radius: 7px;
-  font-size: 12px;
-}
-
-.viewbar-group button.active {
-  background: var(--bg-2);
-  color: var(--primary-text);
 }
 
 .panel {
@@ -1233,30 +1179,6 @@ button.link {
   text-decoration: underline;
 }
 
-.bottom-nav {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 2px;
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-  background: var(--panel);
-  border-top: 1px solid var(--border);
-}
-
-.bottom-nav button {
-  min-height: 44px;
-  padding: 4px 1px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  border-radius: 10px;
-  font-size: 11px;
-}
-
-.bottom-nav button.active {
-  background: var(--bg-2);
-  color: var(--primary-text);
-}
-
 .pwa-toast {
   position: fixed;
   z-index: 90;
@@ -1521,15 +1443,6 @@ button.link {
   .appbar {
     padding: 10px 16px;
   }
-
-  .bottom-nav {
-    max-width: 520px;
-    margin: 0 auto;
-    width: 100%;
-    border: 1px solid var(--border);
-    border-bottom: 0;
-    border-radius: var(--radius) var(--radius) 0 0;
-  }
 }
 
 @media (max-width: 420px) {
@@ -1678,16 +1591,6 @@ button.link {
     top: 2px;
     height: 16px;
     font-size: 8px;
-  }
-
-  .bottom-nav {
-    padding: 2px 4px calc(2px + env(safe-area-inset-bottom));
-  }
-
-  .bottom-nav button {
-    min-height: 34px;
-    padding: 2px 1px;
-    font-size: 10px;
   }
 
   .editor-actions {

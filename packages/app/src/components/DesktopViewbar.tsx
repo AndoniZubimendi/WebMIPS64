@@ -9,6 +9,12 @@ interface DesktopViewbarProps {
   onOpenSettings: () => void;
 }
 
+function viewButtonClass(active: boolean): string {
+  return `min-h-7 rounded-[7px] border-0 px-2.5 py-[3px] text-xs font-semibold hover:bg-surface-muted ${
+    active ? 'bg-surface-muted text-brand-text' : 'bg-transparent text-ink-muted'
+  }`;
+}
+
 export function DesktopViewbar({
   leftView,
   sideView,
@@ -19,12 +25,21 @@ export function DesktopViewbar({
   const { t } = useI18n();
 
   return (
-    <div className="desktop-viewbar" role="toolbar" aria-label={t('viewbar.viewsAria')}>
-      <fieldset className="viewbar-group viewbar-program" aria-label={t('viewbar.programAria')}>
-        <span className="viewbar-label">{t('viewbar.program')}</span>
+    <div
+      className="desktop-viewbar flex min-w-0 items-center gap-2"
+      role="toolbar"
+      aria-label={t('viewbar.viewsAria')}
+    >
+      <fieldset
+        className="viewbar-group viewbar-program m-0 flex min-w-0 items-center gap-0.5 rounded-[10px] border border-line bg-surface p-[3px]"
+        aria-label={t('viewbar.programAria')}
+      >
+        <span className="viewbar-label px-1.5 text-[10px] uppercase tracking-[0.06em] text-ink-muted">
+          {t('viewbar.program')}
+        </span>
         <button
           type="button"
-          className={leftView === 'editor' ? 'active' : ''}
+          className={viewButtonClass(leftView === 'editor')}
           aria-pressed={leftView === 'editor'}
           onClick={() => onChangeLeftView('editor')}
         >
@@ -32,18 +47,23 @@ export function DesktopViewbar({
         </button>
         <button
           type="button"
-          className={leftView === 'code' ? 'active' : ''}
+          className={viewButtonClass(leftView === 'code')}
           aria-pressed={leftView === 'code'}
           onClick={() => onChangeLeftView('code')}
         >
           {t('nav.code')}
         </button>
       </fieldset>
-      <fieldset className="viewbar-group viewbar-output" aria-label={t('viewbar.outputAria')}>
-        <span className="viewbar-label">{t('viewbar.output')}</span>
+      <fieldset
+        className="viewbar-group viewbar-output ml-auto m-0 flex min-w-0 items-center gap-0.5 rounded-[10px] border border-line bg-surface p-[3px]"
+        aria-label={t('viewbar.outputAria')}
+      >
+        <span className="viewbar-label px-1.5 text-[10px] uppercase tracking-[0.06em] text-ink-muted">
+          {t('viewbar.output')}
+        </span>
         <button
           type="button"
-          className={sideView === 'terminal' ? 'active' : ''}
+          className={viewButtonClass(sideView === 'terminal')}
           aria-pressed={sideView === 'terminal'}
           onClick={() => onChangeSideView('terminal')}
         >
@@ -51,7 +71,7 @@ export function DesktopViewbar({
         </button>
         <button
           type="button"
-          className={sideView === 'events' ? 'active' : ''}
+          className={viewButtonClass(sideView === 'events')}
           aria-pressed={sideView === 'events'}
           onClick={() => onChangeSideView('events')}
         >
@@ -60,7 +80,7 @@ export function DesktopViewbar({
       </fieldset>
       <button
         type="button"
-        className="viewbar-settings"
+        className="viewbar-settings min-h-[34px] px-3 py-1 text-xs"
         aria-label={t('viewbar.settings')}
         title={t('viewbar.settings')}
         onClick={onOpenSettings}

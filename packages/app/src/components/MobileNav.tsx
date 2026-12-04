@@ -16,16 +16,25 @@ interface MobileNavProps {
   onOpenSettings: () => void;
 }
 
+function navButtonClass(active: boolean): string {
+  return `min-h-11 rounded-[10px] border-0 px-px py-1 text-[11px] font-semibold hover:bg-surface-muted short-landscape:min-h-[34px] short-landscape:px-px short-landscape:py-0.5 short-landscape:text-[10px] ${
+    active ? 'bg-surface-muted text-brand-text' : 'bg-transparent text-ink-muted'
+  }`;
+}
+
 export function MobileNav({ tab, settingsOpen, onChangeTab, onOpenSettings }: MobileNavProps) {
   const { t } = useI18n();
 
   return (
-    <nav className="bottom-nav" aria-label={t('nav.views')}>
+    <nav
+      className="bottom-nav grid grid-cols-6 gap-0.5 border-t border-line bg-surface px-2 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] min-[900px]:mx-auto min-[900px]:w-full min-[900px]:max-w-[520px] min-[900px]:rounded-t-[var(--radius)] min-[900px]:border min-[900px]:border-b-0 short-landscape:px-1 short-landscape:pt-0.5 short-landscape:pb-[calc(2px+env(safe-area-inset-bottom))]"
+      aria-label={t('nav.views')}
+    >
       {TABS.map(([id, labelKey]) => (
         <button
           type="button"
           key={id}
-          className={tab === id ? 'active' : ''}
+          className={navButtonClass(tab === id)}
           aria-current={tab === id ? 'page' : undefined}
           onClick={() => onChangeTab(id)}
         >
@@ -34,7 +43,7 @@ export function MobileNav({ tab, settingsOpen, onChangeTab, onOpenSettings }: Mo
       ))}
       <button
         type="button"
-        className={settingsOpen ? 'active' : ''}
+        className={navButtonClass(settingsOpen)}
         aria-haspopup="dialog"
         onClick={onOpenSettings}
       >
