@@ -12,6 +12,12 @@ interface StatusBarProps {
   onToggleFullscreen: () => void;
 }
 
+const STATUS_TONES: Record<string, string> = {
+  halted: 'bg-danger-bg text-danger-fg',
+  waiting_input: 'bg-warning-bg text-warning-fg',
+  ok: 'bg-ok-bg text-ok-fg',
+};
+
 export function StatusBar({
   snapshot,
   status,
@@ -21,19 +27,22 @@ export function StatusBar({
   onToggleFullscreen,
 }: StatusBarProps) {
   const { t } = useI18n();
+  const statusTone = STATUS_TONES[snapshot?.status ?? ''] ?? '';
 
   return (
-    <div className="statusline">
+    <div className="statusline flex shrink-0 items-center gap-2.5 overflow-hidden whitespace-nowrap border-b border-line bg-canvas px-2.5 py-1.5 text-xs text-ink-muted min-[900px]:px-4 short-landscape:gap-1.5 short-landscape:px-2 short-landscape:py-0.5 short-landscape:text-[10px]">
       <span
-        className={`status-pill ${snapshot?.status ?? 'idle'}`}
+        className={`status-pill max-w-[42vw] truncate rounded-full bg-surface-muted px-[9px] py-0.5 font-bold text-ink short-landscape:px-1.5 short-landscape:py-px ${statusTone}`}
         role="status"
         aria-live="polite"
       >
         {status}
       </span>
       <span>{t('status.cycles', { count: snapshot?.cycles ?? 0 })}</span>
-      <span>{t('status.instructions', { count: snapshot?.instructions ?? 0 })}</span>
-      <span className="mono">{pcHex(currentPc(snapshot))}</span>
+      <span className="max-[420px]:hidden short-landscape:hidden">
+        {t('status.instructions', { count: snapshot?.instructions ?? 0 })}
+      </span>
+      <span className="mono font-mono short-landscape:hidden">{pcHex(currentPc(snapshot))}</span>
       {snapshot?.status === 'waiting_input' && (
         <button type="button" className="link" onClick={onFocusTerminal}>
           {t('status.goToTerminal')}

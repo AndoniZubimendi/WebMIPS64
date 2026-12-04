@@ -16,11 +16,19 @@
   --color-brand-dark: var(--primary-dark);
   --color-brand-text: var(--primary-text);
   --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-fg: var(--danger-fg);
   --color-warning: var(--warn);
+  --color-warning-bg: var(--warn-bg);
+  --color-warning-fg: var(--warn-fg);
+  --color-ok-bg: var(--ok-bg);
+  --color-ok-fg: var(--ok-fg);
   --font-sans: var(--sans);
   --font-mono: var(--mono);
   --radius-panel: var(--radius);
 }
+
+@custom-variant short-landscape (@media (max-height: 520px) and (orientation: landscape));
 
 :root {
   color-scheme: light;
@@ -271,41 +279,6 @@ button.link {
   padding: 0;
 }
 
-.statusline {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 10px;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--muted);
-  font-size: 12px;
-  white-space: nowrap;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-.status-pill {
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--bg-2);
-  color: var(--fg);
-  font-weight: 700;
-  max-width: 42vw;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.status-pill.halted {
-  background: var(--danger-bg);
-  color: var(--danger-fg);
-}
-
-.status-pill.waiting_input {
-  background: var(--warn-bg);
-  color: var(--warn-fg);
-}
-
 .status-fullscreen {
   flex: 0 0 auto;
   width: 32px;
@@ -314,21 +287,6 @@ button.link {
   min-height: 30px;
   margin-left: auto;
   padding: 0;
-}
-
-.status-pill.ok {
-  background: var(--ok-bg);
-  color: var(--ok-fg);
-}
-
-.timeline {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 10px 4px;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg);
-  flex-shrink: 0;
 }
 
 .timeline button {
@@ -343,11 +301,6 @@ button.link {
   flex: 1;
   min-width: 0;
   accent-color: var(--primary-text);
-}
-
-.timeline .hint {
-  white-space: nowrap;
-  font-size: 10px;
 }
 
 .content {
@@ -1569,10 +1522,6 @@ button.link {
     padding: 10px 16px;
   }
 
-  .statusline {
-    padding: 6px 16px;
-  }
-
   .bottom-nav {
     max-width: 520px;
     margin: 0 auto;
@@ -1603,10 +1552,6 @@ button.link {
   .icon-button {
     width: 32px;
     min-width: 32px;
-  }
-
-  .statusline span:nth-child(3) {
-    display: none;
   }
 
   .segmented button {
@@ -1665,36 +1610,12 @@ button.link {
     font-size: 12px;
   }
 
-  .statusline {
-    gap: 6px;
-    padding: 2px 8px;
-    font-size: 10px;
-  }
-
-  .status-pill {
-    padding: 1px 6px;
-  }
-
-  .statusline span:nth-child(3),
-  .statusline span:nth-child(4) {
-    display: none;
-  }
-
-  .timeline {
-    gap: 4px;
-    padding: 0 8px 2px;
-  }
-
   .timeline button {
     min-height: 26px;
   }
 
   .timeline input[type="range"] {
     min-height: 22px;
-  }
-
-  .timeline .hint {
-    font-size: 9px;
   }
 
   .content {

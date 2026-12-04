@@ -25,7 +25,7 @@ export function Timeline({
   const { t } = useI18n();
 
   return (
-    <div className="timeline">
+    <div className="timeline flex shrink-0 items-center gap-1.5 border-b border-line bg-canvas px-2.5 pt-0.5 pb-1 short-landscape:gap-1 short-landscape:px-2 short-landscape:pt-0 short-landscape:pb-0.5">
       <button
         type="button"
         className="link"
@@ -57,7 +57,7 @@ export function Timeline({
       >
         ▶
       </button>
-      <span className="hint">
+      <span className="whitespace-nowrap text-[10px] text-ink-muted short-landscape:text-[9px]">
         {timeTravel
           ? t('timeline.cycle', { cycle: timeTravel.cycle, total: timeTravel.lastCycle })
           : t('timeline.noHistory')}
