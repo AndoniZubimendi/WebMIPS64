@@ -19,6 +19,7 @@ interface EditorPanelProps {
   onOpenFile: () => void;
   onSaveFile: () => void;
   onShareFile: () => void;
+  onShowQr: () => void;
   onDropFile: (file: File) => void;
   onToggleWrap: () => void;
   onAssemble: () => void;
@@ -38,6 +39,7 @@ export function EditorPanel({
   onOpenFile,
   onSaveFile,
   onShareFile,
+  onShowQr,
   onDropFile,
   onToggleWrap,
   onAssemble,
@@ -103,6 +105,16 @@ export function EditorPanel({
         </button>
         <button type="button" className="chip" onClick={onShareFile} disabled={running}>
           {t('editor.share')}
+        </button>
+        <button
+          type="button"
+          className="chip"
+          onClick={onShowQr}
+          disabled={running}
+          aria-label={t('editor.qrAria')}
+          title={t('editor.qrAria')}
+        >
+          {t('editor.qr')}
         </button>
         <select
           className="example-select"

@@ -77,6 +77,14 @@ semántica de la simulación.
 
 ---
 
+## Migración a TailwindCSS
+
+Idea de baja prioridad. Si se retoma, **no hace falta que sea una migración
+pixel-perfect**: el objetivo es mantener la funcionalidad, el responsive, los
+temas claro/oscuro, el foco visible y los tests E2E/axe, aceptando diferencias
+visuales menores. Conviene hacerlo de forma incremental (primero componentes
+nuevos o un panel a la vez), no como un rewrite completo de `styles.css`.
+
 ## Otras ideas
 
 - **Modo presentación:** tipografía más grande y menos paneles para proyectar
