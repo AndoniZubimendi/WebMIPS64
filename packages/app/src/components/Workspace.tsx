@@ -2,6 +2,7 @@ import type { AsmError } from '@webmips64/core';
 import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
 import { useI18n } from '../hooks/useI18n';
+import { stageColor } from '../lib/stages';
 import type {
   EventFilter,
   LayoutMode,
@@ -17,6 +18,19 @@ import { EditorPanel } from './panels/EditorPanel';
 import { EventsPanel } from './panels/EventsPanel';
 import { MachinePanel } from './panels/MachinePanel';
 import { TerminalPanel } from './panels/TerminalPanel';
+
+function stageAtAddress(snapshot: SnapshotView, addr: number): string | null {
+  const pipe = snapshot.pipeline;
+  if (pipe.if.active && pipe.if.addr === addr) return 'IF';
+  if (pipe.id.active && pipe.id.addr === addr) return 'ID';
+  if (pipe.ex.active && pipe.ex.addr === addr) return 'EX';
+  if (pipe.add.some((slot) => slot.active && slot.addr === addr)) return 'A0';
+  if (pipe.mul.some((slot) => slot.active && slot.addr === addr)) return 'M0';
+  if (pipe.div.active && pipe.div.addr === addr) return 'DIV';
+  if (pipe.mem.active && pipe.mem.addr === addr) return 'MEM';
+  if (pipe.wb.active && pipe.wb.addr === addr) return 'WB';
+  return null;
+}
 
 interface WorkspaceProps {
   desktop: boolean;
@@ -108,6 +122,14 @@ export function Workspace({
   const showEvents = desktop ? sideView === 'events' : tab === 'events';
   const showTerminal = desktop ? sideView === 'terminal' : tab === 'terminal';
 
+  const currentInstruction =
+    snapshot?.loaded && program
+      ? (program.code.find((line) => line.addr === snapshot.pc && line.used) ?? null)
+      : null;
+  const currentStage = snapshot ? stageAtAddress(snapshot, snapshot.pc) : null;
+  const currentLine = currentInstruction?.line ?? null;
+  const currentStageColor = currentStage ? stageColor(currentStage) : null;
+
   const editorPanel = showEditor ? (
     <EditorPanel
       source={source}
@@ -118,6 +140,8 @@ export function Workspace({
       disabled={disabled}
       running={running}
       fileName={fileName}
+      currentLine={currentLine}
+      currentStageColor={currentStageColor}
       onOpenFile={onOpenFile}
       onSaveFile={onSaveFile}
       onShare={onShare}

@@ -494,6 +494,11 @@ button.link {
   height: 100%;
 }
 
+.cm-editor .cm-current-instruction {
+  background: var(--cm-current-bg);
+  box-shadow: inset 3px 0 0 var(--cm-current-color);
+}
+
 .cm-host .cm-scroller {
   overscroll-behavior: contain;
 }

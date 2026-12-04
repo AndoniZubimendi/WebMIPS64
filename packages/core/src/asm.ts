@@ -93,6 +93,7 @@ export interface AssemblerState {
   codeTable: SymbolEntry[];
   dataTable: SymbolEntry[];
   codelines: string[];
+  codelinenumbers: number[];
   datalines: string[];
   assembly: string[];
   mnemonic: string[];
@@ -124,6 +125,7 @@ export function createAssemblerState(codesize: number, datasize: number): Assemb
     codeTable: [],
     dataTable: [],
     codelines: new Array(numCodeWords).fill(''),
+    codelinenumbers: new Array(numCodeWords).fill(0),
     datalines: new Array(numDataWords).fill(''),
     assembly: new Array(numCodeWords).fill(''),
     mnemonic: new Array(numCodeWords).fill(''),
@@ -930,6 +932,7 @@ export function secondPass(s: AssemblerState, b: Uint8Array): [number, string] {
       s.mnemonic[idx] = cstrN(b, start, l).toLowerCase();
     }
     s.codelines[idx] = line;
+    s.codelinenumbers[idx] = s.currentLineNumber;
   }
 
   unpack32(codeWord, bb);
@@ -1059,6 +1062,7 @@ export function openit(s: AssemblerState, srcText: string): [number, AsmError[]]
     lb.set(lbArr.slice(0, maxLine));
     lb[maxLine] = 0;
 
+    s.currentLineNumber = lineptr;
     s.currentLine = new TextDecoder().decode(pre);
     const [e, c] = secondPass(s, lb);
     if (e !== 0) {

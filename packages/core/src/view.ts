@@ -42,6 +42,8 @@ export interface CodeLineView {
   word: string;
   text: string;
   label?: string;
+  /** Línea 1-based del fuente original, para resaltarla en el editor. */
+  line?: number;
   used: boolean;
 }
 
@@ -266,6 +268,7 @@ export function getProgramView(s: Sim): ProgramView {
       word: pack32(s.cpu.code, a).toString(16).padStart(8, '0'),
       text: trimPad(s.codelines[i] || ''),
       label: cl.get(a),
+      line: s.codelinenumbers[i] || undefined,
       used: (s.codelines[i] || '') !== '',
     });
   }

@@ -4,8 +4,14 @@
 import { indentWithTab } from '@codemirror/commands';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { type Diagnostic, lintGutter, setDiagnostics } from '@codemirror/lint';
-import { Compartment, EditorState, type Extension } from '@codemirror/state';
-import { EditorView, keymap, ViewPlugin } from '@codemirror/view';
+import {
+  Compartment,
+  EditorState,
+  type Extension,
+  StateEffect,
+  StateField,
+} from '@codemirror/state';
+import { Decoration, type DecorationSet, EditorView, keymap, ViewPlugin } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import type { AsmError } from '@webmips64/core';
 import { basicSetup } from 'codemirror';
@@ -19,6 +25,8 @@ interface CodeEditorProps {
   readOnly?: boolean;
   wrap?: boolean;
   errors?: AsmError[] | null;
+  currentLine?: number | null;
+  currentStageColor?: string | null;
 }
 
 const editorTheme = EditorView.theme({
@@ -100,12 +108,43 @@ const focusScroller = ViewPlugin.fromClass(
   },
 );
 
+interface CurrentLineDecoration {
+  from: number;
+  color: string;
+}
+
+const setCurrentLine = StateEffect.define<CurrentLineDecoration | null>();
+
+const currentLineField = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(decorations, transaction) {
+    let next = decorations.map(transaction.changes);
+    for (const effect of transaction.effects) {
+      if (!effect.is(setCurrentLine)) continue;
+      next = effect.value
+        ? Decoration.set([
+            Decoration.line({
+              class: 'cm-current-instruction',
+              attributes: {
+                style: `--cm-current-color: ${effect.value.color}; --cm-current-bg: ${effect.value.color}24`,
+              },
+            }).range(effect.value.from),
+          ])
+        : Decoration.none;
+    }
+    return next;
+  },
+  provide: (field) => EditorView.decorations.from(field),
+});
+
 export function CodeEditor({
   value,
   onChange,
   readOnly = false,
   wrap = false,
   errors = null,
+  currentLine = null,
+  currentStageColor = null,
 }: CodeEditorProps) {
   const { t } = useI18n();
   const hostRef = useRef<HTMLDivElement>(null);
@@ -129,6 +168,7 @@ export function CodeEditor({
         syntaxHighlighting(highlight),
         lintGutter(),
         editorTheme,
+        currentLineField,
         focusScroller,
         EditorState.tabSize.of(4),
         keymap.of([indentWithTab]),
@@ -172,6 +212,21 @@ export function CodeEditor({
       });
     }
   }, [value]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    const lineNumber =
+      currentLine === null || currentLine === undefined
+        ? null
+        : Math.min(Math.max(1, currentLine), view.state.doc.lines);
+    const from = lineNumber === null ? null : view.state.doc.line(lineNumber).from;
+    view.dispatch({
+      effects: setCurrentLine.of(
+        from === null ? null : { from, color: currentStageColor ?? '#61a146' },
+      ),
+    });
+  }, [currentLine, currentStageColor]);
 
   useEffect(() => {
     viewRef.current?.dispatch({

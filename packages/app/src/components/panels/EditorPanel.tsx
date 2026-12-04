@@ -16,6 +16,8 @@ interface EditorPanelProps {
   disabled: boolean;
   running: boolean;
   fileName: string | null;
+  currentLine: number | null;
+  currentStageColor: string | null;
   onOpenFile: () => void;
   onSaveFile: () => void;
   onShare: () => void;
@@ -35,6 +37,8 @@ export function EditorPanel({
   disabled,
   running,
   fileName,
+  currentLine,
+  currentStageColor,
   onOpenFile,
   onSaveFile,
   onShare,
@@ -81,6 +85,8 @@ export function EditorPanel({
           readOnly={readOnly}
           wrap={wrap}
           errors={errors}
+          currentLine={currentLine}
+          currentStageColor={currentStageColor}
         />
       </Suspense>
       <div className="editor-actions">
