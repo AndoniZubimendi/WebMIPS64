@@ -315,160 +315,12 @@
   padding-bottom: 12px;
 }
 
-.pipeline-view {
-  padding: 8px 12px;
-  overflow-x: auto;
-}
-
-.pipeline-heading,
-.cycles-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding: 10px 12px 4px;
-}
-
-.pipeline-heading .section-title,
-.cycles-heading .section-title {
-  margin: 0;
-}
-
-.pipeline-heading .hint,
-.cycles-heading .hint {
-  text-align: right;
-}
-
-.pipeline-svg {
-  display: block;
-  width: 100%;
-  max-width: 560px;
-  height: auto;
-  margin: 0 auto;
-}
-
-.cycles-view {
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding-bottom: 6px;
-}
-
-.cycles-inner {
-  min-width: max-content;
-  position: relative;
-}
-
-.cycles-current-band {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: rgba(97, 161, 70, 0.1);
-  border-left: 1px solid var(--primary);
-  border-right: 1px solid var(--primary);
-  pointer-events: none;
-  z-index: 3;
-}
-
-.cycles-header,
-.cycles-row {
-  display: flex;
-  align-items: stretch;
-  height: 23px;
-}
-
-.cycles-header {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  height: 24px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--border);
-}
-
-.cycles-corner,
-.cycles-label {
-  position: sticky;
-  left: 0;
-  /* Por encima de las celdas (2) y la banda del ciclo actual (3). */
-  z-index: 4;
-  flex: 0 0 96px;
-  width: 96px;
-  background: var(--panel);
-  border-right: 1px solid var(--border);
-}
-
-.cycles-corner {
-  display: flex;
-  align-items: center;
-  padding: 0 8px;
-  color: var(--muted);
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.cycles-label {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0;
-  min-width: 0;
-  padding: 0 6px;
-  overflow: hidden;
-}
-
-.cycles-label .mono {
-  overflow: hidden;
-  font-size: 10px;
-  line-height: 1.1;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cycles-label .hint {
-  line-height: 1;
-}
-
 .cycles-row:nth-child(even) .cycles-label {
   background: var(--bg-2);
 }
+
 .cycles-row:nth-child(even) .cycles-track {
   background: var(--bg-2);
-}
-
-.cycles-header-track,
-.cycles-track {
-  position: relative;
-  flex: 0 0 auto;
-  height: 23px;
-}
-
-.cycle-head {
-  position: absolute;
-  top: 5px;
-  color: var(--muted);
-  font-size: 9px;
-  text-align: center;
-}
-
-.cycle-cell {
-  position: absolute;
-  top: 2px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 19px;
-  overflow: hidden;
-  border-radius: 3px;
-  font-size: 9px;
-  font-weight: 700;
-  text-align: center;
-  z-index: 2;
-}
-
-.cycle-cell.cause {
-  box-shadow: inset 0 0 0 1px rgba(127, 29, 29, 0.75);
 }
 
 .empty-state {
@@ -488,14 +340,6 @@
 .source-mul,
 .source-div {
   color: #7c3aed;
-}
-
-.section-title {
-  margin: 12px 12px 4px;
-  color: var(--muted);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 
 .terminal-panel {
