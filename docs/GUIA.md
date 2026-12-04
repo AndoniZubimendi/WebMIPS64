@@ -34,6 +34,7 @@ vistas con **Editor/Código** a la izquierda y **Terminal/Eventos** a la derecha
 - **Abrir** y **Guardar** archivos `.s`/`.asm`, o arrastrar un archivo al
   editor.
 - **Compartir** genera un enlace con el programa incluido. No usa backend.
+- **QR** muestra un código QR grande del enlace para escanear desde el celular.
 - **Ejemplos…** carga programas de prueba incluidos.
 
 ### Código
@@ -140,6 +141,10 @@ Los ajustes y las vistas elegidas se guardan en el navegador. El botón
 - Un enlace **Compartir** contiene el programa en el hash de la URL. Para
   programas muy grandes el enlace puede quedar demasiado largo para algunos
   navegadores o chats.
+- El botón **QR** abre un código escaneable para pasar el programa al celular.
+  Si el programa es demasiado grande para la capacidad de un QR, se muestra el
+  enlace y el aviso correspondiente; en ese caso conviene usar **Compartir** o
+  acortar el programa.
 - La app es instalable como PWA. En Android/Chrome usá el menú del navegador →
   **Instalar aplicación**; en iOS/Safari, **Compartir → Añadir a pantalla de
   inicio**.

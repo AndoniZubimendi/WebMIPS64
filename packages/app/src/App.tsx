@@ -3,6 +3,7 @@ import { AppHeader } from './components/AppHeader';
 import { MobileNav } from './components/MobileNav';
 import { PwaUpdatePrompt } from './components/PwaUpdatePrompt';
 import { SettingsDialog } from './components/SettingsDialog';
+import { ShareQrDialog } from './components/ShareQrDialog';
 import { StatusBar } from './components/StatusBar';
 import { Timeline } from './components/Timeline';
 import { Workspace } from './components/Workspace';
@@ -15,6 +16,7 @@ import { useSimulation } from './hooks/useSimulation';
 import { useUiPreferences } from './hooks/useUiPreferences';
 import { translator } from './lib/i18n';
 import {
+  buildShareUrl,
   decodeProgramFromHash,
   openProgramWithPicker,
   readInitialProgram,
@@ -59,6 +61,7 @@ export function App() {
   const [initialProgram] = useState(readInitialProgram);
   const [source, setSource] = useState(initialProgram.source);
   const [fileName, setFileName] = useState<string | null>(initialProgram.name);
+  const [qrUrl, setQrUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const wide = useMediaQuery('(min-width: 1200px)');
@@ -242,6 +245,12 @@ export function App() {
     setStatus(t(key));
   }, [setStatus, source, t]);
 
+  const showQr = useCallback(() => {
+    const url = buildShareUrl(source, window.location.href);
+    window.history.replaceState(null, '', url);
+    setQrUrl(url);
+  }, [source]);
+
   const dropFile = useCallback(
     async (file: File) => {
       try {
@@ -323,6 +332,7 @@ export function App() {
           onOpenFile={openFile}
           onSaveFile={saveFile}
           onShareFile={shareFile}
+          onShowQr={showQr}
           onDropFile={(file) => void dropFile(file)}
           onToggleWrap={() => setWrapLines((value) => !value)}
           onAssemble={assemble}
@@ -361,6 +371,8 @@ export function App() {
             onClose={closeSettings}
           />
         )}
+
+        {qrUrl && <ShareQrDialog url={qrUrl} onClose={() => setQrUrl(null)} />}
 
         {import.meta.env.PROD && <PwaUpdatePrompt />}
       </div>
