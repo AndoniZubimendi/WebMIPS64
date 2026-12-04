@@ -53,13 +53,18 @@ try {
     const page = await context.newPage();
 
     await page.goto(baseURL);
+    await page.getByLabel('Cargar ejemplo').selectOption('war');
+    await page
+      .locator('.statusline')
+      .filter({ hasText: 'Ejemplo: war.s' })
+      .waitFor({ timeout: 20_000 });
     await page.getByRole('button', { name: 'Ejecutar', exact: true }).click();
     await page.locator('.status-pill').filter({ hasText: 'Finalizado' }).waitFor({
       timeout: 30_000,
     });
 
-    // Retroceder en la línea de tiempo deja una instrucción activa resaltada
-    // en el editor y conserva la grilla de ciclos completa.
+    // Retroceder en la línea de tiempo deja varias instrucciones activas en el
+    // editor y una grilla de ciclos corta, con los stalls de war.s visibles.
     for (let step = 0; step < 8; step++) {
       await page.getByRole('button', { name: 'Ciclo anterior', exact: true }).click();
       await page.waitForTimeout(80);
