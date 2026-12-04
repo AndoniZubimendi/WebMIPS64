@@ -35,7 +35,8 @@ automáticamente).
   ciclos y pipeline alineados, estadísticas, eventos, máquina del tiempo y
   terminal gráfica.
 - **Layout de escritorio** de 2–3 columnas y **panel de Ajustes** con
-  arquitectura, latencias, memorias, multi-paso, snapshots, tema y fuente.
+  arquitectura, latencias, memorias, multi-paso, snapshots, tema, fuente y
+  nombres de registros simbólicos o numéricos.
 - **Mobile**: bottom navigation, layout compacto en landscape, controles
   táctiles ampliados y botón de pantalla completa cuando el navegador lo
   permite.
