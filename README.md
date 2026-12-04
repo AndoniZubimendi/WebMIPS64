@@ -34,9 +34,10 @@ automáticamente).
   ensamblar, ejecutar/paso/detener, código con breakpoints, registros, memoria,
   ciclos y pipeline alineados, estadísticas, eventos, máquina del tiempo y
   terminal gráfica.
-- **Layout de escritorio** de 2–3 columnas y **panel de Ajustes** con
-  arquitectura, latencias, memorias, multi-paso, snapshots, tema, fuente y
-  nombres de registros simbólicos o numéricos.
+- **Layout de escritorio** de 2–3 columnas con **paneles redimensionables**
+  (los tamaños se guardan) y **panel de Ajustes** con arquitectura, latencias,
+  memorias, multi-paso, snapshots, tema, fuente y nombres de registros
+  simbólicos o numéricos.
 - **Mobile**: bottom navigation, layout compacto en landscape, controles
   táctiles ampliados y botón de pantalla completa cuando el navegador lo
   permite.

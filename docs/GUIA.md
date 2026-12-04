@@ -77,6 +77,14 @@ del ciclo actual se resalta en verde. Los colores de las celdas indican la etapa
 - Tocá un evento para saltar al ciclo correspondiente si está dentro del
   historial de la máquina del tiempo.
 
+## Disposición de escritorio
+
+En escritorio y tablet, los paneles tienen separadores: arrastralos para dar
+más espacio al editor/código, a la máquina o a la terminal/eventos. El tamaño
+se guarda en el navegador y se recupera al volver a abrir la app. En tablet, el
+panel derecho también se puede dividir verticalmente entre máquina y salida.
+En mobile no hay separadores: se sigue usando la barra inferior.
+
 ## Pantalla completa
 
 El botón **⛶** de la barra de estado activa el modo pantalla completa cuando el
