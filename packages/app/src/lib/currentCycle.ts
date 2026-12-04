@@ -63,7 +63,7 @@ export function currentPipeline(snapshot: SnapshotView | null): PipeView | null 
     const slot: StageSlot = {
       active: true,
       addr: entry.addr,
-      mnemonic: entry.mnemonic,
+      mnemonic: entry.mnemonic.trim().split(/\s+/)[0] ?? entry.mnemonic,
     };
 
     switch (entry.stage) {

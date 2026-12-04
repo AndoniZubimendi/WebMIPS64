@@ -88,8 +88,8 @@ test('mantiene el editor alineado con la columna actual de ciclos', async ({ pag
 
   await page.getByRole('tab', { name: 'Pipeline', exact: true }).click();
   const pipelineTitles = await page.locator('.pipeline-svg title').allTextContents();
-  expect(pipelineTitles).toContain('ID: daddi r1, r0, 1 @ 0x0');
-  expect(pipelineTitles).toContain('IF: daddi r2, r0, 2 @ 0x4');
+  expect(pipelineTitles).toContain('ID: daddi @ 0x0');
+  expect(pipelineTitles).toContain('IF: daddi @ 0x4');
   expect(pipelineTitles.some((title) => title.startsWith('EX: '))).toBe(false);
 
   await expect(page.locator('.statusline .mono')).toHaveText('0x00000004');
