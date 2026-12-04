@@ -124,7 +124,8 @@ El modal de **Ajustes** permite cambiar:
 - instrucciones por multi-paso;
 - límite de snapshots de la máquina del tiempo;
 - tema del sistema, claro u oscuro;
-- tamaño de fuente del editor.
+- tamaño de fuente del editor;
+- nombres de registros: simbólicos (`$zero`, `$at`, …) o numéricos (`R0`, `R1`, …).
 
 Los ajustes y las vistas elegidas se guardan en el navegador. El botón
 **Restablecer** vuelve a los valores recomendados.

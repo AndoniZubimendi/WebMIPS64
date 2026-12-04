@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { gotoApp, openSettings } from './helpers';
+import { gotoApp, openSettings, showMachine } from './helpers';
 
 test('aplica y persiste tema, fuente y multi-paso', async ({ page }) => {
   await gotoApp(page);
@@ -55,6 +55,30 @@ test('rechaza una configuración inválida sin cerrar el diálogo', async ({ pag
   await expect(page.locator('.settings-error')).toContainText('addLatency');
   await expect(page.locator('.settings-dialog')).toBeVisible();
   await page.getByRole('button', { name: 'Cerrar ajustes' }).click();
+});
+
+test('muestra los registros como números y lo persiste', async ({ page }, testInfo) => {
+  await gotoApp(page);
+  await openSettings(page);
+
+  await page
+    .locator('.settings-toggle')
+    .filter({ hasText: 'Registros como números' })
+    .locator('input')
+    .check();
+  await page.getByRole('button', { name: 'Aplicar', exact: true }).click();
+  await expect(page.locator('.settings-dialog')).toHaveCount(0);
+
+  await showMachine(page, testInfo);
+  await page.getByRole('tab', { name: 'Registros', exact: true }).click();
+  await expect(page.locator('.reg-name').first()).toHaveText('R0');
+  await expect(page.locator('.reg-name').nth(1)).toHaveText('R1');
+
+  await page.reload();
+  await expect(page.locator('.status-pill')).toHaveText('Listo', { timeout: 20_000 });
+  await showMachine(page, testInfo);
+  await page.getByRole('tab', { name: 'Registros', exact: true }).click();
+  await expect(page.locator('.reg-name').first()).toHaveText('R0');
 });
 
 test('delay slot y BTB son mutuamente excluyentes en la UI', async ({ page }) => {

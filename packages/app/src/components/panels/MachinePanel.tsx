@@ -1,5 +1,4 @@
 // biome-ignore-all lint/a11y/noNoninteractiveTabindex: las regiones con scroll deben ser enfocables para poder desplazarlas con teclado.
-import { registerName } from '@webmips64/core';
 import type { SnapshotView } from '@webmips64/core/view';
 import { type LayoutMode, type MachineView, pcHex } from '../../lib/ui';
 import { Stat } from '../Stat';
@@ -63,7 +62,7 @@ export function MachinePanel({
             <div className="reg-grid">
               {(snapshot?.regs ?? []).map((reg, index) => (
                 <div className="reg-row" key={`r${index}`}>
-                  <span className="reg-name">{registerName(index, false)}</span>
+                  <span className="reg-name">{reg.name}</span>
                   <span className={`reg-value mono source-${reg.source}`}>{reg.value}</span>
                 </div>
               ))}
@@ -72,7 +71,7 @@ export function MachinePanel({
             <div className="reg-grid">
               {(snapshot?.fregs ?? []).map((reg, index) => (
                 <div className="reg-row" key={`f${index}`}>
-                  <span className="reg-name">f{index}</span>
+                  <span className="reg-name">{reg.name}</span>
                   <span className={`reg-value mono source-${reg.source}`}>{reg.bits}</span>
                 </div>
               ))}

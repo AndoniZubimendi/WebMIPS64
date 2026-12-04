@@ -317,6 +317,17 @@ export function SettingsDialog({
                 />
               </label>
             </div>
+            <label className="settings-toggle">
+              <span>
+                <strong>Registros como números</strong>
+                <small>Mostrar R0…R31 en lugar de $zero, $at, …</small>
+              </span>
+              <input
+                type="checkbox"
+                checked={settings.config.registersAsNumbers}
+                onChange={(event) => onChangeConfig({ registersAsNumbers: event.target.checked })}
+              />
+            </label>
           </section>
         </div>
 
