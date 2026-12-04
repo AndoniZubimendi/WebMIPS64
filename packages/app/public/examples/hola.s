@@ -3,7 +3,7 @@
 ; dirección está en mm[8].
 
 .data
-msg: .asciiz "Hola desde QtMips64!\n"
+msg: .asciiz "Hola desde WebMips64!\n"
 
 .text
     lui     r3, 1           ; base de MMIO = 0x10000
