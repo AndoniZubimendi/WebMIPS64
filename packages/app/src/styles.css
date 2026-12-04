@@ -260,44 +260,6 @@
   accent-color: var(--primary-text);
 }
 
-/* Escritorio: PanelGroup horizontal, con un grupo vertical anidado en tablet. */
-.desktop-panel > .panel {
-  flex: 1;
-  min-width: 0;
-}
-
-.desktop-panel > .desktop-panels {
-  flex: 1;
-}
-
-.panel {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-}
-
-.panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 9px 12px;
-  border-bottom: 1px solid var(--border);
-}
-
-.panel-head h2 {
-  margin: 0;
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
 .hint,
 .muted {
   color: var(--muted);
@@ -419,10 +381,6 @@
   padding-bottom: 12px;
 }
 
-.code-panel {
-  overflow: hidden;
-}
-
 .code-list {
   flex: 1;
   min-height: 0;
@@ -497,10 +455,6 @@
   .code-word {
     display: none;
   }
-}
-
-.events-panel {
-  overflow: hidden;
 }
 
 .events-filter {

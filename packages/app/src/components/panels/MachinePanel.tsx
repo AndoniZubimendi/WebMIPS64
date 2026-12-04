@@ -2,6 +2,7 @@
 import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { useI18n } from '../../hooks/useI18n';
 import { currentPc } from '../../lib/currentCycle';
+import { PANEL_CLASS } from '../../lib/panelStyles';
 import { collectUsedRegisters } from '../../lib/registers';
 import { type LayoutMode, type MachineView, pcHex, type RegisterTab } from '../../lib/ui';
 import { Stat } from '../Stat';
@@ -63,7 +64,7 @@ export function MachinePanel({
     .filter(({ index }) => !onlyUsedRegisters || usedRegisters.fp.has(index));
 
   return (
-    <section className="panel machine-panel overflow-hidden">
+    <section className={`${PANEL_CLASS} machine-panel`}>
       <div
         className="segmented flex shrink-0 gap-1 border-b border-line px-2 py-1.5"
         role="tablist"

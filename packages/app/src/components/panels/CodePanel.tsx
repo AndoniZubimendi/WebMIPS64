@@ -2,6 +2,7 @@ import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { type CSSProperties, useEffect, useRef } from 'react';
 import { useI18n } from '../../hooks/useI18n';
 import { currentCycleEntries, currentIfAddress } from '../../lib/currentCycle';
+import { PANEL_CLASS, PANEL_HEAD_CLASS, PANEL_TITLE_CLASS } from '../../lib/panelStyles';
 import { stageColor } from '../../lib/stages';
 
 interface CodePanelProps {
@@ -34,9 +35,9 @@ export function CodePanel({
   }, [currentIf, program]);
 
   return (
-    <section className="panel code-panel">
-      <div className="panel-head">
-        <h2>{t('code.title')}</h2>
+    <section className={`${PANEL_CLASS} code-panel`}>
+      <div className={PANEL_HEAD_CLASS}>
+        <h2 className={PANEL_TITLE_CLASS}>{t('code.title')}</h2>
         <span className="hint">{t('code.instructions', { count: codeLines.length })}</span>
       </div>
       <div className="code-list" ref={listRef}>

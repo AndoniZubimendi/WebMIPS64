@@ -2,6 +2,7 @@ import type { AsmError } from '@webmips64/core';
 import { lazy, Suspense, useState } from 'react';
 import { useI18n } from '../../hooks/useI18n';
 import { EXAMPLES } from '../../lib/examples';
+import { PANEL_CLASS, PANEL_HEAD_CLASS, PANEL_TITLE_CLASS } from '../../lib/panelStyles';
 import type { InstructionHighlight } from '../../lib/stages';
 
 const CodeEditor = lazy(() =>
@@ -52,7 +53,7 @@ export function EditorPanel({
 
   return (
     <section
-      className={`panel editor-panel ${dragging ? 'drop-target' : ''}`}
+      className={`${PANEL_CLASS} editor-panel ${dragging ? 'drop-target' : ''}`}
       aria-label={t('editor.panelAria')}
       onDragOver={(event) => {
         event.preventDefault();
@@ -66,8 +67,8 @@ export function EditorPanel({
         if (file) onDropFile(file);
       }}
     >
-      <div className="panel-head">
-        <h2>{t('editor.title')}</h2>
+      <div className={PANEL_HEAD_CLASS}>
+        <h2 className={PANEL_TITLE_CLASS}>{t('editor.title')}</h2>
         <button
           type="button"
           className={`chip ${wrap ? 'active' : ''}`}

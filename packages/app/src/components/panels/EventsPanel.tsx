@@ -2,6 +2,7 @@ import type { SnapshotView } from '@webmips64/core/view';
 import { useEffect, useRef } from 'react';
 import { useI18n } from '../../hooks/useI18n';
 import { eventLabel, isErrorEvent, isStallEvent } from '../../lib/events';
+import { PANEL_CLASS, PANEL_HEAD_CLASS, PANEL_TITLE_CLASS } from '../../lib/panelStyles';
 import { stageColor, textOnStage } from '../../lib/stages';
 import type { EventFilter } from '../../lib/ui';
 
@@ -39,9 +40,9 @@ export function EventsPanel({
   }, [visibleEvents.length]);
 
   return (
-    <section className="panel events-panel">
-      <div className="panel-head">
-        <h2>{t('events.title')}</h2>
+    <section className={`${PANEL_CLASS} events-panel`}>
+      <div className={PANEL_HEAD_CLASS}>
+        <h2 className={PANEL_TITLE_CLASS}>{t('events.title')}</h2>
         <span className="hint">{t('events.count', { count: visibleEvents.length })}</span>
       </div>
       <div className="events-filter">

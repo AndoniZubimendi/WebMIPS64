@@ -1,6 +1,7 @@
 import type { SnapshotView } from '@webmips64/core/view';
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../hooks/useI18n';
+import { PANEL_CLASS, PANEL_HEAD_CLASS, PANEL_TITLE_CLASS } from '../../lib/panelStyles';
 
 interface TerminalPanelProps {
   snapshot: SnapshotView | null;
@@ -86,9 +87,9 @@ export function TerminalPanel({ snapshot, onSendInput }: TerminalPanelProps) {
   };
 
   return (
-    <section className="panel terminal-panel">
-      <div className="panel-head">
-        <h2>{t('terminal.title')}</h2>
+    <section className={`${PANEL_CLASS} terminal-panel`}>
+      <div className={PANEL_HEAD_CLASS}>
+        <h2 className={PANEL_TITLE_CLASS}>{t('terminal.title')}</h2>
         <span className="hint">
           {snapshot?.screen.drawn ? t('terminal.graphics') : t('terminal.text')}
         </span>
