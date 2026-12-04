@@ -1,5 +1,6 @@
+import { randomUUID } from 'node:crypto';
 import { expect, test } from './fixtures';
-import { gotoApp } from './helpers';
+import { gotoApp, loadExample } from './helpers';
 
 test('muestra el QR del enlace y actualiza el hash', async ({ page }) => {
   await gotoApp(page);
@@ -16,9 +17,23 @@ test('muestra el QR del enlace y actualiza el hash', async ({ page }) => {
   await expect(dialog).toHaveCount(0);
 });
 
+test('genera QR para tux.s', async ({ page }) => {
+  await gotoApp(page);
+  await loadExample(page, 'tux');
+  await page.getByRole('button', { name: 'Mostrar código QR para compartir' }).click();
+
+  const dialog = page.getByRole('dialog', { name: 'Compartir por QR' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.qr-image')).toBeVisible({ timeout: 10_000 });
+});
+
 test('avisa cuando el programa es demasiado grande para un QR', async ({ page }) => {
   await gotoApp(page);
-  const source = `; ${'x'.repeat(4000)}\n.text\n    daddi r1, r0, 1\n    halt\n`;
+  const source = `; ${Array.from({ length: 300 }, () => randomUUID()).join(' ')}
+.text
+    daddi r1, r0, 1
+    halt
+`;
   await page.locator('input[type=file]').setInputFiles({
     name: 'grande.s',
     mimeType: 'text/plain',
