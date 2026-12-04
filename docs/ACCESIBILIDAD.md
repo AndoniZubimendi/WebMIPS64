@@ -6,6 +6,16 @@ el procedimiento reproducible para que la revisión no dependa de memoria.
 
 ## Cobertura automatizada
 
+## Estado de la revisión
+
+- **2026-12-04:** revisión manual en **Linux con Orca** y en **Android**. Los
+  flujos principales y los paneles probados funcionaron como se esperaba.
+- No se cubrió **Windows/macOS** por falta de acceso a esos sistemas; NVDA y
+  VoiceOver quedan pendientes si se consigue el entorno.
+- Las pruebas automatizadas con axe sí corren en CI para desktop y mobile.
+
+## Cobertura automatizada
+
 `e2e/a11y.spec.ts` corre con axe en desktop y mobile:
 
 - pantalla inicial;
