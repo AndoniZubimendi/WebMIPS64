@@ -1,25 +1,15 @@
 import type { HistEntryView } from '@webmips64/core/view';
 import { causeLabel } from './stages';
 
-// Devuelve la causa que debe verse en la celda. En un bloque de stalls de ID,
-// la causa se muestra desde el primer ciclo y la etiqueta ID queda en el
-// último, cuando la instrucción avanza. El último ciclo ya no debe pintarse
-// como atasco.
+// Devuelve la causa real registrada para la celda. La vista de ciclos no debe
+// mirar el ciclo siguiente: una celda ya mostrada tiene que conservar su
+// etiqueta aunque después la instrucción avance.
 export function cycleCellCause(entry: HistEntryView, index: number): string | undefined {
-  const cell = entry.cells[index];
-  if (!cell?.stage) return undefined;
-  if (cell.stage !== 'ID') return cell.cause;
-
-  const next = entry.cells[index + 1];
-  const prev = entry.cells[index - 1];
-  if (next?.stage === 'ID') return next.cause ?? cell.cause;
-  if (cell.cause) return next && prev?.stage === 'ID' ? undefined : cell.cause;
-  return undefined;
+  return entry.cells[index]?.cause;
 }
 
 // En la vista de ciclos, una etapa que se repite por espera no vuelve a mostrar
-// su etiqueta. Los stalls de ID se muestran como causa y la etiqueta ID queda
-// en el último ciclo del bloque, cuando la instrucción avanza.
+// su etiqueta. Las celdas con causa muestran la causa del atasco.
 export function cycleCellLabel(entry: HistEntryView, index: number): string {
   const cell = entry.cells[index];
   if (!cell?.stage) return '';
