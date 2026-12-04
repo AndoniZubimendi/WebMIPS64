@@ -2,6 +2,8 @@ import type { Config } from '@webmips64/core';
 import { CONFIG_LIMITS } from '@webmips64/core';
 import type { Dispatch, SetStateAction } from 'react';
 import { useEffect, useRef } from 'react';
+import { useI18n } from '../hooks/useI18n';
+import { localeFor } from '../lib/i18n';
 import type { AppSettings, ThemeMode } from '../lib/settings';
 import { recommendedSnapshotCap } from '../lib/settings';
 
@@ -28,6 +30,7 @@ export function SettingsDialog({
   onApply,
   onClose,
 }: SettingsDialogProps) {
+  const { language, t } = useI18n();
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -92,11 +95,11 @@ export function SettingsDialog({
         tabIndex={-1}
       >
         <div className="settings-head">
-          <h2 id="settings-title">Ajustes</h2>
+          <h2 id="settings-title">{t('settings.title')}</h2>
           <button
             type="button"
             className="settings-close"
-            aria-label="Cerrar ajustes"
+            aria-label={t('settings.close')}
             onClick={onClose}
           >
             ×
@@ -105,11 +108,11 @@ export function SettingsDialog({
 
         <div className="settings-body">
           <section className="settings-section">
-            <h3>Arquitectura</h3>
+            <h3>{t('settings.architecture')}</h3>
             <label className="settings-toggle">
               <span>
-                <strong>Forwarding</strong>
-                <small>Adelantamiento de resultados entre etapas.</small>
+                <strong>{t('settings.forwarding')}</strong>
+                <small>{t('settings.forwardingHint')}</small>
               </span>
               <input
                 type="checkbox"
@@ -119,8 +122,8 @@ export function SettingsDialog({
             </label>
             <label className="settings-toggle">
               <span>
-                <strong>Delay slot</strong>
-                <small>Ejecuta la instrucción siguiente a un salto.</small>
+                <strong>{t('settings.delaySlot')}</strong>
+                <small>{t('settings.delaySlotHint')}</small>
               </span>
               <input
                 type="checkbox"
@@ -135,8 +138,8 @@ export function SettingsDialog({
             </label>
             <label className="settings-toggle">
               <span>
-                <strong>BTB</strong>
-                <small>Branch Target Buffer con predicción de saltos.</small>
+                <strong>{t('settings.btb')}</strong>
+                <small>{t('settings.btbHint')}</small>
               </span>
               <input
                 type="checkbox"
@@ -145,16 +148,14 @@ export function SettingsDialog({
                 onChange={(event) => onChangeConfig({ btb: event.target.checked })}
               />
             </label>
-            {settings.config.delaySlot && (
-              <p className="hint">Delay slot y BTB son mutuamente excluyentes.</p>
-            )}
+            {settings.config.delaySlot && <p className="hint">{t('settings.exclusive')}</p>}
           </section>
 
           <section className="settings-section">
-            <h3>Unidades y memoria</h3>
+            <h3>{t('settings.unitsMemory')}</h3>
             <div className="settings-grid">
               <label className="settings-field">
-                <span>Latencia ADD</span>
+                <span>{t('settings.addLatency')}</span>
                 <input
                   type="number"
                   min={CONFIG_LIMITS.addLatency[0]}
@@ -168,7 +169,7 @@ export function SettingsDialog({
                 />
               </label>
               <label className="settings-field">
-                <span>Latencia MUL</span>
+                <span>{t('settings.mulLatency')}</span>
                 <input
                   type="number"
                   min={CONFIG_LIMITS.mulLatency[0]}
@@ -182,7 +183,7 @@ export function SettingsDialog({
                 />
               </label>
               <label className="settings-field">
-                <span>Latencia DIV</span>
+                <span>{t('settings.divLatency')}</span>
                 <input
                   type="number"
                   min={CONFIG_LIMITS.divLatency[0]}
@@ -196,7 +197,7 @@ export function SettingsDialog({
                 />
               </label>
               <label className="settings-field">
-                <span>Memoria de código</span>
+                <span>{t('settings.codeMemory')}</span>
                 <select
                   value={settings.config.codeBits}
                   onChange={(event) => onChangeConfig({ codeBits: Number(event.target.value) })}
@@ -214,7 +215,7 @@ export function SettingsDialog({
                 </select>
               </label>
               <label className="settings-field">
-                <span>Memoria de datos</span>
+                <span>{t('settings.dataMemory')}</span>
                 <select
                   value={settings.config.dataBits}
                   onChange={(event) => onChangeConfig({ dataBits: Number(event.target.value) })}
@@ -235,10 +236,10 @@ export function SettingsDialog({
           </section>
 
           <section className="settings-section">
-            <h3>Ejecución</h3>
+            <h3>{t('settings.execution')}</h3>
             <div className="settings-grid">
               <label className="settings-field">
-                <span>Instrucciones por «+N»</span>
+                <span>{t('settings.instructionsPerStep')}</span>
                 <input
                   type="number"
                   min={1}
@@ -255,7 +256,7 @@ export function SettingsDialog({
                 />
               </label>
               <label className="settings-field">
-                <span>Límite de snapshots</span>
+                <span>{t('settings.snapshotLimit')}</span>
                 <input
                   type="number"
                   min={100}
@@ -274,17 +275,33 @@ export function SettingsDialog({
               </label>
             </div>
             <p className="hint">
-              La máquina del tiempo guarda un snapshot por ciclo. Recomendado para este dispositivo:{' '}
-              {recommendedSnapshotCap().toLocaleString('es-AR')}. En equipos con poca memoria
-              conviene bajarlo a 1.000–2.000.
+              {t('settings.snapshotHint', {
+                recommended: recommendedSnapshotCap().toLocaleString(localeFor(language)),
+              })}
             </p>
           </section>
 
           <section className="settings-section">
-            <h3>Apariencia</h3>
+            <h3>{t('settings.appearance')}</h3>
             <div className="settings-grid">
               <label className="settings-field">
-                <span>Tema</span>
+                <span>{t('settings.language')}</span>
+                <select
+                  value={settings.language}
+                  aria-label={t('settings.language')}
+                  onChange={(event) =>
+                    onChangeSettings((draft) => ({
+                      ...draft,
+                      language: event.target.value === 'en' ? 'en' : 'es',
+                    }))
+                  }
+                >
+                  <option value="es">{t('settings.spanish')}</option>
+                  <option value="en">{t('settings.english')}</option>
+                </select>
+              </label>
+              <label className="settings-field">
+                <span>{t('settings.theme')}</span>
                 <select
                   value={settings.theme}
                   onChange={(event) =>
@@ -294,13 +311,13 @@ export function SettingsDialog({
                     }))
                   }
                 >
-                  <option value="system">Sistema</option>
-                  <option value="light">Claro</option>
-                  <option value="dark">Oscuro</option>
+                  <option value="system">{t('settings.themeSystem')}</option>
+                  <option value="light">{t('settings.themeLight')}</option>
+                  <option value="dark">{t('settings.themeDark')}</option>
                 </select>
               </label>
               <label className="settings-field">
-                <span>Fuente del editor (px)</span>
+                <span>{t('settings.editorFont')}</span>
                 <input
                   type="number"
                   min={11}
@@ -319,8 +336,8 @@ export function SettingsDialog({
             </div>
             <label className="settings-toggle">
               <span>
-                <strong>Registros como números</strong>
-                <small>Mostrar R0…R31 en lugar de $zero, $at, …</small>
+                <strong>{t('settings.registersAsNumbers')}</strong>
+                <small>{t('settings.registersAsNumbersHint')}</small>
               </span>
               <input
                 type="checkbox"
@@ -335,13 +352,11 @@ export function SettingsDialog({
 
         <div className="settings-actions">
           <button type="button" onClick={onReset} disabled={busy || running}>
-            Restablecer
+            {t('settings.reset')}
           </button>
-          <span className="hint settings-note">
-            Al aplicar se reensambla el programa y se reinicia la ejecución.
-          </span>
+          <span className="hint settings-note">{t('settings.applyHint')}</span>
           <button type="button" className="primary" onClick={onApply} disabled={busy || running}>
-            Aplicar
+            {t('settings.apply')}
           </button>
         </div>
       </div>

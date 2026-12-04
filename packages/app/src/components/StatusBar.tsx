@@ -1,4 +1,5 @@
 import type { SnapshotView } from '@webmips64/core/view';
+import { useI18n } from '../hooks/useI18n';
 import { pcHex } from '../lib/ui';
 
 interface StatusBarProps {
@@ -18,6 +19,8 @@ export function StatusBar({
   onFocusTerminal,
   onToggleFullscreen,
 }: StatusBarProps) {
+  const { t } = useI18n();
+
   return (
     <div className="statusline">
       <span
@@ -27,12 +30,12 @@ export function StatusBar({
       >
         {status}
       </span>
-      <span>{snapshot?.cycles ?? 0} ciclos</span>
-      <span>{snapshot?.instructions ?? 0} instr.</span>
+      <span>{t('status.cycles', { count: snapshot?.cycles ?? 0 })}</span>
+      <span>{t('status.instructions', { count: snapshot?.instructions ?? 0 })}</span>
       <span className="mono">{pcHex(snapshot?.pc)}</span>
       {snapshot?.status === 'waiting_input' && (
         <button type="button" className="link" onClick={onFocusTerminal}>
-          Ir a terminal
+          {t('status.goToTerminal')}
         </button>
       )}
       {fullscreenAvailable && (
@@ -40,9 +43,9 @@ export function StatusBar({
           type="button"
           className="icon-button status-fullscreen"
           onClick={onToggleFullscreen}
-          aria-label={fullscreenActive ? 'Salir de pantalla completa' : 'Pantalla completa'}
+          aria-label={fullscreenActive ? t('status.exitFullscreen') : t('status.fullscreen')}
           aria-pressed={fullscreenActive}
-          title={fullscreenActive ? 'Salir de pantalla completa' : 'Pantalla completa'}
+          title={fullscreenActive ? t('status.exitFullscreen') : t('status.fullscreen')}
         >
           <svg
             viewBox="0 0 24 24"

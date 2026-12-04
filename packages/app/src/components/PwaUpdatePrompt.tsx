@@ -1,6 +1,8 @@
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { useI18n } from '../hooks/useI18n';
 
 export function PwaUpdatePrompt() {
+  const { t } = useI18n();
   const {
     offlineReady: [offlineReady, setOfflineReady],
     needRefresh: [needRefresh, setNeedRefresh],
@@ -16,17 +18,13 @@ export function PwaUpdatePrompt() {
 
   return (
     <div className="pwa-toast" role="status" aria-live="polite">
-      <span>
-        {needRefresh
-          ? 'Hay una nueva versión de WebMIPS64 disponible.'
-          : 'Listo para funcionar offline.'}
-      </span>
+      <span>{needRefresh ? t('pwa.updateAvailable') : t('pwa.offlineReady')}</span>
       {needRefresh && (
         <button type="button" className="primary" onClick={() => void updateServiceWorker(true)}>
-          Actualizar
+          {t('pwa.update')}
         </button>
       )}
-      <button type="button" className="pwa-close" aria-label="Cerrar aviso" onClick={close}>
+      <button type="button" className="pwa-close" aria-label={t('pwa.close')} onClick={close}>
         ×
       </button>
     </div>

@@ -1,5 +1,6 @@
 import type { AsmError } from '@webmips64/core';
 import { lazy, Suspense, useState } from 'react';
+import { useI18n } from '../../hooks/useI18n';
 import { EXAMPLES } from '../../lib/examples';
 
 const CodeEditor = lazy(() =>
@@ -43,12 +44,13 @@ export function EditorPanel({
   onReset,
   onLoadExample,
 }: EditorPanelProps) {
+  const { t } = useI18n();
   const [dragging, setDragging] = useState(false);
 
   return (
     <section
       className={`panel editor-panel ${dragging ? 'drop-target' : ''}`}
-      aria-label="Editor de programa"
+      aria-label={t('editor.panelAria')}
       onDragOver={(event) => {
         event.preventDefault();
         setDragging(true);
@@ -62,17 +64,17 @@ export function EditorPanel({
       }}
     >
       <div className="panel-head">
-        <h2>Editor</h2>
+        <h2>{t('editor.title')}</h2>
         <button
           type="button"
           className={`chip ${wrap ? 'active' : ''}`}
           aria-pressed={wrap}
           onClick={onToggleWrap}
         >
-          Ajustar líneas
+          {t('editor.wrap')}
         </button>
       </div>
-      <Suspense fallback={<div className="editor-loading">Cargando editor…</div>}>
+      <Suspense fallback={<div className="editor-loading">{t('editor.loading')}</div>}>
         <CodeEditor
           value={source}
           onChange={onChangeSource}
@@ -88,23 +90,23 @@ export function EditorPanel({
           onClick={onAssemble}
           disabled={disabled || running}
         >
-          Ensamblar
+          {t('editor.assemble')}
         </button>
         <button type="button" onClick={onReset} disabled={disabled || running}>
-          Reset
+          {t('editor.reset')}
         </button>
         <button type="button" className="chip" onClick={onOpenFile} disabled={disabled || running}>
-          Abrir
+          {t('editor.open')}
         </button>
         <button type="button" className="chip" onClick={onSaveFile} disabled={running}>
-          Guardar
+          {t('editor.save')}
         </button>
         <button type="button" className="chip" onClick={onShareFile} disabled={running}>
-          Compartir
+          {t('editor.share')}
         </button>
         <select
           className="example-select"
-          aria-label="Cargar ejemplo"
+          aria-label={t('editor.loadExampleAria')}
           value=""
           disabled={disabled || running}
           onChange={(event) => {
@@ -113,24 +115,25 @@ export function EditorPanel({
             if (file) onLoadExample(file);
           }}
         >
-          <option value="">Ejemplos…</option>
+          <option value="">{t('editor.examples')}</option>
           {EXAMPLES.map((example) => (
             <option key={example.file} value={example.file}>
-              {example.label}
+              {t(example.labelKey)}
             </option>
           ))}
         </select>
         <span className="muted small file-name">
-          {fileName ?? 'Sin archivo'} · {source.length} caracteres
+          {fileName ?? t('editor.noFile')} · {t('editor.characters', { count: source.length })}
         </span>
       </div>
       {errors && errors.length > 0 && (
         <div className="errors">
-          <strong>Errores de ensamblado</strong>
+          <strong>{t('editor.assemblyErrors')}</strong>
           <ul>
             {errors.map((error, index) => (
               <li key={`${error.line}-${index}`}>
-                <span className="mono">L{error.line}</span> {error.code}: {error.text}
+                <span className="mono">{t('editor.line', { line: error.line })}</span> {error.code}:{' '}
+                {error.text}
               </li>
             ))}
           </ul>

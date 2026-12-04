@@ -1,16 +1,17 @@
 // biome-ignore-all lint/a11y/noNoninteractiveTabindex: las regiones con scroll deben ser enfocables para poder desplazarlas con teclado.
 import type { SnapshotView } from '@webmips64/core/view';
+import { useI18n } from '../../hooks/useI18n';
 import { type LayoutMode, type MachineView, pcHex } from '../../lib/ui';
 import { Stat } from '../Stat';
 import { CyclesView } from './CyclesView';
 import { PipelineView } from './PipelineView';
 
 const MACHINE_TABS = [
-  ['cycles', 'Ciclos'],
-  ['regs', 'Registros'],
-  ['memory', 'Memoria'],
-  ['pipeline', 'Pipeline'],
-  ['stats', 'Stats'],
+  ['cycles', 'machine.cycles'],
+  ['regs', 'machine.registers'],
+  ['memory', 'machine.memory'],
+  ['pipeline', 'machine.pipeline'],
+  ['stats', 'machine.stats'],
 ] as const;
 
 interface MachinePanelProps {
@@ -30,14 +31,15 @@ export function MachinePanel({
   onOnlyWrittenChange,
   layout,
 }: MachinePanelProps) {
+  const { t } = useI18n();
   const memoryRows = (snapshot?.data ?? []).filter(
     (word) => !onlyWritten || word.written || word.label || word.text,
   );
 
   return (
     <section className="panel machine-panel">
-      <div className="segmented" role="tablist" aria-label="Máquina">
-        {MACHINE_TABS.map(([id, label]) => (
+      <div className="segmented" role="tablist" aria-label={t('machine.tabsAria')}>
+        {MACHINE_TABS.map(([id, labelKey]) => (
           <button
             type="button"
             key={id}
@@ -46,19 +48,19 @@ export function MachinePanel({
             className={machineView === id ? 'active' : ''}
             onClick={() => onMachineViewChange(id)}
           >
-            {label}
+            {t(labelKey)}
           </button>
         ))}
       </div>
 
-      <section className="machine-body" aria-label="Contenido de la máquina" tabIndex={0}>
+      <section className="machine-body" aria-label={t('machine.contentAria')} tabIndex={0}>
         {machineView === 'cycles' && <CyclesView snapshot={snapshot} layout={layout} />}
 
         {machineView === 'pipeline' && <PipelineView snapshot={snapshot} />}
 
         {machineView === 'regs' && (
           <>
-            <h3 className="section-title">Registros enteros</h3>
+            <h3 className="section-title">{t('machine.integerRegisters')}</h3>
             <div className="reg-grid">
               {(snapshot?.regs ?? []).map((reg, index) => (
                 <div className="reg-row" key={`r${index}`}>
@@ -67,7 +69,7 @@ export function MachinePanel({
                 </div>
               ))}
             </div>
-            <h3 className="section-title">Punto flotante</h3>
+            <h3 className="section-title">{t('machine.floatingPoint')}</h3>
             <div className="reg-grid">
               {(snapshot?.fregs ?? []).map((reg, index) => (
                 <div className="reg-row" key={`f${index}`}>
@@ -88,12 +90,12 @@ export function MachinePanel({
                   checked={onlyWritten}
                   onChange={(event) => onOnlyWrittenChange(event.target.checked)}
                 />
-                Solo escritas
+                {t('machine.onlyWritten')}
               </label>
-              <span className="hint">{memoryRows.length} palabras</span>
+              <span className="hint">{t('machine.words', { count: memoryRows.length })}</span>
             </div>
             {memoryRows.length === 0 ? (
-              <div className="empty-state">No hay palabras escritas todavía.</div>
+              <div className="empty-state">{t('machine.noWritten')}</div>
             ) : (
               <div className="mem-list">
                 {memoryRows.map((word) => (
@@ -114,31 +116,37 @@ export function MachinePanel({
 
         {machineView === 'stats' && (
           <>
-            <h3 className="section-title">Ejecución</h3>
+            <h3 className="section-title">{t('machine.execution')}</h3>
             <div className="stats-grid">
-              <Stat label="Ciclos" value={snapshot?.cycles ?? 0} />
-              <Stat label="Instrucciones" value={snapshot?.instructions ?? 0} />
+              <Stat label={t('machine.cycles')} value={snapshot?.cycles ?? 0} />
+              <Stat label={t('machine.instructionsStat')} value={snapshot?.instructions ?? 0} />
               <Stat
                 label="CPI"
                 value={snapshot && snapshot.instructions > 0 ? snapshot.stats.cpi.toFixed(3) : '—'}
               />
               <Stat label="PC" value={pcHex(snapshot?.pc)} />
             </div>
-            <h3 className="section-title">Atascos</h3>
+            <h3 className="section-title">{t('machine.stalls')}</h3>
             <div className="stats-grid">
               <Stat label="RAW" value={snapshot?.stats.rawStalls ?? 0} />
               <Stat label="WAW" value={snapshot?.stats.wawStalls ?? 0} />
               <Stat label="WAR" value={snapshot?.stats.warStalls ?? 0} />
-              <Stat label="Estructurales" value={snapshot?.stats.structuralStalls ?? 0} />
-              <Stat label="Branch taken" value={snapshot?.stats.branchTakenStalls ?? 0} />
-              <Stat label="Mispredicción" value={snapshot?.stats.branchMispredictionStalls ?? 0} />
+              <Stat label={t('machine.structural')} value={snapshot?.stats.structuralStalls ?? 0} />
+              <Stat
+                label={t('machine.branchTaken')}
+                value={snapshot?.stats.branchTakenStalls ?? 0}
+              />
+              <Stat
+                label={t('machine.misprediction')}
+                value={snapshot?.stats.branchMispredictionStalls ?? 0}
+              />
             </div>
-            <h3 className="section-title">Memoria y accesos</h3>
+            <h3 className="section-title">{t('machine.memoryAccesses')}</h3>
             <div className="stats-grid">
-              <Stat label="Loads" value={snapshot?.stats.loads ?? 0} />
-              <Stat label="Stores" value={snapshot?.stats.stores ?? 0} />
-              <Stat label="Código" value={`${snapshot?.stats.codeSize ?? 0} B`} />
-              <Stat label="Datos" value={`${snapshot?.stats.dataSize ?? 0} B`} />
+              <Stat label={t('machine.loads')} value={snapshot?.stats.loads ?? 0} />
+              <Stat label={t('machine.stores')} value={snapshot?.stats.stores ?? 0} />
+              <Stat label={t('machine.codeSize')} value={`${snapshot?.stats.codeSize ?? 0} B`} />
+              <Stat label={t('machine.dataSize')} value={`${snapshot?.stats.dataSize ?? 0} B`} />
             </div>
           </>
         )}

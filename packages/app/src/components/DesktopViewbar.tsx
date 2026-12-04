@@ -1,3 +1,4 @@
+import { useI18n } from '../hooks/useI18n';
 import type { LeftView, SideView } from '../lib/ui';
 
 interface DesktopViewbarProps {
@@ -15,17 +16,19 @@ export function DesktopViewbar({
   onChangeSideView,
   onOpenSettings,
 }: DesktopViewbarProps) {
+  const { t } = useI18n();
+
   return (
-    <div className="desktop-viewbar" role="toolbar" aria-label="Vistas de escritorio">
-      <fieldset className="viewbar-group viewbar-program" aria-label="Vista del programa">
-        <span className="viewbar-label">Programa</span>
+    <div className="desktop-viewbar" role="toolbar" aria-label={t('viewbar.viewsAria')}>
+      <fieldset className="viewbar-group viewbar-program" aria-label={t('viewbar.programAria')}>
+        <span className="viewbar-label">{t('viewbar.program')}</span>
         <button
           type="button"
           className={leftView === 'editor' ? 'active' : ''}
           aria-pressed={leftView === 'editor'}
           onClick={() => onChangeLeftView('editor')}
         >
-          Editor
+          {t('nav.editor')}
         </button>
         <button
           type="button"
@@ -33,18 +36,18 @@ export function DesktopViewbar({
           aria-pressed={leftView === 'code'}
           onClick={() => onChangeLeftView('code')}
         >
-          Código
+          {t('nav.code')}
         </button>
       </fieldset>
-      <fieldset className="viewbar-group viewbar-output" aria-label="Vista de salida">
-        <span className="viewbar-label">Salida</span>
+      <fieldset className="viewbar-group viewbar-output" aria-label={t('viewbar.outputAria')}>
+        <span className="viewbar-label">{t('viewbar.output')}</span>
         <button
           type="button"
           className={sideView === 'terminal' ? 'active' : ''}
           aria-pressed={sideView === 'terminal'}
           onClick={() => onChangeSideView('terminal')}
         >
-          Terminal
+          {t('nav.terminal')}
         </button>
         <button
           type="button"
@@ -52,17 +55,17 @@ export function DesktopViewbar({
           aria-pressed={sideView === 'events'}
           onClick={() => onChangeSideView('events')}
         >
-          Eventos
+          {t('nav.events')}
         </button>
       </fieldset>
       <button
         type="button"
         className="viewbar-settings"
-        aria-label="Ajustes"
-        title="Ajustes"
+        aria-label={t('viewbar.settings')}
+        title={t('viewbar.settings')}
         onClick={onOpenSettings}
       >
-        ⚙ Ajustes
+        ⚙ {t('viewbar.settings')}
       </button>
     </div>
   );

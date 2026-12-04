@@ -1,5 +1,6 @@
 import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { useEffect, useRef } from 'react';
+import { useI18n } from '../../hooks/useI18n';
 
 interface CodePanelProps {
   program: ProgramView | null;
@@ -16,6 +17,7 @@ export function CodePanel({
   running,
   onToggleBreakpoint,
 }: CodePanelProps) {
+  const { t } = useI18n();
   const listRef = useRef<HTMLDivElement>(null);
   const codeLines = (program?.code ?? []).filter((line) => line.used);
 
@@ -28,12 +30,12 @@ export function CodePanel({
   return (
     <section className="panel code-panel">
       <div className="panel-head">
-        <h2>Código</h2>
-        <span className="hint">{codeLines.length} instrucciones</span>
+        <h2>{t('code.title')}</h2>
+        <span className="hint">{t('code.instructions', { count: codeLines.length })}</span>
       </div>
       <div className="code-list" ref={listRef}>
         {codeLines.length === 0 ? (
-          <div className="empty-state">Ensamblá un programa para ver el código.</div>
+          <div className="empty-state">{t('code.empty')}</div>
         ) : (
           codeLines.map((line) => {
             const hasBreakpoint = snapshot?.breakpoints.includes(line.addr) ?? false;
@@ -43,7 +45,7 @@ export function CodePanel({
                 <button
                   type="button"
                   className={`code-bp ${hasBreakpoint ? 'active' : ''}`}
-                  aria-label={`Alternar breakpoint en 0x${line.addr.toString(16)}`}
+                  aria-label={t('code.toggleBreakpoint', { addr: line.addr.toString(16) })}
                   aria-pressed={hasBreakpoint}
                   disabled={running || busy}
                   onClick={() => onToggleBreakpoint(line.addr)}

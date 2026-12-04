@@ -1,5 +1,6 @@
 import type { SnapshotView } from '@webmips64/core/view';
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '../../hooks/useI18n';
 
 interface TerminalPanelProps {
   snapshot: SnapshotView | null;
@@ -7,6 +8,7 @@ interface TerminalPanelProps {
 }
 
 export function TerminalPanel({ snapshot, onSendInput }: TerminalPanelProps) {
+  const { t } = useI18n();
   const [input, setInput] = useState('');
   const [textCleared, setTextCleared] = useState(false);
   const [graphicsCleared, setGraphicsCleared] = useState(false);
@@ -86,13 +88,15 @@ export function TerminalPanel({ snapshot, onSendInput }: TerminalPanelProps) {
   return (
     <section className="panel terminal-panel">
       <div className="panel-head">
-        <h2>Terminal</h2>
-        <span className="hint">{snapshot?.screen.drawn ? 'gráficos' : 'texto'}</span>
+        <h2>{t('terminal.title')}</h2>
+        <span className="hint">
+          {snapshot?.screen.drawn ? t('terminal.graphics') : t('terminal.text')}
+        </span>
       </div>
 
       <div className="terminal-toolbar">
         <button type="button" className="chip" onClick={clearText} disabled={!terminal}>
-          Limpiar texto
+          {t('terminal.clearText')}
         </button>
         <button
           type="button"
@@ -100,35 +104,31 @@ export function TerminalPanel({ snapshot, onSendInput }: TerminalPanelProps) {
           onClick={clearGraphics}
           disabled={!snapshot?.screen.drawn}
         >
-          Limpiar gráficos
+          {t('terminal.clearGraphics')}
         </button>
-        {textCleared && <span className="hint">Vista de texto limpia</span>}
-        {graphicsCleared && <span className="hint">Vista gráfica limpia</span>}
+        {textCleared && <span className="hint">{t('terminal.textCleared')}</span>}
+        {graphicsCleared && <span className="hint">{t('terminal.graphicsCleared')}</span>}
       </div>
 
       {(!snapshot?.screen.drawn || terminal.trim().length > 0 || textCleared) && (
         <pre className="terminal-output" ref={outputRef} role="log" aria-live="polite">
-          {textCleared ? '' : terminal || 'Sin salida todavía.'}
+          {textCleared ? '' : terminal || t('terminal.noOutput')}
         </pre>
       )}
-      {textCleared && (
-        <p className="terminal-cleared-hint">
-          Esto solo limpia la vista; la máquina conserva su salida.
-        </p>
-      )}
+      {textCleared && <p className="terminal-cleared-hint">{t('terminal.clearedHint')}</p>}
       {snapshot?.screen.drawn && (
         <div
           className={`terminal-graphics ${
             (snapshot.terminal ?? '').trim().length === 0 ? 'graphics-only' : ''
           }`}
         >
-          <span className="hint">Pantalla gráfica 50×50</span>
+          <span className="hint">{t('terminal.graphicsScreen')}</span>
           <canvas
             ref={screenCanvasRef}
             className="pixel-canvas"
             width={50}
             height={50}
-            aria-label="Pantalla gráfica de la terminal"
+            aria-label={t('terminal.canvasAria')}
           />
         </div>
       )}
@@ -141,7 +141,7 @@ export function TerminalPanel({ snapshot, onSendInput }: TerminalPanelProps) {
           }}
         >
           <label htmlFor="terminal-value">
-            {snapshot.inputKind === 'char' ? 'Carácter' : 'Valor'}
+            {snapshot.inputKind === 'char' ? t('terminal.inputChar') : t('terminal.inputValue')}
           </label>
           <input
             id="terminal-value"
@@ -161,13 +161,13 @@ export function TerminalPanel({ snapshot, onSendInput }: TerminalPanelProps) {
             className="terminal-erase"
             onClick={() => setInput((value) => value.slice(0, -1))}
             disabled={!input}
-            aria-label="Borrar último carácter"
-            title="Borrar último carácter"
+            aria-label={t('terminal.erase')}
+            title={t('terminal.erase')}
           >
             ⌫
           </button>
           <button className="primary" type="submit" disabled={!input}>
-            Enviar
+            {t('terminal.send')}
           </button>
         </form>
       )}

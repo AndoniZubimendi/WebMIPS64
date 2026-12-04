@@ -1,11 +1,12 @@
+import { useI18n } from '../hooks/useI18n';
 import type { Tab } from '../lib/ui';
 
 const TABS = [
-  ['editor', 'Editor'],
-  ['code', 'Código'],
-  ['machine', 'Máquina'],
-  ['events', 'Eventos'],
-  ['terminal', 'Terminal'],
+  ['editor', 'nav.editor'],
+  ['code', 'nav.code'],
+  ['machine', 'nav.machine'],
+  ['events', 'nav.events'],
+  ['terminal', 'nav.terminal'],
 ] as const;
 
 interface MobileNavProps {
@@ -16,9 +17,11 @@ interface MobileNavProps {
 }
 
 export function MobileNav({ tab, settingsOpen, onChangeTab, onOpenSettings }: MobileNavProps) {
+  const { t } = useI18n();
+
   return (
-    <nav className="bottom-nav" aria-label="Vistas">
-      {TABS.map(([id, label]) => (
+    <nav className="bottom-nav" aria-label={t('nav.views')}>
+      {TABS.map(([id, labelKey]) => (
         <button
           type="button"
           key={id}
@@ -26,7 +29,7 @@ export function MobileNav({ tab, settingsOpen, onChangeTab, onOpenSettings }: Mo
           aria-current={tab === id ? 'page' : undefined}
           onClick={() => onChangeTab(id)}
         >
-          {label}
+          {t(labelKey)}
         </button>
       ))}
       <button
@@ -35,7 +38,7 @@ export function MobileNav({ tab, settingsOpen, onChangeTab, onOpenSettings }: Mo
         aria-haspopup="dialog"
         onClick={onOpenSettings}
       >
-        Ajustes
+        {t('nav.settings')}
       </button>
     </nav>
   );

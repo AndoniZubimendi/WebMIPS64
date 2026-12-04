@@ -10,6 +10,7 @@ import { tags } from '@lezer/highlight';
 import type { AsmError } from '@webmips64/core';
 import { basicSetup } from 'codemirror';
 import { useEffect, useRef } from 'react';
+import { useI18n } from '../hooks/useI18n';
 import { mipsLanguage } from '../lib/mipsLanguage';
 
 interface CodeEditorProps {
@@ -95,7 +96,6 @@ const focusScroller = ViewPlugin.fromClass(
   class {
     constructor(view: EditorView) {
       view.scrollDOM.tabIndex = 0;
-      view.scrollDOM.setAttribute('aria-label', 'Área de desplazamiento del editor');
     }
   },
 );
@@ -107,6 +107,7 @@ export function CodeEditor({
   wrap = false,
   errors = null,
 }: CodeEditorProps) {
+  const { t } = useI18n();
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
@@ -134,7 +135,6 @@ export function CodeEditor({
         readOnlyCompartment.of(readOnlyExtensions(readOnly)),
         wrapCompartment.of(wrap ? EditorView.lineWrapping : []),
         EditorView.contentAttributes.of({
-          'aria-label': 'Editor de código MIPS64',
           spellcheck: 'false',
           autocapitalize: 'off',
           autocorrect: 'off',
@@ -154,6 +154,13 @@ export function CodeEditor({
       viewRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    view.contentDOM.setAttribute('aria-label', t('editor.codeAria'));
+    view.scrollDOM.setAttribute('aria-label', t('editor.scrollAria'));
+  }, [t]);
 
   useEffect(() => {
     const view = viewRef.current;

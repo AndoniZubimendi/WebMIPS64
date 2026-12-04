@@ -1,6 +1,7 @@
 import type { Message } from '@webmips64/core';
 import { messageText } from '@webmips64/core';
 import type { SnapshotView } from '@webmips64/core/view';
+import type { TFunction } from './i18n';
 
 export type Tab = 'editor' | 'code' | 'machine' | 'events' | 'terminal';
 export type MachineView = 'cycles' | 'regs' | 'memory' | 'pipeline' | 'stats';
@@ -42,12 +43,50 @@ export function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-export function statusLabel(snapshot: SnapshotView | null, messages?: Message[] | null): string {
-  if (snapshot?.status === 'waiting_input') return 'Esperando entrada';
-  if (snapshot?.status === 'halted') return 'Finalizado';
+export function statusLabel(
+  snapshot: SnapshotView | null,
+  messages: Message[] | null | undefined,
+  t: TFunction,
+): string {
+  if (snapshot?.status === 'waiting_input') return t('app.waitingInput');
+  if (snapshot?.status === 'halted') return t('app.halted');
   const message = messages?.find((item) => !item.code.endsWith('_stall')) ?? messages?.[0];
-  if (message) return messageText(message);
-  return 'Listo';
+  if (!message) return t('app.ready');
+
+  switch (message.code) {
+    case 'raw_stall':
+      return t('message.rawStall', { stage: message.stage ?? '', reg: message.reg ?? '' });
+    case 'waw_stall':
+      return t('message.wawStall', { stage: message.stage ?? '', reg: message.reg ?? '' });
+    case 'war_stall':
+      return t('message.warStall', { stage: message.stage ?? '', reg: message.reg ?? '' });
+    case 'branch_taken_stall':
+      return t('message.branchTakenStall');
+    case 'branch_mispredicted_stall':
+      return t('message.branchMispredictedStall');
+    case 'structural_stall':
+      return t('message.structuralStall', { stage: message.stage ?? '' });
+    case 'no_such_code_memory':
+      return t('message.noSuchCodeMemory');
+    case 'integer_overflow':
+      return t('message.integerOverflow');
+    case 'divide_by_zero':
+      return t('message.divideByZero');
+    case 'uninitialized_memory':
+      return t('message.uninitializedMemory');
+    case 'no_such_data_memory':
+      return t('message.noSuchDataMemory');
+    case 'data_misaligned':
+      return t('message.dataMisaligned');
+    case 'unpredictable_delay_slot':
+      return t('message.unpredictableDelaySlot');
+    case 'unpredictable_division':
+      return t('message.unpredictableDivision');
+    case 'waiting_input':
+      return t('message.waitingInput');
+    default:
+      return messageText(message);
+  }
 }
 
 export function pcHex(pc: number | undefined): string {

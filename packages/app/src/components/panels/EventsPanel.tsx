@@ -1,13 +1,14 @@
 import type { SnapshotView } from '@webmips64/core/view';
 import { useEffect, useRef } from 'react';
+import { useI18n } from '../../hooks/useI18n';
 import { eventLabel, isErrorEvent, isStallEvent } from '../../lib/events';
 import { stageColor, textOnStage } from '../../lib/stages';
 import type { EventFilter } from '../../lib/ui';
 
 const EVENT_FILTERS = [
-  ['all', 'Todo'],
-  ['stalls', 'Atascos'],
-  ['errors', 'Errores'],
+  ['all', 'events.all'],
+  ['stalls', 'events.stalls'],
+  ['errors', 'events.errors'],
 ] as const;
 
 interface EventsPanelProps {
@@ -23,6 +24,7 @@ export function EventsPanel({
   onEventFilterChange,
   onGoToCycle,
 }: EventsPanelProps) {
+  const { language, t } = useI18n();
   const listRef = useRef<HTMLDivElement>(null);
   const visibleEvents = (snapshot?.eventLog ?? []).filter((event) => {
     if (eventFilter === 'stalls') return isStallEvent(event.code);
@@ -39,23 +41,23 @@ export function EventsPanel({
   return (
     <section className="panel events-panel">
       <div className="panel-head">
-        <h2>Eventos</h2>
-        <span className="hint">{visibleEvents.length} eventos</span>
+        <h2>{t('events.title')}</h2>
+        <span className="hint">{t('events.count', { count: visibleEvents.length })}</span>
       </div>
       <div className="events-filter">
-        {EVENT_FILTERS.map(([id, label]) => (
+        {EVENT_FILTERS.map(([id, labelKey]) => (
           <button
             type="button"
             key={id}
             className={eventFilter === id ? 'active' : ''}
             onClick={() => onEventFilterChange(id)}
           >
-            {label}
+            {t(labelKey)}
           </button>
         ))}
       </div>
       {visibleEvents.length === 0 ? (
-        <div className="empty-state">Todavía no hay eventos.</div>
+        <div className="empty-state">{t('events.empty')}</div>
       ) : (
         <div className="event-list" ref={listRef}>
           {visibleEvents.map((event, index) => {
@@ -65,7 +67,7 @@ export function EventsPanel({
                 type="button"
                 key={`${event.cycle}-${event.code}-${index}`}
                 className="event-row"
-                title={`Ir al ciclo ${event.cycle}`}
+                title={t('events.goToCycle', { cycle: event.cycle })}
                 onClick={() => onGoToCycle(event.cycle)}
               >
                 <span className="event-cycle">c{event.cycle}</span>
@@ -74,7 +76,7 @@ export function EventsPanel({
                     isErrorEvent(event.code) ? 'error' : isStallEvent(event.code) ? 'stall' : ''
                   }`}
                 >
-                  {eventLabel(event.code)}
+                  {eventLabel(event.code, language)}
                 </span>
                 {event.stage ? (
                   <span

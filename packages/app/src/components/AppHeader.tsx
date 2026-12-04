@@ -1,3 +1,5 @@
+import { useI18n } from '../hooks/useI18n';
+
 interface AppHeaderProps {
   disabled: boolean;
   running: boolean;
@@ -17,6 +19,8 @@ export function AppHeader({
   onRun,
   onStop,
 }: AppHeaderProps) {
+  const { t } = useI18n();
+
   return (
     <header className="appbar">
       <div className="brand">
@@ -27,16 +31,16 @@ export function AppHeader({
           type="button"
           onClick={onStep}
           disabled={disabled || running}
-          title="Paso (F7)"
+          title={t('header.stepTitle')}
           aria-keyshortcuts="F7"
         >
-          Paso
+          {t('header.step')}
         </button>
         <button
           type="button"
           onClick={onStepMulti}
           disabled={disabled || running}
-          title="Multi-paso (F8)"
+          title={t('header.multiStepTitle')}
           aria-keyshortcuts="F8"
         >
           +{stepCount}
@@ -46,20 +50,20 @@ export function AppHeader({
           className="primary"
           onClick={onRun}
           disabled={disabled || running}
-          title="Ejecutar (F4)"
+          title={t('header.runTitle')}
           aria-keyshortcuts="F4"
         >
-          Ejecutar
+          {t('header.run')}
         </button>
         <button
           type="button"
           className="danger"
           onClick={onStop}
           disabled={!running}
-          title="Detener (F5)"
+          title={t('header.stopTitle')}
           aria-keyshortcuts="F5"
         >
-          Detener
+          {t('header.stop')}
         </button>
       </div>
     </header>
