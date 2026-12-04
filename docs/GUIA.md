@@ -77,7 +77,7 @@ del ciclo actual se resalta en verde. Los colores de las celdas indican la etapa
 
 ## Pantalla completa
 
-El botón **⛶** de la barra superior activa el modo pantalla completa cuando el
+El botón **⛶** de la barra de estado activa el modo pantalla completa cuando el
 navegador lo permite. En Android/Chrome oculta las barras del sistema para
 aprovechar toda la pantalla; en escritorio hace lo mismo que `F11`. Volvé a
 tocarlo (o usá `Esc`) para salir.

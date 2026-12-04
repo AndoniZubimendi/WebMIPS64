@@ -282,6 +282,16 @@ button.link {
   color: var(--warn-fg);
 }
 
+.status-fullscreen {
+  flex: 0 0 auto;
+  width: 32px;
+  min-width: 32px;
+  height: 30px;
+  min-height: 30px;
+  margin-left: auto;
+  padding: 0;
+}
+
 .status-pill.ok {
   background: var(--ok-bg);
   color: var(--ok-fg);

@@ -261,16 +261,20 @@ export function App() {
         disabled={disabled}
         running={running}
         stepCount={settings.stepCount}
-        fullscreenAvailable={fullscreen.supported}
-        fullscreenActive={fullscreen.active}
         onStep={stepOnce}
         onStepMulti={stepMulti}
         onRun={runEngine}
         onStop={stop}
-        onToggleFullscreen={() => void fullscreen.toggle()}
       />
 
-      <StatusBar snapshot={snapshot} status={status} onFocusTerminal={focusTerminal} />
+      <StatusBar
+        snapshot={snapshot}
+        status={status}
+        fullscreenAvailable={fullscreen.supported}
+        fullscreenActive={fullscreen.active}
+        onFocusTerminal={focusTerminal}
+        onToggleFullscreen={() => void fullscreen.toggle()}
+      />
 
       <Timeline
         timeTravel={timeTravel}
