@@ -1,7 +1,8 @@
 import type { ProgramView, SnapshotView } from '@webmips64/core/view';
-import { useEffect, useRef } from 'react';
+import { type CSSProperties, useEffect, useRef } from 'react';
 import { useI18n } from '../../hooks/useI18n';
-import { currentIfAddress } from '../../lib/currentCycle';
+import { currentCycleEntries, currentIfAddress } from '../../lib/currentCycle';
+import { stageColor } from '../../lib/stages';
 
 interface CodePanelProps {
   program: ProgramView | null;
@@ -22,6 +23,9 @@ export function CodePanel({
   const listRef = useRef<HTMLDivElement>(null);
   const codeLines = (program?.code ?? []).filter((line) => line.used);
   const currentIf = currentIfAddress(snapshot);
+  const stagesByAddr = new Map(
+    currentCycleEntries(snapshot).map((entry) => [entry.addr, entry.stage]),
+  );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-scrollear cuando cambia el IF del ciclo actual o se reensambla el programa.
   useEffect(() => {
@@ -42,8 +46,20 @@ export function CodePanel({
           codeLines.map((line) => {
             const hasBreakpoint = snapshot?.breakpoints.includes(line.addr) ?? false;
             const atPc = currentIf === line.addr;
+            const stage = stagesByAddr.get(line.addr);
+            const rowStyle = stage
+              ? ({
+                  '--code-stage-color': stageColor(stage),
+                  '--code-stage-bg': `${stageColor(stage)}24`,
+                } as CSSProperties)
+              : undefined;
             return (
-              <div key={line.addr} className={`code-row ${atPc ? 'pc' : ''}`}>
+              <div
+                key={line.addr}
+                className={`code-row ${atPc ? 'pc' : ''} ${stage ? 'current-instruction' : ''}`}
+                data-stage={stage}
+                style={rowStyle}
+              >
                 <button
                   type="button"
                   className={`code-bp ${hasBreakpoint ? 'active' : ''}`}

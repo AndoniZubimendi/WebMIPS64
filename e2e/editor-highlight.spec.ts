@@ -95,7 +95,14 @@ test('mantiene el editor alineado con la columna actual de ciclos', async ({ pag
   await expect(page.locator('.statusline .mono')).toHaveText('0x00000004');
 
   await showCode(page);
-  const currentRow = page.locator('.code-row.pc');
-  await expect(currentRow).toContainText('daddi r2, r0, 2');
-  await expect(currentRow).not.toContainText('daddi r1');
+  const currentRows = page.locator('.code-row.current-instruction');
+  await expect(currentRows).toHaveCount(2);
+  await expect(page.locator('.code-row.current-instruction[data-stage="ID"]')).toContainText(
+    'daddi r1, r0, 1',
+  );
+  await expect(page.locator('.code-row.current-instruction[data-stage="IF"]')).toContainText(
+    'daddi r2, r0, 2',
+  );
+  await expect(currentRows.filter({ hasText: 'halt' })).toHaveCount(0);
+  await expect(page.locator('.code-row.pc')).toContainText('daddi r2, r0, 2');
 });
