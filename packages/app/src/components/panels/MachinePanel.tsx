@@ -16,6 +16,13 @@ const MACHINE_TABS = [
   ['stats', 'machine.stats'],
 ] as const;
 
+function tabClass(active: boolean, compact = false): string {
+  const size = compact ? 'min-h-8 text-[11px]' : 'min-h-9 text-xs';
+  return `flex-1 rounded-lg border-0 px-1.5 py-1 font-semibold hover:bg-surface-muted max-[420px]:px-0.5 ${size} ${
+    active ? 'bg-surface-muted text-brand-text' : 'bg-transparent text-ink-muted'
+  }`;
+}
+
 interface MachinePanelProps {
   snapshot: SnapshotView | null;
   program: ProgramView | null;
@@ -56,15 +63,19 @@ export function MachinePanel({
     .filter(({ index }) => !onlyUsedRegisters || usedRegisters.fp.has(index));
 
   return (
-    <section className="panel machine-panel">
-      <div className="segmented" role="tablist" aria-label={t('machine.tabsAria')}>
+    <section className="panel machine-panel overflow-hidden">
+      <div
+        className="segmented flex shrink-0 gap-1 border-b border-line px-2 py-1.5"
+        role="tablist"
+        aria-label={t('machine.tabsAria')}
+      >
         {MACHINE_TABS.map(([id, labelKey]) => (
           <button
             type="button"
             key={id}
             role="tab"
             aria-selected={machineView === id}
-            className={machineView === id ? 'active' : ''}
+            className={tabClass(machineView === id)}
             onClick={() => onMachineViewChange(id)}
           >
             {t(labelKey)}
@@ -72,18 +83,25 @@ export function MachinePanel({
         ))}
       </div>
 
-      <section className="machine-body" aria-label={t('machine.contentAria')} tabIndex={0}>
+      <section
+        className="machine-body min-h-0 flex-1 overflow-auto pb-3"
+        aria-label={t('machine.contentAria')}
+        tabIndex={0}
+      >
         {machineView === 'cycles' && <CyclesView snapshot={snapshot} layout={layout} />}
 
         {machineView === 'pipeline' && <PipelineView snapshot={snapshot} />}
 
         {machineView === 'regs' && (
           <>
-            <div className="memory-toolbar reg-toolbar">
-              <fieldset className="segmented reg-tabs" aria-label={t('machine.registerTypeAria')}>
+            <div className="memory-toolbar flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
+              <fieldset
+                className="segmented reg-tabs m-0 flex min-w-0 flex-1 gap-1 border-0 p-0"
+                aria-label={t('machine.registerTypeAria')}
+              >
                 <button
                   type="button"
-                  className={registerTab === 'int' ? 'active' : ''}
+                  className={tabClass(registerTab === 'int', true)}
                   aria-pressed={registerTab === 'int'}
                   onClick={() => onRegisterTabChange('int')}
                 >
@@ -91,16 +109,17 @@ export function MachinePanel({
                 </button>
                 <button
                   type="button"
-                  className={registerTab === 'fp' ? 'active' : ''}
+                  className={tabClass(registerTab === 'fp', true)}
                   aria-pressed={registerTab === 'fp'}
                   onClick={() => onRegisterTabChange('fp')}
                 >
                   {t('machine.floatingPoint')}
                 </button>
               </fieldset>
-              <label className="check">
+              <label className="inline-flex items-center gap-[7px] text-xs text-ink-muted">
                 <input
                   type="checkbox"
+                  className="size-4 accent-brand-text"
                   checked={onlyUsedRegisters}
                   onChange={(event) => onOnlyUsedRegistersChange(event.target.checked)}
                 />
@@ -109,25 +128,47 @@ export function MachinePanel({
             </div>
             {registerTab === 'int' ? (
               integerRegisters.length === 0 ? (
-                <div className="empty-state">{t('machine.noUsedRegisters')}</div>
+                <div className="px-3 py-6 text-center text-xs text-ink-muted">
+                  {t('machine.noUsedRegisters')}
+                </div>
               ) : (
-                <div className="reg-grid">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-x-3 gap-y-px px-3 py-2">
                   {integerRegisters.map(({ reg, index }) => (
-                    <div className="reg-row" key={`r${index}`}>
-                      <span className="reg-name">{reg.name}</span>
-                      <span className={`reg-value mono source-${reg.source}`}>{reg.value}</span>
+                    <div
+                      className="reg-row flex items-baseline justify-between gap-2.5 rounded-md px-1.5 py-[5px] odd:bg-surface-muted"
+                      key={`r${index}`}
+                    >
+                      <span className="reg-name min-w-[52px] font-mono text-xs text-ink-muted">
+                        {reg.name}
+                      </span>
+                      <span
+                        className={`reg-value mono source-${reg.source} truncate text-xs tracking-[0.02em]`}
+                      >
+                        {reg.value}
+                      </span>
                     </div>
                   ))}
                 </div>
               )
             ) : floatRegisters.length === 0 ? (
-              <div className="empty-state">{t('machine.noUsedRegisters')}</div>
+              <div className="px-3 py-6 text-center text-xs text-ink-muted">
+                {t('machine.noUsedRegisters')}
+              </div>
             ) : (
-              <div className="reg-grid">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-x-3 gap-y-px px-3 py-2">
                 {floatRegisters.map(({ reg, index }) => (
-                  <div className="reg-row" key={`f${index}`}>
-                    <span className="reg-name">{reg.name}</span>
-                    <span className={`reg-value mono source-${reg.source}`}>{reg.bits}</span>
+                  <div
+                    className="reg-row flex items-baseline justify-between gap-2.5 rounded-md px-1.5 py-[5px] odd:bg-surface-muted"
+                    key={`f${index}`}
+                  >
+                    <span className="reg-name min-w-[52px] font-mono text-xs text-ink-muted">
+                      {reg.name}
+                    </span>
+                    <span
+                      className={`reg-value mono source-${reg.source} truncate text-xs tracking-[0.02em]`}
+                    >
+                      {reg.bits}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -137,28 +178,36 @@ export function MachinePanel({
 
         {machineView === 'memory' && (
           <>
-            <div className="memory-toolbar">
-              <label className="check">
+            <div className="memory-toolbar flex items-center justify-between gap-2 border-b border-line px-3 py-2">
+              <label className="inline-flex items-center gap-[7px] text-xs text-ink-muted">
                 <input
                   type="checkbox"
+                  className="size-4 accent-brand-text"
                   checked={onlyWritten}
                   onChange={(event) => onOnlyWrittenChange(event.target.checked)}
                 />
                 {t('machine.onlyWritten')}
               </label>
-              <span className="hint">{t('machine.words', { count: memoryRows.length })}</span>
+              <span className="text-[11px] text-ink-muted">
+                {t('machine.words', { count: memoryRows.length })}
+              </span>
             </div>
             {memoryRows.length === 0 ? (
-              <div className="empty-state">{t('machine.noWritten')}</div>
+              <div className="px-3 py-6 text-center text-xs text-ink-muted">
+                {t('machine.noWritten')}
+              </div>
             ) : (
-              <div className="mem-list">
+              <div className="flex flex-col">
                 {memoryRows.map((word) => (
-                  <div className="mem-row" key={word.addr}>
-                    <span className="mono mem-addr">
+                  <div
+                    className="mem-row grid grid-cols-[62px_136px_minmax(0,1fr)] items-baseline gap-2 px-3 py-1 even:bg-surface-muted"
+                    key={word.addr}
+                  >
+                    <span className="mono mem-addr text-[11px] text-ink-muted">
                       0x{word.addr.toString(16).padStart(4, '0')}
                     </span>
-                    <span className="mono mem-val">{word.value}</span>
-                    <span className="mem-text">
+                    <span className="mono mem-val truncate text-[11px]">{word.value}</span>
+                    <span className="mem-text truncate text-[11px] text-ink-muted">
                       {word.text || (word.label ? `${word.label}:` : '')}
                     </span>
                   </div>
@@ -170,8 +219,10 @@ export function MachinePanel({
 
         {machineView === 'stats' && (
           <>
-            <h3 className="section-title">{t('machine.execution')}</h3>
-            <div className="stats-grid">
+            <h3 className="mx-3 mb-1 mt-3 text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+              {t('machine.execution')}
+            </h3>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-1.5 px-3 py-2">
               <Stat label={t('machine.cycles')} value={snapshot?.cycles ?? 0} />
               <Stat label={t('machine.instructionsStat')} value={snapshot?.instructions ?? 0} />
               <Stat
@@ -180,8 +231,10 @@ export function MachinePanel({
               />
               <Stat label="PC" value={pcHex(currentPc(snapshot))} />
             </div>
-            <h3 className="section-title">{t('machine.stalls')}</h3>
-            <div className="stats-grid">
+            <h3 className="mx-3 mb-1 mt-3 text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+              {t('machine.stalls')}
+            </h3>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-1.5 px-3 py-2">
               <Stat label="RAW" value={snapshot?.stats.rawStalls ?? 0} />
               <Stat label="WAW" value={snapshot?.stats.wawStalls ?? 0} />
               <Stat label="WAR" value={snapshot?.stats.warStalls ?? 0} />
@@ -195,8 +248,10 @@ export function MachinePanel({
                 value={snapshot?.stats.branchMispredictionStalls ?? 0}
               />
             </div>
-            <h3 className="section-title">{t('machine.memoryAccesses')}</h3>
-            <div className="stats-grid">
+            <h3 className="mx-3 mb-1 mt-3 text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+              {t('machine.memoryAccesses')}
+            </h3>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-1.5 px-3 py-2">
               <Stat label={t('machine.loads')} value={snapshot?.stats.loads ?? 0} />
               <Stat label={t('machine.stores')} value={snapshot?.stats.stores ?? 0} />
               <Stat label={t('machine.codeSize')} value={`${snapshot?.stats.codeSize ?? 0} B`} />
