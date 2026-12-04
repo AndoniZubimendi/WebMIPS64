@@ -1,5 +1,6 @@
 import type { SnapshotView } from '@webmips64/core/view';
 import { useI18n } from '../hooks/useI18n';
+import { currentPc } from '../lib/currentCycle';
 import { pcHex } from '../lib/ui';
 
 interface StatusBarProps {
@@ -32,7 +33,7 @@ export function StatusBar({
       </span>
       <span>{t('status.cycles', { count: snapshot?.cycles ?? 0 })}</span>
       <span>{t('status.instructions', { count: snapshot?.instructions ?? 0 })}</span>
-      <span className="mono">{pcHex(snapshot?.pc)}</span>
+      <span className="mono">{pcHex(currentPc(snapshot))}</span>
       {snapshot?.status === 'waiting_input' && (
         <button type="button" className="link" onClick={onFocusTerminal}>
           {t('status.goToTerminal')}

@@ -3,6 +3,7 @@ import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { useMemo } from 'react';
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
 import { useI18n } from '../hooks/useI18n';
+import { currentCycleEntries } from '../lib/currentCycle';
 import { type InstructionHighlight, stageColor } from '../lib/stages';
 import type {
   EventFilter,
@@ -20,29 +21,11 @@ import { EventsPanel } from './panels/EventsPanel';
 import { MachinePanel } from './panels/MachinePanel';
 import { TerminalPanel } from './panels/TerminalPanel';
 
-function pipelineSlots(snapshot: SnapshotView): { addr: number; stage: string }[] {
-  const pipe = snapshot.pipeline;
-  const slots: { addr: number; stage: string }[] = [];
-  if (pipe.if.active) slots.push({ addr: pipe.if.addr, stage: 'IF' });
-  if (pipe.id.active) slots.push({ addr: pipe.id.addr, stage: 'ID' });
-  if (pipe.ex.active) slots.push({ addr: pipe.ex.addr, stage: 'EX' });
-  pipe.add.forEach((slot, index) => {
-    if (slot.active) slots.push({ addr: slot.addr, stage: `A${index}` });
-  });
-  pipe.mul.forEach((slot, index) => {
-    if (slot.active) slots.push({ addr: slot.addr, stage: `M${index}` });
-  });
-  if (pipe.div.active) slots.push({ addr: pipe.div.addr, stage: 'DIV' });
-  if (pipe.mem.active) slots.push({ addr: pipe.mem.addr, stage: 'MEM' });
-  if (pipe.wb.active) slots.push({ addr: pipe.wb.addr, stage: 'WB' });
-  return slots;
-}
-
 function highlightedInstructions(
   snapshot: SnapshotView | null,
   program: ProgramView | null,
 ): InstructionHighlight[] {
-  if (!snapshot?.loaded || !program) return [];
+  if (!program) return [];
 
   const lineByAddr = new Map<number, number>();
   for (const codeLine of program.code) {
@@ -53,11 +36,11 @@ function highlightedInstructions(
 
   const instructions: InstructionHighlight[] = [];
   const seenLines = new Set<number>();
-  for (const slot of pipelineSlots(snapshot)) {
-    const line = lineByAddr.get(slot.addr);
+  for (const entry of currentCycleEntries(snapshot)) {
+    const line = lineByAddr.get(entry.addr);
     if (line === undefined || seenLines.has(line)) continue;
     seenLines.add(line);
-    instructions.push({ line, stage: slot.stage, color: stageColor(slot.stage) });
+    instructions.push({ line, stage: entry.stage, color: stageColor(entry.stage) });
   }
   return instructions;
 }
