@@ -138,7 +138,7 @@ Los ajustes y las vistas elegidas se guardan en el navegador. El botón
   disponible; si no, se descarga o se sube el archivo.
 - El último programa se guarda en el navegador. Al volver a abrir la app se
   recupera, salvo que la URL traiga un programa compartido.
-- Un enlace **Compartir** contiene el programa en el hash de la URL. Para
+- Un enlace **Compartir** contiene el programa comprimido en el hash de la URL. Para
   programas muy grandes el enlace puede quedar demasiado largo para algunos
   navegadores o chats.
 - El botón **QR** abre un código escaneable para pasar el programa al celular.

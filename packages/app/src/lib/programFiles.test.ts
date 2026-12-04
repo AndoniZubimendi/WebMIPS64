@@ -19,6 +19,13 @@ describe('programFiles', () => {
     expect(decodeProgramFromHash(hash.slice(1))).toBe(SOURCE);
   });
 
+  it('comprime el programa antes de pasarlo al hash', () => {
+    const source = `.text\n${'; relleno\n'.repeat(2000)}    halt\n`;
+    const hash = encodeProgramToHash(source);
+    expect(hash.length).toBeLessThan(source.length / 2);
+    expect(decodeProgramFromHash(hash)).toBe(source);
+  });
+
   it('devuelve null para hashes ausentes o inválidos', () => {
     expect(decodeProgramFromHash('')).toBeNull();
     expect(decodeProgramFromHash('#otro=1')).toBeNull();

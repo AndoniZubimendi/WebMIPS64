@@ -1,3 +1,4 @@
+import { unzlibSync, zlibSync } from 'fflate';
 import { DEFAULT_PROGRAM } from './defaultProgram';
 import { type Language, translate } from './i18n';
 
@@ -54,23 +55,22 @@ function fileSystemWindow(): FileSystemAccessWindow {
   return window as FileSystemAccessWindow;
 }
 
-function toBase64Url(text: string): string {
-  const bytes = new TextEncoder().encode(text);
+function bytesToBase64Url(bytes: Uint8Array): string {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-function fromBase64Url(value: string): string {
+function base64UrlToBytes(value: string): Uint8Array {
   const normalized = value.replace(/-/g, '+').replace(/_/g, '/');
   const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
   const binary = atob(padded);
-  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 }
 
 export function encodeProgramToHash(source: string): string {
-  return `#p=${toBase64Url(source)}`;
+  const compressed = zlibSync(new TextEncoder().encode(source), { level: 9 });
+  return `#p=${bytesToBase64Url(compressed)}`;
 }
 
 export function decodeProgramFromHash(hash: string): string | null {
@@ -78,7 +78,7 @@ export function decodeProgramFromHash(hash: string): string | null {
   const encoded = new URLSearchParams(raw).get('p');
   if (!encoded) return null;
   try {
-    return fromBase64Url(encoded);
+    return new TextDecoder().decode(unzlibSync(base64UrlToBytes(encoded)));
   } catch {
     return null;
   }

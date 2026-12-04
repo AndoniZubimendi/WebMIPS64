@@ -41,8 +41,9 @@ automáticamente).
   táctiles ampliados y botón de pantalla completa cuando el navegador lo
   permite.
 - **Archivos y compartir**: abrir `.s`/`.asm`, guardar/descargar, drag & drop,
-  recordar el último programa, compartir por URL (hash) y mostrar un QR del
-  enlace para pasar el programa al celular, sin backend.
+  recordar el último programa, compartir por URL con el programa comprimido en
+  el hash y mostrar un QR del enlace para pasar el programa al celular, sin
+  backend.
 - **PWA/offline**: manifest instalable, service worker con precache del shell,
   worker, CSS, iconos y ejemplos, aviso de actualización y funcionamiento
   offline.
