@@ -15,6 +15,8 @@
   --color-brand: var(--primary);
   --color-brand-dark: var(--primary-dark);
   --color-brand-text: var(--primary-text);
+  --color-action: var(--primary-button);
+  --color-action-hover: var(--primary-button-hover);
   --color-danger: var(--danger);
   --color-danger-bg: var(--danger-bg);
   --color-danger-fg: var(--danger-fg);
@@ -223,53 +225,6 @@
     text-decoration: underline;
     font-weight: 600;
   }
-}
-
-.app {
-  display: flex;
-  flex-direction: column;
-  height: var(--app-height, 100dvh);
-  min-height: 0;
-  max-width: 1680px;
-  margin: 0 auto;
-  width: 100%;
-  padding-top: env(safe-area-inset-top);
-  padding-right: env(safe-area-inset-right);
-  padding-left: env(safe-area-inset-left);
-  overflow: hidden;
-}
-
-.appbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  flex-shrink: 0;
-}
-
-.brand {
-  font-weight: 800;
-  font-size: 18px;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-}
-
-.brand span {
-  color: var(--primary-text);
-}
-
-.toolbar {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  flex-wrap: wrap;
 }
 
 .icon-button {
@@ -1002,28 +957,6 @@
 
 .terminal-input button {
   min-height: 40px;
-}
-
-.desktop-footer {
-  display: flex;
-  justify-content: center;
-  flex-shrink: 0;
-  padding: 4px 10px;
-  border-top: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-}
-
-.desktop-footer a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.desktop-footer a:hover {
-  color: var(--primary-text);
-  text-decoration: underline;
 }
 
 .pwa-toast {

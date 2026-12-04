@@ -260,7 +260,7 @@ export function App() {
 
   return (
     <I18nProvider language={settings.language}>
-      <div className="app">
+      <div className="app mx-auto flex h-[var(--app-height,100dvh)] min-h-0 w-full max-w-[1680px] flex-col overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
         <input
           ref={fileInputRef}
           type="file"
@@ -345,8 +345,9 @@ export function App() {
         />
 
         {desktop && (
-          <footer className="desktop-footer">
+          <footer className="desktop-footer flex shrink-0 justify-center border-t border-line bg-canvas px-2.5 py-1 text-[10px] tracking-[0.04em] text-ink-muted">
             <a
+              className="text-inherit no-underline hover:text-brand-text hover:underline"
               href="https://github.com/AndoniZubimendi/WebMIPS64"
               target="_blank"
               rel="noopener noreferrer"
