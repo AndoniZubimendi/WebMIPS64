@@ -260,35 +260,7 @@
   accent-color: var(--primary-text);
 }
 
-.content {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  padding: 8px;
-  overflow: hidden;
-}
-
 /* Escritorio: PanelGroup horizontal, con un grupo vertical anidado en tablet. */
-.content.desktop {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 10px;
-}
-
-.desktop-panels {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-}
-
-.desktop-panel {
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-}
-
 .desktop-panel > .panel {
   flex: 1;
   min-width: 0;
@@ -296,28 +268,6 @@
 
 .desktop-panel > .desktop-panels {
   flex: 1;
-}
-
-.panel-resize-handle {
-  flex: 0 0 8px;
-  border-radius: 4px;
-  background: transparent;
-  touch-action: none;
-  transition: background-color 120ms ease;
-}
-
-.panel-resize-handle[data-panel-group-direction="horizontal"] {
-  cursor: col-resize;
-}
-
-.panel-resize-handle[data-panel-group-direction="vertical"] {
-  cursor: row-resize;
-}
-
-.panel-resize-handle:hover,
-.panel-resize-handle[data-resize-handle-state="drag"],
-.panel-resize-handle[data-resize-handle-state="hover"] {
-  background: var(--border);
 }
 
 .panel {
@@ -1216,10 +1166,6 @@
 }
 
 @media (min-width: 900px) {
-  .content {
-    padding: 16px;
-  }
-
   .appbar {
     padding: 10px 16px;
   }
@@ -1309,10 +1255,6 @@
 
   .timeline input[type="range"] {
     min-height: 22px;
-  }
-
-  .content {
-    padding: 4px;
   }
 
   .panel-head {
