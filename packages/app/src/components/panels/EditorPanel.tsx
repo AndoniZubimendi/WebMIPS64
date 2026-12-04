@@ -165,8 +165,8 @@ export function EditorPanel({
           <ul className="mt-1.5 list-disc pl-[18px]">
             {errors.map((error, index) => (
               <li key={`${error.line}-${index}`}>
-                <span className="mono">{t('editor.line', { line: error.line })}</span> {error.code}:{' '}
-                {error.text}
+                <span className="font-mono">{t('editor.line', { line: error.line })}</span>{' '}
+                {error.code}: {error.text}
               </li>
             ))}
           </ul>

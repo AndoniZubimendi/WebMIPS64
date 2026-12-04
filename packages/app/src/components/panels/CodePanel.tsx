@@ -42,7 +42,7 @@ export function CodePanel({
       </div>
       <div className="code-list min-h-0 flex-1 overflow-auto pb-2" ref={listRef}>
         {codeLines.length === 0 ? (
-          <div className="empty-state">{t('code.empty')}</div>
+          <div className="px-3 py-6 text-center text-xs text-ink-muted">{t('code.empty')}</div>
         ) : (
           codeLines.map((line) => {
             const hasBreakpoint = snapshot?.breakpoints.includes(line.addr) ?? false;
@@ -72,10 +72,10 @@ export function CodePanel({
                 >
                   ●
                 </button>
-                <span className="mono code-addr text-[10px] text-ink-muted">
+                <span className="font-mono code-addr text-[10px] text-ink-muted">
                   0x{line.addr.toString(16).padStart(4, '0')}
                 </span>
-                <span className="mono code-word truncate text-[10px] text-ink-muted max-[380px]:hidden">
+                <span className="font-mono code-word truncate text-[10px] text-ink-muted max-[380px]:hidden">
                   {line.word}
                 </span>
                 <span

@@ -1,8 +1,9 @@
 @layer theme, base, components, utilities;
 
-/* Tailwind se incorpora sin preflight para no alterar los estilos existentes
-   durante la migración gradual. Los componentes se migran de a uno. */
+/* Tailwind se incorpora con preflight; los estilos propios que quedan viven
+   en la capa base y se migran/limpian de forma gradual. */
 @import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities);
 
 @theme {
@@ -142,15 +143,10 @@
 }
 
 @layer base {
-  * {
-    box-sizing: border-box;
-  }
-
   html,
   body,
   #root {
     height: 100%;
-    margin: 0;
   }
 
   body {
@@ -161,13 +157,6 @@
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: contain;
     overflow: hidden;
-  }
-
-  button,
-  input,
-  textarea {
-    font: inherit;
-    color: inherit;
   }
 
   button {
@@ -210,12 +199,6 @@
     border-color: var(--primary-button-hover);
   }
 
-  button.danger {
-    color: var(--danger);
-    border-color: var(--border);
-    background: transparent;
-  }
-
   button.link {
     min-height: 0;
     padding: 0;
@@ -251,8 +234,7 @@
   accent-color: var(--primary-text);
 }
 
-.hint,
-.muted {
+.hint {
   color: var(--muted);
   font-size: 11px;
 }
@@ -310,24 +292,12 @@
   pointer-events: none;
 }
 
-.scroll-panel {
-  overflow: auto;
-  padding-bottom: 12px;
-}
-
 .cycles-row:nth-child(even) .cycles-label {
   background: var(--bg-2);
 }
 
 .cycles-row:nth-child(even) .cycles-track {
   background: var(--bg-2);
-}
-
-.empty-state {
-  padding: 24px 12px;
-  color: var(--muted);
-  font-size: 12px;
-  text-align: center;
 }
 
 .source-ex {
@@ -392,33 +362,7 @@
   }
 }
 
-.mono {
-  font-family: var(--mono);
-}
-
-.small {
-  font-size: 11px;
-}
-
-@media (min-width: 900px) {
-  .appbar {
-    padding: 10px 16px;
-  }
-}
-
 @media (max-width: 420px) {
-  .appbar {
-    gap: 4px;
-  }
-
-  .brand {
-    font-size: 16px;
-  }
-
-  .toolbar {
-    gap: 2px;
-  }
-
   .toolbar button {
     padding: 6px 8px;
   }
@@ -470,14 +414,6 @@
 
 /* Celulares en landscape: el alto es escaso, compactar el chrome vertical. */
 @media (max-height: 520px) and (orientation: landscape) {
-  .appbar {
-    padding: 3px 8px;
-  }
-
-  .brand {
-    font-size: 14px;
-  }
-
   .toolbar button {
     min-height: 32px;
     padding: 2px 8px;

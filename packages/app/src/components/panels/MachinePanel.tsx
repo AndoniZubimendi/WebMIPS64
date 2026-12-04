@@ -143,7 +143,7 @@ export function MachinePanel({
                         {reg.name}
                       </span>
                       <span
-                        className={`reg-value mono source-${reg.source} truncate text-xs tracking-[0.02em]`}
+                        className={`reg-value font-mono source-${reg.source} truncate text-xs tracking-[0.02em]`}
                       >
                         {reg.value}
                       </span>
@@ -166,7 +166,7 @@ export function MachinePanel({
                       {reg.name}
                     </span>
                     <span
-                      className={`reg-value mono source-${reg.source} truncate text-xs tracking-[0.02em]`}
+                      className={`reg-value font-mono source-${reg.source} truncate text-xs tracking-[0.02em]`}
                     >
                       {reg.bits}
                     </span>
@@ -204,10 +204,10 @@ export function MachinePanel({
                     className="mem-row grid grid-cols-[62px_136px_minmax(0,1fr)] items-baseline gap-2 px-3 py-1 even:bg-surface-muted"
                     key={word.addr}
                   >
-                    <span className="mono mem-addr text-[11px] text-ink-muted">
+                    <span className="font-mono mem-addr text-[11px] text-ink-muted">
                       0x{word.addr.toString(16).padStart(4, '0')}
                     </span>
-                    <span className="mono mem-val truncate text-[11px]">{word.value}</span>
+                    <span className="font-mono mem-val truncate text-[11px]">{word.value}</span>
                     <span className="mem-text truncate text-[11px] text-ink-muted">
                       {word.text || (word.label ? `${word.label}:` : '')}
                     </span>
