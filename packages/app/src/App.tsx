@@ -344,6 +344,18 @@ export function App() {
           onSendInput={sendInput}
         />
 
+        {desktop && (
+          <footer className="desktop-footer">
+            <a
+              href="https://github.com/AndoniZubimendi/WebMIPS64"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t('footer.github')} <span aria-hidden="true">↗</span>
+            </a>
+          </footer>
+        )}
+
         {!desktop && (
           <MobileNav
             tab={tab}
