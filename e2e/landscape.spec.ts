@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { gotoApp } from './helpers';
+import { gotoApp, loadExample, runAndWaitForHalt } from './helpers';
 
 test('en landscape la vista de máquina conserva altura útil', async ({ page }) => {
   await gotoApp(page);
@@ -26,4 +26,22 @@ test('en landscape la vista de máquina conserva altura útil', async ({ page })
       document.documentElement.scrollHeight > window.innerHeight,
   );
   expect(hasOverflow).toBe(false);
+});
+
+test('en landscape el gráfico de la terminal se ve completo', async ({ page }) => {
+  await gotoApp(page);
+  await loadExample(page, 'tux');
+  await runAndWaitForHalt(page);
+  await page.getByRole('button', { name: 'Terminal', exact: true }).click();
+
+  const canvas = page.locator('.pixel-canvas');
+  await expect(canvas).toBeVisible({ timeout: 10_000 });
+  const panel = page.locator('.terminal-panel');
+  const canvasBox = await canvas.boundingBox();
+  const panelBox = await panel.boundingBox();
+  if (!canvasBox || !panelBox) throw new Error('No se ve la terminal o su gráfico');
+
+  expect(canvasBox.width).toBeGreaterThan(40);
+  expect(canvasBox.height).toBeGreaterThan(40);
+  expect(canvasBox.y + canvasBox.height).toBeLessThanOrEqual(panelBox.y + panelBox.height + 1);
 });
