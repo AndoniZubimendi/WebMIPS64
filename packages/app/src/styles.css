@@ -513,15 +513,6 @@
   color: #a8a29e;
 }
 
-.terminal-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  padding: 6px 8px;
-  border-bottom: 1px solid #44403c;
-}
-
 .terminal-panel .chip {
   border-color: #57534e;
   color: #d6d3d1;
@@ -530,93 +521,6 @@
 
 .terminal-panel .chip:hover:not(:disabled) {
   background: #292524;
-}
-
-.terminal-erase {
-  min-width: 40px;
-  padding: 0 8px;
-  font-size: 16px;
-}
-
-.terminal-cleared-hint {
-  margin: 0;
-  padding: 8px 12px;
-  color: #a8a29e;
-  font-size: 11px;
-}
-
-.terminal-output {
-  flex: 1;
-  min-height: 0;
-  margin: 0;
-  padding: 12px;
-  overflow: auto;
-  white-space: pre-wrap;
-  word-break: break-word;
-  font-family: var(--mono);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.terminal-graphics {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 10px;
-  border-top: 1px solid #44403c;
-}
-
-.terminal-graphics.graphics-only {
-  flex: 1;
-  justify-content: center;
-  border-top: 0;
-}
-
-.terminal-graphics.graphics-only .pixel-canvas {
-  width: min(70vw, 300px);
-}
-
-.terminal-graphics .hint {
-  color: #a8a29e;
-}
-
-.pixel-canvas {
-  width: min(52vw, 200px);
-  height: auto;
-  aspect-ratio: 1;
-  background: #fff;
-  border: 1px solid #57534e;
-  border-radius: 4px;
-  image-rendering: pixelated;
-}
-
-.terminal-input {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px;
-  border-top: 1px solid #44403c;
-}
-
-.terminal-input label {
-  color: #a8a29e;
-  font-size: 12px;
-}
-
-.terminal-input input {
-  flex: 1;
-  min-width: 0;
-  padding: 8px;
-  border: 1px solid #57534e;
-  border-radius: 8px;
-  background: #0c0a09;
-  color: #e7e5e4;
-  font-size: 16px;
-}
-
-.terminal-input button {
-  min-height: 40px;
 }
 
 .pwa-toast {
