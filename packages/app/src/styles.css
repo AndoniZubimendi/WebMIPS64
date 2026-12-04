@@ -159,7 +159,7 @@ button:disabled {
   cursor: default;
 }
 
-:where(button, input, select, textarea, a, [role="tab"]):focus-visible {
+:where(button, input, select, textarea, a, [role="tab"], [tabindex]):focus-visible {
   outline: 2px solid var(--primary-text);
   outline-offset: 2px;
 }

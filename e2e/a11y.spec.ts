@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { AxeResults } from 'axe-core';
 import { expect, test } from './fixtures';
-import { gotoApp, openSettings } from './helpers';
+import { gotoApp, openSettings, runAndWaitForHalt, showMachine } from './helpers';
 
 function seriousViolations(results: AxeResults) {
   return results.violations
@@ -35,5 +35,23 @@ test('el tema oscuro no tiene violaciones axe críticas o serias', async ({ page
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
 
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+  expect(seriousViolations(results)).toEqual([]);
+});
+
+test('Ciclos y Pipeline con datos no tienen violaciones axe críticas o serias', async ({
+  page,
+}, testInfo) => {
+  await gotoApp(page);
+  await runAndWaitForHalt(page);
+  await showMachine(page, testInfo);
+
+  await page.getByRole('tab', { name: 'Ciclos', exact: true }).click();
+  await expect(page.locator('.cycles-view')).toBeVisible();
+  let results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+  expect(seriousViolations(results)).toEqual([]);
+
+  await page.getByRole('tab', { name: 'Pipeline', exact: true }).click();
+  await expect(page.locator('.pipeline-svg')).toBeVisible();
+  results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   expect(seriousViolations(results)).toEqual([]);
 });

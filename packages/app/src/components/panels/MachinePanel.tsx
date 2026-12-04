@@ -1,3 +1,4 @@
+// biome-ignore-all lint/a11y/noNoninteractiveTabindex: las regiones con scroll deben ser enfocables para poder desplazarlas con teclado.
 import { registerName } from '@webmips64/core';
 import type { SnapshotView } from '@webmips64/core/view';
 import { type LayoutMode, type MachineView, pcHex } from '../../lib/ui';
@@ -51,7 +52,7 @@ export function MachinePanel({
         ))}
       </div>
 
-      <div className="machine-body">
+      <section className="machine-body" aria-label="Contenido de la máquina" tabIndex={0}>
         {machineView === 'cycles' && <CyclesView snapshot={snapshot} layout={layout} />}
 
         {machineView === 'pipeline' && <PipelineView snapshot={snapshot} />}
@@ -142,7 +143,7 @@ export function MachinePanel({
             </div>
           </>
         )}
-      </div>
+      </section>
     </section>
   );
 }

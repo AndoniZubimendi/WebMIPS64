@@ -1,0 +1,179 @@
+# Guía de uso para alumnos
+
+WebMIPS64 es un simulador educativo de MIPS64 que corre en el navegador. No
+necesita servidor ni instalación: alcanza con abrir la demo pública o usar la
+versión local de desarrollo.
+
+- **Demo:** https://andonizubimendi.github.io/WebMIPS64/
+- **Código y documentación técnica:** [README](../README.md)
+- **Ideas y decisiones pendientes:** [BACKLOG](BACKLOG.md)
+
+## Primeros pasos
+
+1. Abrí la demo en un navegador moderno (Chrome, Edge, Firefox o Safari
+   recientes). En Android conviene Chrome; en iPhone/iPad, Safari.
+2. El editor ya trae un programa de bienvenida. Podés escribir el tuyo o elegir
+   un ejemplo en **Ejemplos…**.
+3. Tocá **Ensamblar**. Si hay errores, aparecen debajo del editor con la línea y
+   el código del error.
+4. Tocá **Ejecutar** para correr el programa completo, o usá **Paso** / **+N**
+   para avanzar de a una instrucción o de a varias.
+5. Mientras corre, **Detener** interrumpe la ejecución.
+
+El estado general se muestra arriba: `Listo`, `Ensamblado`, `Ejecutando`,
+`Esperando entrada`, `Finalizado` o un mensaje de error.
+
+## Vistas principales
+
+En el celular se navega con la barra inferior; en escritorio hay una barra de
+vistas con **Editor/Código** a la izquierda y **Terminal/Eventos** a la derecha.
+
+### Editor
+
+- Resaltado de sintaxis MIPS64, números de línea y ajuste de líneas.
+- **Abrir** y **Guardar** archivos `.s`/`.asm`, o arrastrar un archivo al
+  editor.
+- **Compartir** genera un enlace con el programa incluido. No usa backend.
+- **Ejemplos…** carga programas de prueba incluidos.
+
+### Código
+
+- Muestra las instrucciones ensambladas y resalta el PC actual.
+- Tocá el círculo de la izquierda para poner o quitar un **breakpoint**.
+- Ensamblar de nuevo conserva los breakpoints que sigan siendo válidos.
+
+### Máquina
+
+Tiene cinco pestañas:
+
+| Pestaña | Para qué sirve |
+|---|---|
+| **Ciclos** | Ver qué etapas ocupó cada instrucción en cada ciclo. |
+| **Registros** | Ver registros enteros y de punto flotante. |
+| **Memoria** | Ver la memoria de datos; se puede filtrar por palabras escritas. |
+| **Pipeline** | Ver el diagrama de etapas y unidades del pipeline. |
+| **Stats** | Ver contadores de instrucciones, ciclos, atascos y CPI. |
+
+En **Ciclos**, cada fila es una instrucción y cada columna un ciclo. La columna
+del ciclo actual se resalta en verde. Los colores de las celdas indican la etapa
+(IF, ID, EX, MEM, WB) o el atasco (RAW, WAW, WAR). La grilla muestra las últimas
+60 instrucciones y se puede desplazar horizontalmente.
+
+### Terminal
+
+- Muestra la salida de texto y, si el programa dibuja, una pantalla gráfica de
+  50×50.
+- **Limpiar texto** y **Limpiar gráficos** solo limpian la vista: no cambian el
+  estado de la simulación.
+- Cuando el programa pide un número o un carácter, aparece el campo de entrada.
+  En móvil se puede borrar el último carácter antes de enviar.
+
+### Eventos
+
+- Lista atascos, errores y otros eventos con su ciclo, unidad y registro.
+- Se puede filtrar por **Todo**, **Atascos** o **Errores**.
+- Tocá un evento para saltar al ciclo correspondiente si está dentro del
+  historial de la máquina del tiempo.
+
+## Máquina del tiempo
+
+La barra superior permite retroceder y avanzar por la ejecución:
+
+- **Ciclo anterior / siguiente** (o `Shift+F7` / `Shift+F8`).
+- El **slider** salta a un ciclo del historial.
+- Si retrocedés y volvés a ejecutar, se descarta el futuro que ya no
+  corresponde.
+
+La cantidad de snapshots se ajusta en **Ajustes**. En equipos modestos conviene
+dejar el valor recomendado automáticamente.
+
+## Atajos de teclado
+
+| Tecla | Acción |
+|---|---|
+| `F7` | Paso |
+| `F8` | Multi-paso |
+| `F4` | Ejecutar |
+| `F5` | Detener |
+| `Shift+F7` | Ciclo anterior |
+| `Shift+F8` | Ciclo siguiente |
+| `Escape` | Cerrar Ajustes o detener la ejecución |
+
+En algunos teclados hay que usar `Fn` para las teclas de función. Los atajos se
+ignoran mientras el foco está en un campo de texto.
+
+## Ajustes
+
+El modal de **Ajustes** permite cambiar:
+
+- forwarding, delay slot y BTB (delay slot y BTB son excluyentes);
+- latencias de ADD, MUL y DIV;
+- tamaño de memoria de código y datos;
+- instrucciones por multi-paso;
+- límite de snapshots de la máquina del tiempo;
+- tema del sistema, claro u oscuro;
+- tamaño de fuente del editor.
+
+Los ajustes y las vistas elegidas se guardan en el navegador. El botón
+**Restablecer** vuelve a los valores recomendados.
+
+## Archivos, enlaces y PWA
+
+- **Abrir/Guardar** usan el selector nativo del navegador cuando está
+  disponible; si no, se descarga o se sube el archivo.
+- El último programa se guarda en el navegador. Al volver a abrir la app se
+  recupera, salvo que la URL traiga un programa compartido.
+- Un enlace **Compartir** contiene el programa en el hash de la URL. Para
+  programas muy grandes el enlace puede quedar demasiado largo para algunos
+  navegadores o chats.
+- La app es instalable como PWA. En Android/Chrome usá el menú del navegador →
+  **Instalar aplicación**; en iOS/Safari, **Compartir → Añadir a pantalla de
+  inicio**.
+- Después de la primera visita funciona offline. Cuando hay una versión nueva,
+  la app muestra un aviso con el botón **Actualizar**.
+
+## Limitaciones actuales
+
+- La memoria y los registros se pueden ver, pero todavía no editar desde la UI.
+- No hay i18n: la interfaz está en español.
+- La grilla de ciclos muestra las últimas 60 instrucciones y no está
+  virtualizada.
+- El historial de la máquina del tiempo tiene un límite configurable; si se
+  supera, se descartan los snapshots más viejos.
+- La terminal implementa la E/S mapeada en memoria de WinMIPS64/QtMips64
+  (funciones 1–9). No modela dispositivos con interrupciones como Vonsim.
+- “Desactivar E/S” no existe como opción semántica para no romper la paridad con
+  QtMips64.
+- El camino nativo de File System Access puede variar según el navegador; el
+  fallback de descarga/subida siempre está disponible.
+- En iOS la instalación de la PWA es manual y el comportamiento offline depende
+  de la versión de Safari.
+
+## Problemas frecuentes
+
+**No pasan los atajos de función.** Probá con `Fn` o cambiá el modo de las teclas
+de función del teclado.
+
+**El programa queda en “Esperando entrada”.** Abrí **Terminal**, escribí el
+valor y tocá **Enviar**. El tipo de entrada (número o carácter) lo define el
+programa.
+
+**No veo la salida.** En móvil, cambiá a la pestaña **Terminal**. Si usaste
+**Limpiar texto**, la simulación conserva la salida: volvé a ejecutar o
+recargá para verla de nuevo.
+
+**La app quedó con una versión vieja.** Cerrá y abrí de nuevo, o usá el aviso de
+actualización de la PWA. Si sigue igual, recargá con `Ctrl+Shift+R`.
+
+**Un enlace compartido no abre el programa.** Verificá que el enlace esté
+completo; algunos clientes de mensajería cortan URLs muy largas.
+
+## Para docentes
+
+- Los ejemplos y el corpus de pruebas están en `testdata/` y
+  `packages/app/public/examples/`.
+- La paridad con QtMips64 se verifica con las trazas golden (`91/91`).
+- La app no envía datos a ningún servidor: todo corre en el navegador.
+- Si se necesita proyectar en clase, se puede usar el layout de escritorio o el
+  modo landscape en tablet/celular; evaluar un “modo concentración” queda en el
+  backlog.

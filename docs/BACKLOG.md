@@ -59,6 +59,22 @@ carga visual.
 **Prioridad:** baja/media, después de tiempo, eventos, layout de escritorio y
 PWA.
 
+### Decisión de la Fase 3 (2026-12-04)
+
+Se evaluó para cerrar la fase de pulido y se decidió **no implementarlo
+todavía**:
+
+- en escritorio la terminal ya se oculta cambiando la salida a **Eventos**;
+- en mobile la barra inferior muestra una vista a la vez;
+- auto-ocultar la terminal puede sorprender a quien espera ver la salida y
+  complica la grabación de clases;
+- conviene esperar la prueba en celular real y decidir entre un modo
+  “concentración” explícito (opt-in en Ajustes) o un botón para colapsar la
+  terminal, sin cambiar de vista automáticamente.
+
+Si se retoma, debe ser **opt-in**, persistir la preferencia y no alterar la
+semántica de la simulación.
+
 ---
 
 ## Otras ideas

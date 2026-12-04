@@ -15,6 +15,15 @@ Se publica automáticamente desde `main` con GitHub Actions. El workflow CI
 (typecheck, lint, tests, build y E2E) debe terminar en verde; recién entonces
 `pages.yml` publica el build con base `/WebMIPS64/`.
 
+## Capturas
+
+| Escritorio (1280×800) | Mobile (390×844) | Landscape (844×390) |
+|:---:|:---:|:---:|
+| <img src="docs/capturas/desktop-ciclos.png" alt="Vista de escritorio con editor, ciclos y terminal" width="440"> | <img src="docs/capturas/mobile-ciclos.png" alt="Vista mobile con la grilla de ciclos" width="180"> | <img src="docs/capturas/landscape-ciclos.png" alt="Vista landscape con la grilla de ciclos" width="330"> |
+
+Las capturas se generan con `npm run docs:capturas` (levanta Vite y Chromium
+automáticamente).
+
 ## Estado
 
 - **Core TypeScript funcionando** en `packages/core/`.
@@ -48,6 +57,8 @@ Se publica automáticamente desde `main` con GitHub Actions. El workflow CI
 
 Documentación:
 
+- [Guía de uso para alumnos](docs/GUIA.md)
+- [Accesibilidad: revisión manual y cobertura automatizada](docs/ACCESIBILIDAD.md)
 - [Relevamiento y estudio de factibilidad](docs/RELEVAMIENTO.md)
 - [Diseño de soporte móvil](docs/MOVIL.md)
 - [Rendimiento y dispositivos de gama media](docs/RENDIMIENTO.md)
@@ -158,8 +169,12 @@ En algunos teclados hay que usar `Fn` para las teclas de función.
 - Foco visible en controles.
 - Trampa de foco y restauración al cerrar Ajustes.
 - Contraste revisado en tema claro y oscuro.
-- Pruebas con axe (`e2e/a11y.spec.ts`), sin violaciones críticas/serias.
+- Pruebas con axe (`e2e/a11y.spec.ts`), sin violaciones críticas/serias,
+  incluidas las vistas de Ciclos y Pipeline con datos reales.
+- Regiones desplazables accesibles con teclado y nombre accesible.
 - Objetivos táctiles ampliados en controles principales.
+- Procedimiento de revisión con lector de pantalla y teclado externo en
+  [`docs/ACCESIBILIDAD.md`](docs/ACCESIBILIDAD.md).
 
 ## Rendimiento
 
