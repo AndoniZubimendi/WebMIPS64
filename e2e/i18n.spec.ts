@@ -36,8 +36,8 @@ test('cambia a inglés, persiste y vuelve a español', async ({ page }, testInfo
   if (testInfo.project.name === 'mobile') {
     await page.getByRole('button', { name: 'Editor', exact: true }).click();
   }
-  await page.getByRole('button', { name: 'Show QR code to share' }).click();
-  const qrDialog = page.getByRole('dialog', { name: 'Share via QR' });
+  await page.getByRole('button', { name: 'Share' }).click();
+  const qrDialog = page.getByRole('dialog', { name: 'Share program' });
   await expect(qrDialog).toBeVisible();
   await expect(qrDialog.locator('.qr-image')).toBeVisible();
   await page.getByRole('button', { name: 'Close', exact: true }).click();

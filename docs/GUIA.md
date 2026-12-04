@@ -33,8 +33,9 @@ vistas con **Editor/Código** a la izquierda y **Terminal/Eventos** a la derecha
 - Resaltado de sintaxis MIPS64, números de línea y ajuste de líneas.
 - **Abrir** y **Guardar** archivos `.s`/`.asm`, o arrastrar un archivo al
   editor.
-- **Compartir** genera un enlace con el programa incluido. No usa backend.
-- **QR** muestra un código QR grande del enlace para escanear desde el celular.
+- **Compartir** (icono) abre un diálogo con el enlace del programa, la opción
+  de copiarlo y un código QR grande para escanear desde el celular. No usa
+  backend.
 - **Ejemplos…** carga programas de prueba incluidos.
 
 ### Código
@@ -141,10 +142,10 @@ Los ajustes y las vistas elegidas se guardan en el navegador. El botón
 - Un enlace **Compartir** contiene el programa comprimido en el hash de la URL. Para
   programas muy grandes el enlace puede quedar demasiado largo para algunos
   navegadores o chats.
-- El botón **QR** abre un código escaneable para pasar el programa al celular.
-  Si el programa es demasiado grande para la capacidad de un QR, se muestra el
-  enlace y el aviso correspondiente; en ese caso conviene usar **Compartir** o
-  acortar el programa.
+- El diálogo **Compartir** incluye un QR escaneable para pasar el programa al
+  celular. Si el programa es demasiado grande para la capacidad de un QR, se
+  muestra el enlace y el aviso correspondiente; el enlace se puede copiar
+  igualmente.
 - La app es instalable como PWA. En Android/Chrome usá el menú del navegador →
   **Instalar aplicación**; en iOS/Safari, **Compartir → Añadir a pantalla de
   inicio**.

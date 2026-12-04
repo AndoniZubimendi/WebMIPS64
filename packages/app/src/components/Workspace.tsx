@@ -32,8 +32,7 @@ interface WorkspaceProps {
   onOpenSettings: () => void;
   onOpenFile: () => void;
   onSaveFile: () => void;
-  onShareFile: () => void;
-  onShowQr: () => void;
+  onShare: () => void;
   onDropFile: (file: File) => void;
   onToggleWrap: () => void;
   onAssemble: () => void;
@@ -71,8 +70,7 @@ export function Workspace({
   onOpenSettings,
   onOpenFile,
   onSaveFile,
-  onShareFile,
-  onShowQr,
+  onShare,
   onDropFile,
   onToggleWrap,
   onAssemble,
@@ -115,8 +113,7 @@ export function Workspace({
           fileName={fileName}
           onOpenFile={onOpenFile}
           onSaveFile={onSaveFile}
-          onShareFile={onShareFile}
-          onShowQr={onShowQr}
+          onShare={onShare}
           onDropFile={onDropFile}
           onToggleWrap={onToggleWrap}
           onAssemble={onAssemble}

@@ -53,7 +53,7 @@ Fullscreen API.
    y el foco debe volver al botón que lo abrió.
 10. Probá el botón de pantalla completa y verificá que se pueda salir con
     `Escape` o con el mismo botón.
-11. Abrí **QR** desde el editor: el foco debe quedar dentro del diálogo,
+11. Abrí **Compartir** desde el editor: el foco debe quedar dentro del diálogo,
     `Escape` debe cerrarlo y la URL debe poder recorrerse con el teclado.
 
 ### Android (TalkBack + Chrome)

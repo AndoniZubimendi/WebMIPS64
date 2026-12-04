@@ -40,8 +40,8 @@ test('el tema oscuro no tiene violaciones axe críticas o serias', async ({ page
 
 test('el diálogo de QR no tiene violaciones axe críticas o serias', async ({ page }) => {
   await gotoApp(page);
-  await page.getByRole('button', { name: 'Mostrar código QR para compartir' }).click();
-  await expect(page.getByRole('dialog', { name: 'Compartir por QR' })).toBeVisible();
+  await page.getByRole('button', { name: 'Compartir' }).click();
+  await expect(page.getByRole('dialog', { name: 'Compartir programa' })).toBeVisible();
 
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   expect(seriousViolations(results)).toEqual([]);

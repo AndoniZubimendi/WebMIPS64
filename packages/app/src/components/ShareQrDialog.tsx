@@ -15,6 +15,7 @@ export function ShareQrDialog({ url, onClose }: ShareQrDialogProps) {
   const [error, setError] = useState(false);
   const [copied, setCopied] = useState(false);
   const canCopy = typeof navigator !== 'undefined' && Boolean(navigator.clipboard?.writeText);
+  const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
   useEffect(() => {
     let active = true;
@@ -83,6 +84,14 @@ export function ShareQrDialog({ url, onClose }: ShareQrDialogProps) {
     }
   };
 
+  const shareNative = async () => {
+    try {
+      await navigator.share({ title: 'WebMIPS64', url });
+    } catch {
+      // El usuario puede cancelar el share nativo.
+    }
+  };
+
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: el backdrop solo cierra al hacer click fuera del diálogo.
     <div
@@ -99,7 +108,7 @@ export function ShareQrDialog({ url, onClose }: ShareQrDialogProps) {
         ref={dialogRef}
       >
         <div className="settings-head">
-          <h2 id="qr-title">{t('share.qrTitle')}</h2>
+          <h2 id="qr-title">{t('share.title')}</h2>
           <button
             type="button"
             className="settings-close"
@@ -132,6 +141,11 @@ export function ShareQrDialog({ url, onClose }: ShareQrDialogProps) {
         </div>
 
         <div className="settings-actions">
+          {canShare && (
+            <button type="button" onClick={() => void shareNative()}>
+              {t('share.native')}
+            </button>
+          )}
           <button type="button" onClick={() => void copy()} disabled={!canCopy}>
             {copied ? t('share.copied') : t('share.copy')}
           </button>
