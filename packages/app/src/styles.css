@@ -789,7 +789,8 @@ button.link {
 .cycles-label {
   position: sticky;
   left: 0;
-  z-index: 2;
+  /* Por encima de las celdas (2) y la banda del ciclo actual (3). */
+  z-index: 4;
   flex: 0 0 96px;
   width: 96px;
   background: var(--panel);
