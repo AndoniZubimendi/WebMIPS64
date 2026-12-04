@@ -42,6 +42,7 @@ describe('máquina del tiempo y eventos', () => {
 
     expect(sim.goToCycle(2)).toBe(true);
     expect(sim.cycles).toBe(2);
+    expect(sim.snapshot().history[0]?.cells).toHaveLength(2);
 
     expect(sim.goToCycle(999_999)).toBe(false);
     expect(sim.cycles).toBe(2);
