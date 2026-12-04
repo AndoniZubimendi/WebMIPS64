@@ -64,7 +64,7 @@ try {
       await page.getByRole('button', { name: 'Ciclo anterior', exact: true }).click();
       await page.waitForTimeout(80);
     }
-    await page.locator('.cm-current-instruction').waitFor({ timeout: 2_000 });
+    await page.locator('.cm-current-instruction').first().waitFor({ timeout: 2_000 });
 
     if (viewport.mobile) {
       await page.getByRole('button', { name: 'Máquina', exact: true }).click();

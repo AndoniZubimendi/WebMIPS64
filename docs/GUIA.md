@@ -31,8 +31,8 @@ vistas con **Editor/Código** a la izquierda y **Terminal/Eventos** a la derecha
 ### Editor
 
 - Resaltado de sintaxis MIPS64, números de línea y ajuste de líneas.
-- La instrucción actual se resalta en el editor con el color de la etapa en la
-  que está (IF, ID, EX, MEM o WB).
+- Las instrucciones que están en el cauce se resaltan en el editor, cada una con
+  el color de su etapa (IF, ID, EX, A, M, DIV, MEM o WB).
 - **Abrir** y **Guardar** archivos `.s`/`.asm`, o arrastrar un archivo al
   editor.
 - **Compartir** (icono) abre un diálogo con el enlace del programa, la opción

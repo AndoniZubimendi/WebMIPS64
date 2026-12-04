@@ -78,7 +78,7 @@ están en [`RENDIMIENTO.md`](RENDIMIENTO.md).
 #### Código
 
 - Lista desensamblada virtualizada.
-- Instrucción actual resaltada y auto-scroll.
+- Instrucciones del cauce resaltadas y auto-scroll.
 - **Breakpoint:** toque en el gutter o botón explícito en el menú contextual
   (long-press). No se usa doble toque, porque compite con el zoom.
 - Dirección, palabra de código y mnemónico en una fila compacta; el texto

@@ -1,8 +1,9 @@
 import type { AsmError } from '@webmips64/core';
 import type { ProgramView, SnapshotView } from '@webmips64/core/view';
+import { useMemo } from 'react';
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
 import { useI18n } from '../hooks/useI18n';
-import { stageColor } from '../lib/stages';
+import { type InstructionHighlight, stageColor } from '../lib/stages';
 import type {
   EventFilter,
   LayoutMode,
@@ -19,17 +20,46 @@ import { EventsPanel } from './panels/EventsPanel';
 import { MachinePanel } from './panels/MachinePanel';
 import { TerminalPanel } from './panels/TerminalPanel';
 
-function stageAtAddress(snapshot: SnapshotView, addr: number): string | null {
+function pipelineSlots(snapshot: SnapshotView): { addr: number; stage: string }[] {
   const pipe = snapshot.pipeline;
-  if (pipe.if.active && pipe.if.addr === addr) return 'IF';
-  if (pipe.id.active && pipe.id.addr === addr) return 'ID';
-  if (pipe.ex.active && pipe.ex.addr === addr) return 'EX';
-  if (pipe.add.some((slot) => slot.active && slot.addr === addr)) return 'A0';
-  if (pipe.mul.some((slot) => slot.active && slot.addr === addr)) return 'M0';
-  if (pipe.div.active && pipe.div.addr === addr) return 'DIV';
-  if (pipe.mem.active && pipe.mem.addr === addr) return 'MEM';
-  if (pipe.wb.active && pipe.wb.addr === addr) return 'WB';
-  return null;
+  const slots: { addr: number; stage: string }[] = [];
+  if (pipe.if.active) slots.push({ addr: pipe.if.addr, stage: 'IF' });
+  if (pipe.id.active) slots.push({ addr: pipe.id.addr, stage: 'ID' });
+  if (pipe.ex.active) slots.push({ addr: pipe.ex.addr, stage: 'EX' });
+  pipe.add.forEach((slot, index) => {
+    if (slot.active) slots.push({ addr: slot.addr, stage: `A${index}` });
+  });
+  pipe.mul.forEach((slot, index) => {
+    if (slot.active) slots.push({ addr: slot.addr, stage: `M${index}` });
+  });
+  if (pipe.div.active) slots.push({ addr: pipe.div.addr, stage: 'DIV' });
+  if (pipe.mem.active) slots.push({ addr: pipe.mem.addr, stage: 'MEM' });
+  if (pipe.wb.active) slots.push({ addr: pipe.wb.addr, stage: 'WB' });
+  return slots;
+}
+
+function highlightedInstructions(
+  snapshot: SnapshotView | null,
+  program: ProgramView | null,
+): InstructionHighlight[] {
+  if (!snapshot?.loaded || !program) return [];
+
+  const lineByAddr = new Map<number, number>();
+  for (const codeLine of program.code) {
+    if (codeLine.used && codeLine.line !== undefined) {
+      lineByAddr.set(codeLine.addr, codeLine.line);
+    }
+  }
+
+  const instructions: InstructionHighlight[] = [];
+  const seenLines = new Set<number>();
+  for (const slot of pipelineSlots(snapshot)) {
+    const line = lineByAddr.get(slot.addr);
+    if (line === undefined || seenLines.has(line)) continue;
+    seenLines.add(line);
+    instructions.push({ line, stage: slot.stage, color: stageColor(slot.stage) });
+  }
+  return instructions;
 }
 
 interface WorkspaceProps {
@@ -122,13 +152,10 @@ export function Workspace({
   const showEvents = desktop ? sideView === 'events' : tab === 'events';
   const showTerminal = desktop ? sideView === 'terminal' : tab === 'terminal';
 
-  const currentInstruction =
-    snapshot?.loaded && program
-      ? (program.code.find((line) => line.addr === snapshot.pc && line.used) ?? null)
-      : null;
-  const currentStage = snapshot ? stageAtAddress(snapshot, snapshot.pc) : null;
-  const currentLine = currentInstruction?.line ?? null;
-  const currentStageColor = currentStage ? stageColor(currentStage) : null;
+  const currentInstructions = useMemo(
+    () => highlightedInstructions(snapshot, program),
+    [snapshot, program],
+  );
 
   const editorPanel = showEditor ? (
     <EditorPanel
@@ -140,8 +167,7 @@ export function Workspace({
       disabled={disabled}
       running={running}
       fileName={fileName}
-      currentLine={currentLine}
-      currentStageColor={currentStageColor}
+      currentInstructions={currentInstructions}
       onOpenFile={onOpenFile}
       onSaveFile={onSaveFile}
       onShare={onShare}

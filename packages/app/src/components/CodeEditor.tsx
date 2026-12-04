@@ -18,6 +18,7 @@ import { basicSetup } from 'codemirror';
 import { useEffect, useRef } from 'react';
 import { useI18n } from '../hooks/useI18n';
 import { mipsLanguage } from '../lib/mipsLanguage';
+import type { InstructionHighlight } from '../lib/stages';
 
 interface CodeEditorProps {
   value: string;
@@ -25,8 +26,7 @@ interface CodeEditorProps {
   readOnly?: boolean;
   wrap?: boolean;
   errors?: AsmError[] | null;
-  currentLine?: number | null;
-  currentStageColor?: string | null;
+  currentInstructions?: InstructionHighlight[];
 }
 
 const editorTheme = EditorView.theme({
@@ -108,29 +108,34 @@ const focusScroller = ViewPlugin.fromClass(
   },
 );
 
-interface CurrentLineDecoration {
+interface InstructionDecoration {
   from: number;
+  stage: string;
   color: string;
 }
 
-const setCurrentLine = StateEffect.define<CurrentLineDecoration | null>();
+const setCurrentInstructions = StateEffect.define<InstructionDecoration[]>();
 
-const currentLineField = StateField.define<DecorationSet>({
+const currentInstructionsField = StateField.define<DecorationSet>({
   create: () => Decoration.none,
   update(decorations, transaction) {
     let next = decorations.map(transaction.changes);
     for (const effect of transaction.effects) {
-      if (!effect.is(setCurrentLine)) continue;
-      next = effect.value
-        ? Decoration.set([
+      if (!effect.is(setCurrentInstructions)) continue;
+      next = Decoration.set(
+        effect.value
+          .slice()
+          .sort((a, b) => a.from - b.from)
+          .map((instruction) =>
             Decoration.line({
               class: 'cm-current-instruction',
               attributes: {
-                style: `--cm-current-color: ${effect.value.color}; --cm-current-bg: ${effect.value.color}24`,
+                'data-stage': instruction.stage,
+                style: `--cm-current-color: ${instruction.color}; --cm-current-bg: ${instruction.color}24`,
               },
-            }).range(effect.value.from),
-          ])
-        : Decoration.none;
+            }).range(instruction.from),
+          ),
+      );
     }
     return next;
   },
@@ -143,8 +148,7 @@ export function CodeEditor({
   readOnly = false,
   wrap = false,
   errors = null,
-  currentLine = null,
-  currentStageColor = null,
+  currentInstructions = [],
 }: CodeEditorProps) {
   const { t } = useI18n();
   const hostRef = useRef<HTMLDivElement>(null);
@@ -168,7 +172,7 @@ export function CodeEditor({
         syntaxHighlighting(highlight),
         lintGutter(),
         editorTheme,
-        currentLineField,
+        currentInstructionsField,
         focusScroller,
         EditorState.tabSize.of(4),
         keymap.of([indentWithTab]),
@@ -216,17 +220,21 @@ export function CodeEditor({
   useEffect(() => {
     const view = viewRef.current;
     if (!view) return;
-    const lineNumber =
-      currentLine === null || currentLine === undefined
-        ? null
-        : Math.min(Math.max(1, currentLine), view.state.doc.lines);
-    const from = lineNumber === null ? null : view.state.doc.line(lineNumber).from;
-    view.dispatch({
-      effects: setCurrentLine.of(
-        from === null ? null : { from, color: currentStageColor ?? '#61a146' },
-      ),
-    });
-  }, [currentLine, currentStageColor]);
+    const doc = view.state.doc;
+    const seen = new Set<number>();
+    const decorations: InstructionDecoration[] = [];
+    for (const instruction of currentInstructions) {
+      const lineNumber = Math.min(Math.max(1, instruction.line), doc.lines);
+      if (seen.has(lineNumber)) continue;
+      seen.add(lineNumber);
+      decorations.push({
+        from: doc.line(lineNumber).from,
+        stage: instruction.stage,
+        color: instruction.color,
+      });
+    }
+    view.dispatch({ effects: setCurrentInstructions.of(decorations) });
+  }, [currentInstructions]);
 
   useEffect(() => {
     viewRef.current?.dispatch({
