@@ -21,6 +21,10 @@ Se publica automáticamente desde `main` con GitHub Actions. El workflow CI
 |:---:|:---:|:---:|
 | <img src="docs/capturas/desktop-ciclos.png" alt="Vista de escritorio con editor, ciclos y terminal" width="440"> | <img src="docs/capturas/mobile-ciclos.png" alt="Vista mobile con la grilla de ciclos" width="180"> | <img src="docs/capturas/landscape-ciclos.png" alt="Vista landscape con la grilla de ciclos" width="330"> |
 
+### Pipeline
+
+<img src="docs/capturas/desktop-pipeline.png" alt="Diagrama de pipeline en escritorio" width="640">
+
 Las capturas se generan con `npm run docs:capturas` (levanta Vite y Chromium
 automáticamente).
 
