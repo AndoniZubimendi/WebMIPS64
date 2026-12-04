@@ -2,6 +2,7 @@ import type { SnapshotView } from '@webmips64/core/view';
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../hooks/useI18n';
 import { PANEL_CLASS, PANEL_HEAD_CLASS, PANEL_TITLE_CLASS } from '../../lib/panelStyles';
+import { CHIP_CLASS } from '../../lib/uiStyles';
 
 interface TerminalPanelProps {
   snapshot: SnapshotView | null;
@@ -96,12 +97,12 @@ export function TerminalPanel({ snapshot, onSendInput }: TerminalPanelProps) {
       </div>
 
       <div className="terminal-toolbar">
-        <button type="button" className="chip" onClick={clearText} disabled={!terminal}>
+        <button type="button" className={CHIP_CLASS} onClick={clearText} disabled={!terminal}>
           {t('terminal.clearText')}
         </button>
         <button
           type="button"
-          className="chip"
+          className={CHIP_CLASS}
           onClick={clearGraphics}
           disabled={!snapshot?.screen.drawn}
         >

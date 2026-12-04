@@ -2,6 +2,7 @@ import type { SnapshotView } from '@webmips64/core/view';
 import { useI18n } from '../hooks/useI18n';
 import { currentPc } from '../lib/currentCycle';
 import { pcHex } from '../lib/ui';
+import { ICON_BUTTON_CLASS } from '../lib/uiStyles';
 
 interface StatusBarProps {
   snapshot: SnapshotView | null;
@@ -51,7 +52,7 @@ export function StatusBar({
       {fullscreenAvailable && (
         <button
           type="button"
-          className="icon-button status-fullscreen"
+          className={`${ICON_BUTTON_CLASS} status-fullscreen`}
           onClick={onToggleFullscreen}
           aria-label={fullscreenActive ? t('status.exitFullscreen') : t('status.fullscreen')}
           aria-pressed={fullscreenActive}
