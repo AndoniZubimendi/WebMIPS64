@@ -1630,6 +1630,12 @@ button.link {
     min-height: 28px;
   }
 
+  /* El alto manda: el canvas debe entrar completo aunque haya poco espacio. */
+  .terminal-graphics.graphics-only .pixel-canvas,
+  .terminal-graphics .pixel-canvas {
+    width: min(40vh, 160px);
+  }
+
   .terminal-input {
     padding: 4px;
   }
