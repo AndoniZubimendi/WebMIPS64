@@ -42,26 +42,31 @@ export function CyclesView({ snapshot, layout }: CyclesViewProps) {
 
   return (
     <>
-      <div className="cycles-heading">
-        <h3 className="section-title">{t('cycles.title')}</h3>
-        <span className="hint">
+      <div className="cycles-heading flex flex-wrap items-baseline justify-between gap-2 px-3 pb-1 pt-2.5">
+        <h3 className="section-title m-0 text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+          {t('cycles.title')}
+        </h3>
+        <span className="hint text-right">
           {currentCycle > 0 ? `${t('cycles.current', { cycle: currentCycle })} · ` : ''}
           {t('cycles.lastInstructions', { count: historyRows.length })}
         </span>
       </div>
       {historyRows.length === 0 ? (
-        <div className="empty-state">{t('cycles.empty')}</div>
+        <div className="px-3 py-6 text-center text-xs text-ink-muted">{t('cycles.empty')}</div>
       ) : (
         <section
-          className="cycles-view"
+          className="cycles-view overflow-x-auto overflow-y-hidden pb-1.5"
           ref={cyclesRef}
           aria-label={t('cycles.historyAria')}
           tabIndex={0}
         >
-          <div className="cycles-inner" style={{ width: 96 + historyCols * CYCLE_CELL }}>
+          <div
+            className="cycles-inner relative min-w-max"
+            style={{ width: 96 + historyCols * CYCLE_CELL }}
+          >
             {showCurrent && (
               <span
-                className="cycles-current-band"
+                className="cycles-current-band pointer-events-none absolute inset-y-0 z-[3] border-x border-brand bg-[rgba(97,161,70,0.1)]"
                 style={{
                   left: 96 + (currentIndex - historyBase) * CYCLE_CELL,
                   width: CYCLE_CELL,
@@ -69,13 +74,18 @@ export function CyclesView({ snapshot, layout }: CyclesViewProps) {
                 aria-hidden="true"
               />
             )}
-            <div className="cycles-header">
-              <div className="cycles-corner">{t('cycles.instruction')}</div>
-              <div className="cycles-header-track" style={{ width: historyCols * CYCLE_CELL }}>
+            <div className="cycles-header sticky top-0 z-[3] flex h-6 items-stretch border-b border-line bg-surface">
+              <div className="cycles-corner sticky left-0 z-[4] flex w-24 flex-[0_0_96px] items-center border-r border-line bg-surface px-2 text-[9px] uppercase tracking-[0.04em] text-ink-muted">
+                {t('cycles.instruction')}
+              </div>
+              <div
+                className="cycles-header-track relative h-[23px] flex-none"
+                style={{ width: historyCols * CYCLE_CELL }}
+              >
                 {Array.from({ length: historyCols }, (_, i) => (
                   <span
                     key={i}
-                    className="cycle-head"
+                    className="cycle-head absolute top-[5px] text-center text-[9px] text-ink-muted"
                     style={{ left: i * CYCLE_CELL, width: CYCLE_CELL }}
                   >
                     {historyBase + i + 1}
@@ -84,13 +94,22 @@ export function CyclesView({ snapshot, layout }: CyclesViewProps) {
               </div>
             </div>
             {historyRows.map((entry, index) => (
-              <div className="cycles-row" key={`${entry.addr}-${entry.startCycle}-${index}`}>
-                <div className="cycles-label">
-                  <span className="mono" title={entry.mnemonic}>
+              <div
+                className="cycles-row flex h-[23px] items-stretch"
+                key={`${entry.addr}-${entry.startCycle}-${index}`}
+              >
+                <div className="cycles-label sticky left-0 z-[4] flex w-24 min-w-0 flex-[0_0_96px] flex-col justify-center overflow-hidden border-r border-line bg-surface px-1.5">
+                  <span
+                    className="font-mono overflow-hidden text-[10px] leading-[1.1] text-ellipsis whitespace-nowrap"
+                    title={entry.mnemonic}
+                  >
                     {entry.mnemonic || `0x${entry.addr.toString(16)}`}
                   </span>
                 </div>
-                <div className="cycles-track" style={{ width: historyCols * CYCLE_CELL }}>
+                <div
+                  className="cycles-track relative h-[23px] flex-none"
+                  style={{ width: historyCols * CYCLE_CELL }}
+                >
                   {entry.cells.map((cell, cellIndex) => {
                     if (!cell.stage) return null;
                     const color = stageColor(cell.stage);
@@ -98,7 +117,9 @@ export function CyclesView({ snapshot, layout }: CyclesViewProps) {
                     return (
                       <span
                         key={cellIndex}
-                        className={`cycle-cell ${cause ? 'cause' : ''}`}
+                        className={`cycle-cell absolute top-0.5 z-[2] flex h-[19px] items-center justify-center overflow-hidden rounded-[3px] text-center text-[9px] font-bold ${
+                          cause ? 'cause shadow-[inset_0_0_0_1px_rgba(127,29,29,0.75)]' : ''
+                        }`}
                         style={{
                           left: (entry.startCycle - historyBase + cellIndex) * CYCLE_CELL + 1,
                           width: CYCLE_CELL - 2,

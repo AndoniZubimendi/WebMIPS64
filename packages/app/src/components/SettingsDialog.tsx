@@ -81,24 +81,26 @@ export function SettingsDialog({
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: el backdrop solo cierra al hacer click fuera del diálogo.
     <div
-      className="modal-backdrop"
+      className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <div
-        className="settings-dialog"
+        className="settings-dialog flex max-h-[min(86vh,760px)] w-[min(680px,100%)] flex-col overflow-hidden rounded-[var(--radius)] border border-line bg-surface shadow-[0_24px_64px_rgba(0,0,0,0.35)]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-title"
         ref={dialogRef}
         tabIndex={-1}
       >
-        <div className="settings-head">
-          <h2 id="settings-title">{t('settings.title')}</h2>
+        <div className="settings-head flex items-center justify-between gap-2 border-b border-line px-4 py-3">
+          <h2 id="settings-title" className="m-0 text-[15px] uppercase tracking-[0.08em]">
+            {t('settings.title')}
+          </h2>
           <button
             type="button"
-            className="settings-close"
+            className="settings-close h-[34px] min-h-[34px] w-[34px] border-0 bg-transparent p-0 text-[22px] leading-none"
             aria-label={t('settings.close')}
             onClick={onClose}
           >
@@ -106,27 +108,31 @@ export function SettingsDialog({
           </button>
         </div>
 
-        <div className="settings-body">
-          <section className="settings-section">
-            <h3>{t('settings.architecture')}</h3>
-            <label className="settings-toggle">
-              <span>
+        <div className="settings-body min-h-0 flex-1 overflow-auto px-4 pb-3 pt-1">
+          <section className="settings-section border-b border-line py-2.5 pb-3 last:border-b-0">
+            <h3 className="mx-0 mb-2 mt-1 text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+              {t('settings.architecture')}
+            </h3>
+            <label className="settings-toggle flex cursor-pointer items-center justify-between gap-4 py-[7px]">
+              <span className="flex flex-col gap-0.5">
                 <strong>{t('settings.forwarding')}</strong>
-                <small>{t('settings.forwardingHint')}</small>
+                <small className="text-[11px] text-ink-muted">{t('settings.forwardingHint')}</small>
               </span>
               <input
                 type="checkbox"
+                className="size-[18px] flex-none accent-brand-text"
                 checked={settings.config.forwarding}
                 onChange={(event) => onChangeConfig({ forwarding: event.target.checked })}
               />
             </label>
-            <label className="settings-toggle">
-              <span>
+            <label className="settings-toggle flex cursor-pointer items-center justify-between gap-4 py-[7px]">
+              <span className="flex flex-col gap-0.5">
                 <strong>{t('settings.delaySlot')}</strong>
-                <small>{t('settings.delaySlotHint')}</small>
+                <small className="text-[11px] text-ink-muted">{t('settings.delaySlotHint')}</small>
               </span>
               <input
                 type="checkbox"
+                className="size-[18px] flex-none accent-brand-text"
                 checked={settings.config.delaySlot}
                 onChange={(event) =>
                   onChangeConfig({
@@ -136,13 +142,14 @@ export function SettingsDialog({
                 }
               />
             </label>
-            <label className="settings-toggle">
-              <span>
+            <label className="settings-toggle flex cursor-pointer items-center justify-between gap-4 py-[7px]">
+              <span className="flex flex-col gap-0.5">
                 <strong>{t('settings.btb')}</strong>
-                <small>{t('settings.btbHint')}</small>
+                <small className="text-[11px] text-ink-muted">{t('settings.btbHint')}</small>
               </span>
               <input
                 type="checkbox"
+                className="size-[18px] flex-none accent-brand-text"
                 checked={settings.config.btb}
                 disabled={settings.config.delaySlot}
                 onChange={(event) => onChangeConfig({ btb: event.target.checked })}
@@ -151,12 +158,15 @@ export function SettingsDialog({
             {settings.config.delaySlot && <p className="hint">{t('settings.exclusive')}</p>}
           </section>
 
-          <section className="settings-section">
-            <h3>{t('settings.unitsMemory')}</h3>
-            <div className="settings-grid">
-              <label className="settings-field">
+          <section className="settings-section border-b border-line py-2.5 pb-3 last:border-b-0">
+            <h3 className="mx-0 mb-2 mt-1 text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+              {t('settings.unitsMemory')}
+            </h3>
+            <div className="settings-grid grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2.5">
+              <label className="settings-field flex flex-col gap-[5px] text-[11px] text-ink-muted">
                 <span>{t('settings.addLatency')}</span>
                 <input
+                  className="min-h-9 rounded-lg border border-line bg-canvas px-[9px] py-1.5 text-[13px] text-ink"
                   type="number"
                   min={CONFIG_LIMITS.addLatency[0]}
                   max={CONFIG_LIMITS.addLatency[1]}
@@ -168,9 +178,10 @@ export function SettingsDialog({
                   }}
                 />
               </label>
-              <label className="settings-field">
+              <label className="settings-field flex flex-col gap-[5px] text-[11px] text-ink-muted">
                 <span>{t('settings.mulLatency')}</span>
                 <input
+                  className="min-h-9 rounded-lg border border-line bg-canvas px-[9px] py-1.5 text-[13px] text-ink"
                   type="number"
                   min={CONFIG_LIMITS.mulLatency[0]}
                   max={CONFIG_LIMITS.mulLatency[1]}
@@ -182,9 +193,10 @@ export function SettingsDialog({
                   }}
                 />
               </label>
-              <label className="settings-field">
+              <label className="settings-field flex flex-col gap-[5px] text-[11px] text-ink-muted">
                 <span>{t('settings.divLatency')}</span>
                 <input
+                  className="min-h-9 rounded-lg border border-line bg-canvas px-[9px] py-1.5 text-[13px] text-ink"
                   type="number"
                   min={CONFIG_LIMITS.divLatency[0]}
                   max={CONFIG_LIMITS.divLatency[1]}
@@ -196,9 +208,10 @@ export function SettingsDialog({
                   }}
                 />
               </label>
-              <label className="settings-field">
+              <label className="settings-field flex flex-col gap-[5px] text-[11px] text-ink-muted">
                 <span>{t('settings.codeMemory')}</span>
                 <select
+                  className="min-h-9 rounded-lg border border-line bg-canvas px-[9px] py-1.5 text-[13px] text-ink"
                   value={settings.config.codeBits}
                   onChange={(event) => onChangeConfig({ codeBits: Number(event.target.value) })}
                 >
@@ -214,9 +227,10 @@ export function SettingsDialog({
                   ))}
                 </select>
               </label>
-              <label className="settings-field">
+              <label className="settings-field flex flex-col gap-[5px] text-[11px] text-ink-muted">
                 <span>{t('settings.dataMemory')}</span>
                 <select
+                  className="min-h-9 rounded-lg border border-line bg-canvas px-[9px] py-1.5 text-[13px] text-ink"
                   value={settings.config.dataBits}
                   onChange={(event) => onChangeConfig({ dataBits: Number(event.target.value) })}
                 >
@@ -235,12 +249,15 @@ export function SettingsDialog({
             </div>
           </section>
 
-          <section className="settings-section">
-            <h3>{t('settings.execution')}</h3>
-            <div className="settings-grid">
-              <label className="settings-field">
+          <section className="settings-section border-b border-line py-2.5 pb-3 last:border-b-0">
+            <h3 className="mx-0 mb-2 mt-1 text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+              {t('settings.execution')}
+            </h3>
+            <div className="settings-grid grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2.5">
+              <label className="settings-field flex flex-col gap-[5px] text-[11px] text-ink-muted">
                 <span>{t('settings.instructionsPerStep')}</span>
                 <input
+                  className="min-h-9 rounded-lg border border-line bg-canvas px-[9px] py-1.5 text-[13px] text-ink"
                   type="number"
                   min={1}
                   max={1_000}
@@ -255,9 +272,10 @@ export function SettingsDialog({
                   }}
                 />
               </label>
-              <label className="settings-field">
+              <label className="settings-field flex flex-col gap-[5px] text-[11px] text-ink-muted">
                 <span>{t('settings.snapshotLimit')}</span>
                 <input
+                  className="min-h-9 rounded-lg border border-line bg-canvas px-[9px] py-1.5 text-[13px] text-ink"
                   type="number"
                   min={100}
                   max={50_000}
@@ -281,12 +299,15 @@ export function SettingsDialog({
             </p>
           </section>
 
-          <section className="settings-section">
-            <h3>{t('settings.appearance')}</h3>
-            <div className="settings-grid">
-              <label className="settings-field">
+          <section className="settings-section border-b border-line py-2.5 pb-3 last:border-b-0">
+            <h3 className="mx-0 mb-2 mt-1 text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+              {t('settings.appearance')}
+            </h3>
+            <div className="settings-grid grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2.5">
+              <label className="settings-field flex flex-col gap-[5px] text-[11px] text-ink-muted">
                 <span>{t('settings.language')}</span>
                 <select
+                  className="min-h-9 rounded-lg border border-line bg-canvas px-[9px] py-1.5 text-[13px] text-ink"
                   value={settings.language}
                   aria-label={t('settings.language')}
                   onChange={(event) =>
@@ -300,9 +321,10 @@ export function SettingsDialog({
                   <option value="en">{t('settings.english')}</option>
                 </select>
               </label>
-              <label className="settings-field">
+              <label className="settings-field flex flex-col gap-[5px] text-[11px] text-ink-muted">
                 <span>{t('settings.theme')}</span>
                 <select
+                  className="min-h-9 rounded-lg border border-line bg-canvas px-[9px] py-1.5 text-[13px] text-ink"
                   value={settings.theme}
                   onChange={(event) =>
                     onChangeSettings((draft) => ({
@@ -316,9 +338,10 @@ export function SettingsDialog({
                   <option value="dark">{t('settings.themeDark')}</option>
                 </select>
               </label>
-              <label className="settings-field">
+              <label className="settings-field flex flex-col gap-[5px] text-[11px] text-ink-muted">
                 <span>{t('settings.editorFont')}</span>
                 <input
+                  className="min-h-9 rounded-lg border border-line bg-canvas px-[9px] py-1.5 text-[13px] text-ink"
                   type="number"
                   min={11}
                   max={24}
@@ -334,13 +357,16 @@ export function SettingsDialog({
                 />
               </label>
             </div>
-            <label className="settings-toggle">
-              <span>
+            <label className="settings-toggle flex cursor-pointer items-center justify-between gap-4 py-[7px]">
+              <span className="flex flex-col gap-0.5">
                 <strong>{t('settings.registersAsNumbers')}</strong>
-                <small>{t('settings.registersAsNumbersHint')}</small>
+                <small className="text-[11px] text-ink-muted">
+                  {t('settings.registersAsNumbersHint')}
+                </small>
               </span>
               <input
                 type="checkbox"
+                className="size-[18px] flex-none accent-brand-text"
                 checked={settings.config.registersAsNumbers}
                 onChange={(event) => onChangeConfig({ registersAsNumbers: event.target.checked })}
               />
@@ -348,13 +374,17 @@ export function SettingsDialog({
           </section>
         </div>
 
-        {error && <p className="settings-error">{error}</p>}
+        {error && (
+          <p className="settings-error m-0 border-t border-line bg-danger-bg px-4 py-2 text-xs text-danger-fg">
+            {error}
+          </p>
+        )}
 
-        <div className="settings-actions">
+        <div className="settings-actions flex items-center gap-2.5 border-t border-line px-4 py-3">
           <button type="button" onClick={onReset} disabled={busy || running}>
             {t('settings.reset')}
           </button>
-          <span className="hint settings-note">{t('settings.applyHint')}</span>
+          <span className="hint settings-note flex-1 text-right">{t('settings.applyHint')}</span>
           <button type="button" className="primary" onClick={onApply} disabled={busy || running}>
             {t('settings.apply')}
           </button>

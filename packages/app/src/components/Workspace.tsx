@@ -21,6 +21,11 @@ import { EventsPanel } from './panels/EventsPanel';
 import { MachinePanel } from './panels/MachinePanel';
 import { TerminalPanel } from './panels/TerminalPanel';
 
+const PANEL_GROUP_CLASS = 'desktop-panels min-h-0 min-w-0 flex-1';
+const PANEL_CLASS = 'desktop-panel flex min-h-0 min-w-0 overflow-hidden';
+const RESIZE_HANDLE_CLASS =
+  'panel-resize-handle flex-[0_0_8px] touch-none rounded bg-transparent transition-colors hover:bg-line data-[panel-group-direction=horizontal]:cursor-col-resize data-[panel-group-direction=vertical]:cursor-row-resize data-[resize-handle-state=drag]:bg-line data-[resize-handle-state=hover]:bg-line';
+
 function highlightedInstructions(
   snapshot: SnapshotView | null,
   program: ProgramView | null,
@@ -198,7 +203,11 @@ export function Workspace({
   ) : null;
 
   return (
-    <main className={`content ${desktop ? 'desktop' : ''}`}>
+    <main
+      className={`content flex min-h-0 flex-1 overflow-hidden ${
+        desktop ? 'flex-col gap-2.5 p-2.5' : 'p-2 short-landscape:p-1'
+      }`}
+    >
       {desktop && (
         <>
           <DesktopViewbar
@@ -213,24 +222,24 @@ export function Workspace({
             <PanelGroup
               autoSaveId="webmips.panels.wide"
               direction="horizontal"
-              className="desktop-panels"
+              className={PANEL_GROUP_CLASS}
               keyboardResizeBy={2}
             >
-              <Panel id="editor" order={1} defaultSize={40} minSize={20} className="desktop-panel">
+              <Panel id="editor" order={1} defaultSize={40} minSize={20} className={PANEL_CLASS}>
                 {editorPanel}
               </Panel>
               <PanelResizeHandle
-                className="panel-resize-handle"
+                className={RESIZE_HANDLE_CLASS}
                 aria-label={t('layout.resizeEditor')}
               />
-              <Panel id="machine" order={2} defaultSize={33} minSize={20} className="desktop-panel">
+              <Panel id="machine" order={2} defaultSize={33} minSize={20} className={PANEL_CLASS}>
                 {machinePanel}
               </Panel>
               <PanelResizeHandle
-                className="panel-resize-handle"
+                className={RESIZE_HANDLE_CLASS}
                 aria-label={t('layout.resizeMachine')}
               />
-              <Panel id="side" order={3} defaultSize={27} minSize={15} className="desktop-panel">
+              <Panel id="side" order={3} defaultSize={27} minSize={15} className={PANEL_CLASS}>
                 {sidePanel}
               </Panel>
             </PanelGroup>
@@ -238,21 +247,21 @@ export function Workspace({
             <PanelGroup
               autoSaveId="webmips.panels.tablet"
               direction="horizontal"
-              className="desktop-panels"
+              className={PANEL_GROUP_CLASS}
               keyboardResizeBy={2}
             >
-              <Panel id="editor" order={1} defaultSize={54} minSize={25} className="desktop-panel">
+              <Panel id="editor" order={1} defaultSize={54} minSize={25} className={PANEL_CLASS}>
                 {editorPanel}
               </Panel>
               <PanelResizeHandle
-                className="panel-resize-handle"
+                className={RESIZE_HANDLE_CLASS}
                 aria-label={t('layout.resizeEditor')}
               />
-              <Panel id="right" order={2} defaultSize={46} minSize={25} className="desktop-panel">
+              <Panel id="right" order={2} defaultSize={46} minSize={25} className={PANEL_CLASS}>
                 <PanelGroup
                   autoSaveId="webmips.panels.tablet-side"
                   direction="vertical"
-                  className="desktop-panels"
+                  className={PANEL_GROUP_CLASS}
                   keyboardResizeBy={2}
                 >
                   <Panel
@@ -260,21 +269,15 @@ export function Workspace({
                     order={1}
                     defaultSize={56}
                     minSize={20}
-                    className="desktop-panel"
+                    className={PANEL_CLASS}
                   >
                     {machinePanel}
                   </Panel>
                   <PanelResizeHandle
-                    className="panel-resize-handle"
+                    className={RESIZE_HANDLE_CLASS}
                     aria-label={t('layout.resizeTabletSide')}
                   />
-                  <Panel
-                    id="side"
-                    order={2}
-                    defaultSize={44}
-                    minSize={20}
-                    className="desktop-panel"
-                  >
+                  <Panel id="side" order={2} defaultSize={44} minSize={20} className={PANEL_CLASS}>
                     {sidePanel}
                   </Panel>
                 </PanelGroup>

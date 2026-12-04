@@ -65,15 +65,21 @@ export function PipelineView({ snapshot }: PipelineViewProps) {
 
   return (
     <>
-      <div className="pipeline-heading">
-        <h3 className="section-title">{t('pipeline.title')}</h3>
-        <span className="hint">
+      <div className="pipeline-heading flex flex-wrap items-baseline justify-between gap-2 px-3 pb-1 pt-2.5">
+        <h3 className="section-title m-0 text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+          {t('pipeline.title')}
+        </h3>
+        <span className="hint text-right">
           ADD {addLatency} · MUL {mulLatency} · DIV {snapshot?.config.divLatency ?? 24}
         </span>
       </div>
-      <section className="pipeline-view" aria-label={t('pipeline.aria')} tabIndex={0}>
+      <section
+        className="pipeline-view overflow-x-auto px-3 py-2"
+        aria-label={t('pipeline.aria')}
+        tabIndex={0}
+      >
         <svg
-          className="pipeline-svg"
+          className="pipeline-svg mx-auto block h-auto w-full max-w-[760px]"
           viewBox="-510 -330 1004 700"
           role="img"
           aria-label={t('pipeline.aria')}
