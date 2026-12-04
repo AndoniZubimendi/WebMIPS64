@@ -3,6 +3,7 @@ import { validateConfig } from '@webmips64/core';
 import type { EngineClient } from '@webmips64/core/client';
 import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { type TFunction, translate } from '../lib/i18n';
 import {
   type AppSettings,
   DEFAULT_SETTINGS,
@@ -21,6 +22,7 @@ interface UseSimulationOptions {
   stepCount: number;
   settings: AppSettings;
   settingsDraft: AppSettings;
+  t: TFunction;
   onWaitingInput: () => void;
   onScreenDrawn: () => void;
   onBreakpoint: () => void;
@@ -38,6 +40,7 @@ export function useSimulation({
   stepCount,
   settings,
   settingsDraft,
+  t,
   onWaitingInput,
   onScreenDrawn,
   onBreakpoint,
@@ -51,7 +54,7 @@ export function useSimulation({
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [running, setRunning] = useState(false);
-  const [status, setStatus] = useState('Iniciando…');
+  const [status, setStatus] = useState(() => t('app.starting'));
 
   const clientRef = useRef<EngineClient | null>(null);
   const stopRef = useRef(false);
@@ -61,12 +64,12 @@ export function useSimulation({
   const refresh = useCallback(
     async (withData = false, withHistory = false): Promise<SnapshotView> => {
       const client = clientRef.current;
-      if (!client) throw new Error('El motor no está listo.');
+      if (!client) throw new Error(t('app.engineNotReady'));
       const next = await client.call('snapshot', snapshotOptions(withData, withHistory));
       setSnapshot(next);
       return next;
     },
-    [],
+    [t],
   );
 
   const refreshForView = useCallback(
@@ -88,7 +91,7 @@ export function useSimulation({
         if (!active) return;
         if (!loaded.ok) {
           setErrors(loaded.errors);
-          setStatus('Error al ensamblar');
+          setStatus(translate(boot.language, 'app.bootAssemblyError'));
           setReady(true);
           return;
         }
@@ -97,7 +100,7 @@ export function useSimulation({
         if (!active) return;
         setProgram(nextProgram);
         setSnapshot(next);
-        setStatus('Listo');
+        setStatus(translate(boot.language, 'app.ready'));
         setReady(true);
       } catch (error) {
         if (active) {
@@ -126,12 +129,12 @@ export function useSimulation({
       if (!client || busy || running) return false;
       setBusy(true);
       setErrors(null);
-      setStatus('Cargando…');
+      setStatus(t('app.loading'));
       try {
         const result = await client.call('load', text);
         if (!result.ok) {
           setErrors(result.errors);
-          setStatus('Error de ensamblado');
+          setStatus(t('app.assemblyError'));
           return false;
         }
         setProgram(await client.call('program'));
@@ -145,26 +148,29 @@ export function useSimulation({
         setBusy(false);
       }
     },
-    [busy, refreshForView, running],
+    [busy, refreshForView, running, t],
   );
 
-  const assemble = useCallback(() => loadProgram(source, 'Ensamblado'), [loadProgram, source]);
+  const assemble = useCallback(
+    () => loadProgram(source, t('app.assembled')),
+    [loadProgram, source, t],
+  );
 
   const loadExample = useCallback(
     async (file: string) => {
       if (busy || running) return;
-      setStatus(`Cargando ${file}.s…`);
+      setStatus(t('app.loadingExample', { file }));
       try {
         const response = await fetch(`${import.meta.env.BASE_URL}examples/${file}.s`);
-        if (!response.ok) throw new Error(`No se pudo cargar ${file}.s`);
+        if (!response.ok) throw new Error(t('app.loadExampleFailed', { file }));
         const text = await response.text();
         onChangeSource(text);
-        await loadProgram(text, `Ejemplo: ${file}.s`);
+        await loadProgram(text, t('app.example', { file }));
       } catch (error) {
         setStatus(errorText(error));
       }
     },
-    [busy, loadProgram, onChangeSource, running],
+    [busy, loadProgram, onChangeSource, running, t],
   );
 
   const stepOnce = useCallback(async () => {
@@ -174,13 +180,13 @@ export function useSimulation({
     try {
       const result = await client.call('step');
       const next = await refreshForView();
-      setStatus(statusLabel(next, result.messages));
+      setStatus(statusLabel(next, result.messages, t));
     } catch (error) {
       setStatus(errorText(error));
     } finally {
       setBusy(false);
     }
-  }, [busy, refreshForView, running]);
+  }, [busy, refreshForView, running, t]);
 
   const stepMulti = useCallback(async () => {
     const client = clientRef.current;
@@ -189,20 +195,20 @@ export function useSimulation({
     try {
       const result = await client.call('stepN', stepCount);
       const next = await refreshForView();
-      setStatus(statusLabel(next, result.messages));
+      setStatus(statusLabel(next, result.messages, t));
     } catch (error) {
       setStatus(errorText(error));
     } finally {
       setBusy(false);
     }
-  }, [busy, refreshForView, running, stepCount]);
+  }, [busy, refreshForView, running, stepCount, t]);
 
   const runEngine = useCallback(async () => {
     const client = clientRef.current;
     if (!client || busy || running) return;
     setRunning(true);
     stopRef.current = false;
-    setStatus('Ejecutando…');
+    setStatus(t('app.running'));
     try {
       const result = await client.run({
         batch: BATCH,
@@ -216,28 +222,28 @@ export function useSimulation({
       if (next.screen.drawn) onScreenDrawn();
       if (next.status === 'waiting_input') {
         onWaitingInput();
-        setStatus('Esperando entrada');
+        setStatus(t('app.waitingInput'));
       } else if (next.status === 'halted') {
-        setStatus('Finalizado');
+        setStatus(t('app.halted'));
       } else if (result.stoppedBy === 'breakpoint') {
         onBreakpoint();
-        setStatus('Breakpoint');
+        setStatus(t('app.breakpoint'));
       } else if (result.stoppedBy === 'limit') {
-        setStatus('Pausado');
+        setStatus(t('app.paused'));
       } else {
-        setStatus('Listo');
+        setStatus(t('app.ready'));
       }
     } catch (error) {
       setStatus(errorText(error));
     } finally {
       setRunning(false);
     }
-  }, [busy, machineView, onBreakpoint, onScreenDrawn, onWaitingInput, running]);
+  }, [busy, machineView, onBreakpoint, onScreenDrawn, onWaitingInput, running, t]);
 
   const stop = useCallback(() => {
     stopRef.current = true;
-    setStatus('Deteniendo…');
-  }, []);
+    setStatus(t('app.stopping'));
+  }, [t]);
 
   const reset = useCallback(async () => {
     const client = clientRef.current;
@@ -247,20 +253,20 @@ export function useSimulation({
       await client.call('reset', false);
       await refreshForView();
       setErrors(null);
-      setStatus('Reset');
+      setStatus(t('app.reset'));
     } catch (error) {
       setStatus(errorText(error));
     } finally {
       setBusy(false);
     }
-  }, [busy, refreshForView, running]);
+  }, [busy, refreshForView, running, t]);
 
   const applySettings = useCallback(async () => {
     const client = clientRef.current;
     if (!client || busy || running) return;
     setBusy(true);
     onSettingsError(null);
-    setStatus('Aplicando ajustes…');
+    setStatus(t('app.applyingSettings'));
     try {
       const next: AppSettings = {
         config: { ...settingsDraft.config },
@@ -273,24 +279,25 @@ export function useSimulation({
           24,
           DEFAULT_SETTINGS.editorFontSize,
         ),
+        language: settingsDraft.language,
       };
       const invalid = validateConfig(next.config);
       if (invalid) {
         onSettingsError(invalid);
-        setStatus('Configuración inválida');
+        setStatus(translate(next.language, 'app.invalidConfig'));
         return;
       }
       const configured = await client.call('setConfig', next.config);
       if (!configured.ok) {
-        onSettingsError(configured.error ?? 'Configuración inválida');
-        setStatus('Configuración inválida');
+        onSettingsError(configured.error ?? translate(next.language, 'app.invalidConfig'));
+        setStatus(translate(next.language, 'app.invalidConfig'));
         return;
       }
       await client.call('setSnapshotCap', next.snapshotCap);
       const loaded = await client.call('load', source);
       if (!loaded.ok) {
         setErrors(loaded.errors);
-        setStatus('Error de ensamblado');
+        setStatus(translate(next.language, 'app.assemblyError'));
       } else {
         setErrors(null);
         setProgram(await client.call('program'));
@@ -299,7 +306,7 @@ export function useSimulation({
           snapshotOptions(machineView === 'memory', machineView === 'cycles'),
         );
         setSnapshot(snap);
-        setStatus('Ajustes aplicados');
+        setStatus(translate(next.language, 'app.settingsApplied'));
       }
       onSettingsApplied(next);
       onSettingsClose();
@@ -318,6 +325,7 @@ export function useSimulation({
     running,
     settingsDraft,
     source,
+    t,
   ]);
 
   const toggleBreakpoint = useCallback(
@@ -344,13 +352,13 @@ export function useSimulation({
     try {
       const next = await client.call('stepBack');
       setSnapshot(next);
-      setStatus(`Ciclo ${next.timeTravel.cycle}`);
+      setStatus(t('app.cycle', { cycle: next.timeTravel.cycle }));
     } catch (error) {
       setStatus(errorText(error));
     } finally {
       setBusy(false);
     }
-  }, [busy, running]);
+  }, [busy, running, t]);
 
   const stepForward = useCallback(async () => {
     const client = clientRef.current;
@@ -359,13 +367,13 @@ export function useSimulation({
     try {
       const next = await client.call('stepForward');
       setSnapshot(next);
-      setStatus(`Ciclo ${next.timeTravel.cycle}`);
+      setStatus(t('app.cycle', { cycle: next.timeTravel.cycle }));
     } catch (error) {
       setStatus(errorText(error));
     } finally {
       setBusy(false);
     }
-  }, [busy, running]);
+  }, [busy, running, t]);
 
   const goToSnapshot = useCallback(
     async (index: number) => {
@@ -375,14 +383,14 @@ export function useSimulation({
       try {
         const next = await client.call('goToSnapshot', index);
         setSnapshot(next);
-        setStatus(`Ciclo ${next.timeTravel.cycle}`);
+        setStatus(t('app.cycle', { cycle: next.timeTravel.cycle }));
       } catch (error) {
         setStatus(errorText(error));
       } finally {
         setBusy(false);
       }
     },
-    [busy, running],
+    [busy, running, t],
   );
 
   const goToCycle = useCallback(
@@ -394,7 +402,9 @@ export function useSimulation({
         const next = await client.call('goToCycle', cycle);
         setSnapshot(next);
         setStatus(
-          next.timeTravel.cycle === cycle ? `Ciclo ${cycle}` : `Ciclo ${cycle} fuera del historial`,
+          next.timeTravel.cycle === cycle
+            ? t('app.cycle', { cycle })
+            : t('app.cycleOutOfHistory', { cycle }),
         );
       } catch (error) {
         setStatus(errorText(error));
@@ -402,7 +412,7 @@ export function useSimulation({
         setBusy(false);
       }
     },
-    [busy, running],
+    [busy, running, t],
   );
 
   const sendInput = useCallback(
@@ -412,7 +422,7 @@ export function useSimulation({
       try {
         const result = await client.call('sendInput', text);
         if (!result.ok) {
-          setStatus(result.error ?? 'Entrada inválida');
+          setStatus(result.error ?? t('app.invalidInput'));
           return false;
         }
         await runEngine();
@@ -422,7 +432,7 @@ export function useSimulation({
         return false;
       }
     },
-    [busy, runEngine],
+    [busy, runEngine, t],
   );
 
   return {

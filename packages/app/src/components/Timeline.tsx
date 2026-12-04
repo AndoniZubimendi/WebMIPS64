@@ -1,4 +1,5 @@
 import type { TimeTravelView } from '@webmips64/core/view';
+import { useI18n } from '../hooks/useI18n';
 
 interface TimelineProps {
   timeTravel: TimeTravelView | undefined;
@@ -21,13 +22,15 @@ export function Timeline({
   onStepForward,
   onGoToSnapshot,
 }: TimelineProps) {
+  const { t } = useI18n();
+
   return (
     <div className="timeline">
       <button
         type="button"
         className="link"
-        aria-label="Ciclo anterior"
-        title="Ciclo anterior (Shift+F7)"
+        aria-label={t('timeline.previous')}
+        title={t('timeline.previousTitle')}
         aria-keyshortcuts="Shift+F7"
         disabled={!canStepBack || busy || running}
         onClick={onStepBack}
@@ -40,14 +43,14 @@ export function Timeline({
         max={Math.max(0, (timeTravel?.length ?? 1) - 1)}
         value={timeTravel?.position ?? 0}
         disabled={!timeTravel || timeTravel.length <= 1 || busy || running}
-        aria-label="Posición en el historial"
+        aria-label={t('timeline.position')}
         onChange={(event) => onGoToSnapshot(Number(event.target.value))}
       />
       <button
         type="button"
         className="link"
-        aria-label="Ciclo siguiente"
-        title="Ciclo siguiente (Shift+F8)"
+        aria-label={t('timeline.next')}
+        title={t('timeline.nextTitle')}
         aria-keyshortcuts="Shift+F8"
         disabled={!canStepForward || busy || running}
         onClick={onStepForward}
@@ -55,7 +58,9 @@ export function Timeline({
         ▶
       </button>
       <span className="hint">
-        {timeTravel ? `Ciclo ${timeTravel.cycle}/${timeTravel.lastCycle}` : 'Sin historial'}
+        {timeTravel
+          ? t('timeline.cycle', { cycle: timeTravel.cycle, total: timeTravel.lastCycle })
+          : t('timeline.noHistory')}
       </span>
     </div>
   );

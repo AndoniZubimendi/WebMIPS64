@@ -38,6 +38,19 @@ test('el tema oscuro no tiene violaciones axe críticas o serias', async ({ page
   expect(seriousViolations(results)).toEqual([]);
 });
 
+test('la interfaz en inglés no tiene violaciones axe críticas o serias', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('webmips.settings.v1', JSON.stringify({ language: 'en' }));
+  });
+  await page.goto('/');
+  await expect(page.locator('.status-pill')).toHaveText('Ready', { timeout: 20_000 });
+  await expect(page.getByRole('button', { name: 'Run', exact: true })).toBeEnabled();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+  expect(seriousViolations(results)).toEqual([]);
+});
+
 test('Ciclos y Pipeline con datos no tienen violaciones axe críticas o serias', async ({
   page,
 }, testInfo) => {

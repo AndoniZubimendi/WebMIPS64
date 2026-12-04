@@ -1,4 +1,4 @@
-import { type ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { type ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppHeader } from './components/AppHeader';
 import { MobileNav } from './components/MobileNav';
 import { PwaUpdatePrompt } from './components/PwaUpdatePrompt';
@@ -7,11 +7,13 @@ import { StatusBar } from './components/StatusBar';
 import { Timeline } from './components/Timeline';
 import { Workspace } from './components/Workspace';
 import { useFullscreen } from './hooks/useFullscreen';
+import { I18nProvider } from './hooks/useI18n';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { useSettings } from './hooks/useSettings';
 import { useSimulation } from './hooks/useSimulation';
 import { useUiPreferences } from './hooks/useUiPreferences';
+import { translator } from './lib/i18n';
 import {
   decodeProgramFromHash,
   openProgramWithPicker,
@@ -63,6 +65,7 @@ export function App() {
   const desktop = useMediaQuery('(min-width: 900px)');
   const layout: LayoutMode = wide ? 'wide' : desktop ? 'tablet' : 'mobile';
   const fullscreen = useFullscreen();
+  const t = useMemo(() => translator(settings.language), [settings.language]);
 
   const focusTerminal = useCallback(() => {
     if (desktop) setSideView('terminal');
@@ -85,6 +88,7 @@ export function App() {
     stepCount: settings.stepCount,
     settings,
     settingsDraft,
+    t,
     onWaitingInput: focusTerminal,
     onScreenDrawn: focusTerminal,
     onBreakpoint: focusCode,
@@ -183,14 +187,14 @@ export function App() {
       setSource(text);
       setFileName(name);
       writeFileSession({ name, source: text });
-      await loadProgram(text, name ? `Archivo: ${name}` : 'Programa abierto');
+      await loadProgram(text, name ? t('app.file', { name }) : t('app.programOpened'));
     },
-    [loadProgram],
+    [loadProgram, t],
   );
 
   const openFile = useCallback(async () => {
     if (busy || running) return;
-    const result = await openProgramWithPicker();
+    const result = await openProgramWithPicker(settings.language);
     if (result.kind === 'file') {
       await openProgramText(result.name, result.text);
       return;
@@ -198,7 +202,7 @@ export function App() {
     if (result.kind === 'cancelled') return;
     if (result.kind === 'error') setStatus(result.message);
     fileInputRef.current?.click();
-  }, [busy, openProgramText, running, setStatus]);
+  }, [busy, openProgramText, running, setStatus, settings.language]);
 
   const onFileInputChange = useCallback(
     async (event: ChangeEvent<HTMLInputElement>) => {
@@ -216,21 +220,27 @@ export function App() {
 
   const saveFile = useCallback(async () => {
     if (running) return;
-    const name = suggestedFileName(fileName);
-    const result = await saveProgramFile(source, name);
+    const name = suggestedFileName(fileName, t('file.defaultName'));
+    const result = await saveProgramFile(source, name, settings.language);
     if (result === 'cancelled') {
-      setStatus('Guardado cancelado');
+      setStatus(t('app.saveCancelled'));
       return;
     }
     setFileName(name);
     writeFileSession({ name, source });
-    setStatus(result === 'saved' ? `Guardado: ${name}` : `Descargado: ${name}`);
-  }, [fileName, running, source, setStatus]);
+    setStatus(t(result === 'saved' ? 'app.saved' : 'app.downloaded', { name }));
+  }, [fileName, running, settings.language, source, setStatus, t]);
 
   const shareFile = useCallback(async () => {
     const result = await shareProgram(source);
-    setStatus(result.message);
-  }, [setStatus, source]);
+    const key =
+      result.kind === 'shared'
+        ? 'app.shareShared'
+        : result.kind === 'copied'
+          ? 'app.shareCopied'
+          : 'app.shareGenerated';
+    setStatus(t(key));
+  }, [setStatus, source, t]);
 
   const dropFile = useCallback(
     async (file: File) => {
@@ -248,110 +258,112 @@ export function App() {
   const canStepForward = timeTravel !== undefined && timeTravel.position + 1 < timeTravel.length;
 
   return (
-    <div className="app">
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".s,.asm,text/plain"
-        hidden
-        aria-label="Abrir archivo"
-        onChange={(event) => void onFileInputChange(event)}
-      />
-      <AppHeader
-        disabled={disabled}
-        running={running}
-        stepCount={settings.stepCount}
-        onStep={stepOnce}
-        onStepMulti={stepMulti}
-        onRun={runEngine}
-        onStop={stop}
-      />
-
-      <StatusBar
-        snapshot={snapshot}
-        status={status}
-        fullscreenAvailable={fullscreen.supported}
-        fullscreenActive={fullscreen.active}
-        onFocusTerminal={focusTerminal}
-        onToggleFullscreen={() => void fullscreen.toggle()}
-      />
-
-      <Timeline
-        timeTravel={timeTravel}
-        canStepBack={canStepBack}
-        canStepForward={canStepForward}
-        busy={busy}
-        running={running}
-        onStepBack={() => void stepBack()}
-        onStepForward={() => void stepForward()}
-        onGoToSnapshot={(index) => void goToSnapshot(index)}
-      />
-
-      <Workspace
-        desktop={desktop}
-        layout={layout}
-        tab={tab}
-        leftView={leftView}
-        sideView={sideView}
-        machineView={machineView}
-        onlyWritten={onlyWritten}
-        eventFilter={eventFilter}
-        wrapLines={wrapLines}
-        source={source}
-        snapshot={snapshot}
-        program={program}
-        errors={errors}
-        busy={busy}
-        running={running}
-        disabled={disabled}
-        fileName={fileName}
-        onChangeSource={setSource}
-        onChangeLeftView={setLeftView}
-        onChangeSideView={setSideView}
-        onOpenSettings={openSettings}
-        onOpenFile={openFile}
-        onSaveFile={saveFile}
-        onShareFile={shareFile}
-        onDropFile={(file) => void dropFile(file)}
-        onToggleWrap={() => setWrapLines((value) => !value)}
-        onAssemble={assemble}
-        onReset={reset}
-        onLoadExample={(file) => {
-          setFileName(`${file}.s`);
-          void loadExample(file);
-        }}
-        onToggleBreakpoint={(address) => void toggleBreakpoint(address)}
-        onMachineViewChange={setMachineView}
-        onOnlyWrittenChange={setOnlyWritten}
-        onEventFilterChange={setEventFilter}
-        onGoToCycle={(cycle) => void goToCycle(cycle)}
-        onSendInput={sendInput}
-      />
-
-      {!desktop && (
-        <MobileNav
-          tab={tab}
-          settingsOpen={settingsOpen}
-          onChangeTab={setTab}
-          onOpenSettings={openSettings}
+    <I18nProvider language={settings.language}>
+      <div className="app">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".s,.asm,text/plain"
+          hidden
+          aria-label={t('app.openFileAria')}
+          onChange={(event) => void onFileInputChange(event)}
         />
-      )}
+        <AppHeader
+          disabled={disabled}
+          running={running}
+          stepCount={settings.stepCount}
+          onStep={stepOnce}
+          onStepMulti={stepMulti}
+          onRun={runEngine}
+          onStop={stop}
+        />
 
-      {settingsOpen && (
-        <SettingsDialog
-          settings={settingsDraft}
-          error={settingsError}
+        <StatusBar
+          snapshot={snapshot}
+          status={status}
+          fullscreenAvailable={fullscreen.supported}
+          fullscreenActive={fullscreen.active}
+          onFocusTerminal={focusTerminal}
+          onToggleFullscreen={() => void fullscreen.toggle()}
+        />
+
+        <Timeline
+          timeTravel={timeTravel}
+          canStepBack={canStepBack}
+          canStepForward={canStepForward}
           busy={busy}
           running={running}
-          onChangeConfig={updateDraftConfig}
-          onChangeSettings={setSettingsDraft}
-          onReset={resetSettingsDraft}
-          onApply={() => void applySettings()}
-          onClose={closeSettings}
+          onStepBack={() => void stepBack()}
+          onStepForward={() => void stepForward()}
+          onGoToSnapshot={(index) => void goToSnapshot(index)}
         />
-      )}
 
-      {import.meta.env.PROD && <PwaUpdatePrompt />}
-    </div>
+        <Workspace
+          desktop={desktop}
+          layout={layout}
+          tab={tab}
+          leftView={leftView}
+          sideView={sideView}
+          machineView={machineView}
+          onlyWritten={onlyWritten}
+          eventFilter={eventFilter}
+          wrapLines={wrapLines}
+          source={source}
+          snapshot={snapshot}
+          program={program}
+          errors={errors}
+          busy={busy}
+          running={running}
+          disabled={disabled}
+          fileName={fileName}
+          onChangeSource={setSource}
+          onChangeLeftView={setLeftView}
+          onChangeSideView={setSideView}
+          onOpenSettings={openSettings}
+          onOpenFile={openFile}
+          onSaveFile={saveFile}
+          onShareFile={shareFile}
+          onDropFile={(file) => void dropFile(file)}
+          onToggleWrap={() => setWrapLines((value) => !value)}
+          onAssemble={assemble}
+          onReset={reset}
+          onLoadExample={(file) => {
+            setFileName(`${file}.s`);
+            void loadExample(file);
+          }}
+          onToggleBreakpoint={(address) => void toggleBreakpoint(address)}
+          onMachineViewChange={setMachineView}
+          onOnlyWrittenChange={setOnlyWritten}
+          onEventFilterChange={setEventFilter}
+          onGoToCycle={(cycle) => void goToCycle(cycle)}
+          onSendInput={sendInput}
+        />
+
+        {!desktop && (
+          <MobileNav
+            tab={tab}
+            settingsOpen={settingsOpen}
+            onChangeTab={setTab}
+            onOpenSettings={openSettings}
+          />
+        )}
+
+        {settingsOpen && (
+          <SettingsDialog
+            settings={settingsDraft}
+            error={settingsError}
+            busy={busy}
+            running={running}
+            onChangeConfig={updateDraftConfig}
+            onChangeSettings={setSettingsDraft}
+            onReset={resetSettingsDraft}
+            onApply={() => void applySettings()}
+            onClose={closeSettings}
+          />
+        )}
+
+        {import.meta.env.PROD && <PwaUpdatePrompt />}
+      </div>
+    </I18nProvider>
   );
 }

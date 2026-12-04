@@ -1,6 +1,7 @@
 // biome-ignore-all lint/a11y/noNoninteractiveTabindex: las regiones con scroll deben ser enfocables para poder desplazarlas con teclado.
 import type { SnapshotView } from '@webmips64/core/view';
 import { useEffect, useRef } from 'react';
+import { useI18n } from '../../hooks/useI18n';
 import { causeLabel, stageColor, textOnStage } from '../../lib/stages';
 import { CYCLE_CELL, type LayoutMode } from '../../lib/ui';
 
@@ -10,6 +11,7 @@ interface CyclesViewProps {
 }
 
 export function CyclesView({ snapshot, layout }: CyclesViewProps) {
+  const { t } = useI18n();
   const cyclesRef = useRef<HTMLElement>(null);
   const historyRows = (snapshot?.history ?? []).slice(-60);
   const historyBase = historyRows.length
@@ -33,19 +35,19 @@ export function CyclesView({ snapshot, layout }: CyclesViewProps) {
   return (
     <>
       <div className="cycles-heading">
-        <h3 className="section-title">Ciclos</h3>
+        <h3 className="section-title">{t('cycles.title')}</h3>
         <span className="hint">
-          {currentCycle > 0 ? `Ciclo actual ${currentCycle} · ` : ''}
-          últimas {historyRows.length} instrucciones
+          {currentCycle > 0 ? `${t('cycles.current', { cycle: currentCycle })} · ` : ''}
+          {t('cycles.lastInstructions', { count: historyRows.length })}
         </span>
       </div>
       {historyRows.length === 0 ? (
-        <div className="empty-state">Ejecutá el programa para ver la evolución de las etapas.</div>
+        <div className="empty-state">{t('cycles.empty')}</div>
       ) : (
         <section
           className="cycles-view"
           ref={cyclesRef}
-          aria-label="Historial de ciclos"
+          aria-label={t('cycles.historyAria')}
           tabIndex={0}
         >
           <div className="cycles-inner" style={{ width: 96 + historyCols * CYCLE_CELL }}>
@@ -60,7 +62,7 @@ export function CyclesView({ snapshot, layout }: CyclesViewProps) {
               />
             )}
             <div className="cycles-header">
-              <div className="cycles-corner">Instrucción</div>
+              <div className="cycles-corner">{t('cycles.instruction')}</div>
               <div className="cycles-header-track" style={{ width: historyCols * CYCLE_CELL }}>
                 {Array.from({ length: historyCols }, (_, i) => (
                   <span
@@ -94,9 +96,18 @@ export function CyclesView({ snapshot, layout }: CyclesViewProps) {
                           backgroundColor: color,
                           color: textOnStage(color),
                         }}
-                        title={`Ciclo ${entry.startCycle + cellIndex + 1}: ${cell.stage}${
-                          cell.cause ? ` (${cell.cause})` : ''
-                        }`}
+                        title={
+                          cell.cause
+                            ? t('cycles.tooltipCause', {
+                                cycle: entry.startCycle + cellIndex + 1,
+                                stage: cell.stage,
+                                cause: cell.cause,
+                              })
+                            : t('cycles.tooltip', {
+                                cycle: entry.startCycle + cellIndex + 1,
+                                stage: cell.stage,
+                              })
+                        }
                       >
                         {cell.cause ? causeLabel(cell.cause) : cell.stage}
                       </span>

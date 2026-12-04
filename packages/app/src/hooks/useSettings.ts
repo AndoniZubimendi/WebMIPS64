@@ -1,5 +1,6 @@
 import type { Config } from '@webmips64/core';
 import { useCallback, useEffect, useState } from 'react';
+import { translate } from '../lib/i18n';
 import {
   type AppSettings,
   defaultSettings,
@@ -26,7 +27,11 @@ export function useSettings() {
     if (settings.theme === 'system') delete root.dataset.theme;
     else root.dataset.theme = settings.theme;
     root.style.setProperty('--editor-font-size', `${settings.editorFontSize}px`);
-  }, [settings.editorFontSize, settings.theme]);
+    root.lang = settings.language;
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute('content', translate(settings.language, 'app.description'));
+  }, [settings.editorFontSize, settings.language, settings.theme]);
 
   const openSettings = useCallback(() => {
     setSettingsDraft(settings);

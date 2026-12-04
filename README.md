@@ -51,6 +51,7 @@ automáticamente).
   separada y resaltado de la columna del ciclo actual.
 - **Terminal pulida**: limpieza de texto/gráficos (sin tocar la simulación),
   auto-scroll de salida y entrada móvil con borrado de carácter.
+- **Interfaz en español e inglés**, seleccionable desde Ajustes y persistente.
 - **Accesibilidad**: atajos F7/F8/F4/F5, foco visible, trampa de foco en
   Ajustes, contraste revisado y pruebas con axe en claro/oscuro.
 - **Soporte móvil** definido como requisito de primera clase.

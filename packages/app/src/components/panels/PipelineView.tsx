@@ -1,5 +1,6 @@
 // biome-ignore-all lint/a11y/noNoninteractiveTabindex: las regiones con scroll deben ser enfocables para poder desplazarlas con teclado.
 import type { SnapshotView } from '@webmips64/core/view';
+import { useI18n } from '../../hooks/useI18n';
 import { STAGE_COLORS } from '../../lib/stages';
 import { SvgStage } from '../SvgStage';
 
@@ -8,6 +9,7 @@ interface PipelineViewProps {
 }
 
 export function PipelineView({ snapshot }: PipelineViewProps) {
+  const { t } = useI18n();
   const pipe = snapshot?.pipeline;
   const addLatency = snapshot?.config.addLatency ?? 4;
   const mulLatency = snapshot?.config.mulLatency ?? 7;
@@ -21,17 +23,17 @@ export function PipelineView({ snapshot }: PipelineViewProps) {
   return (
     <>
       <div className="pipeline-heading">
-        <h3 className="section-title">Pipeline</h3>
+        <h3 className="section-title">{t('pipeline.title')}</h3>
         <span className="hint">
           ADD {addLatency} · MUL {mulLatency} · DIV {snapshot?.config.divLatency ?? 24}
         </span>
       </div>
-      <section className="pipeline-view" aria-label="Diagrama del pipeline" tabIndex={0}>
+      <section className="pipeline-view" aria-label={t('pipeline.aria')} tabIndex={0}>
         <svg
           className="pipeline-svg"
           viewBox="-550 -350 1100 800"
           role="img"
-          aria-label="Diagrama del pipeline MIPS64"
+          aria-label={t('pipeline.aria')}
         >
           <g stroke="var(--fg)" strokeWidth={6} fill="none" opacity={0.55}>
             <line x1={-350} y1={0} x2={-300} y2={0} />
@@ -156,10 +158,10 @@ export function PipelineView({ snapshot }: PipelineViewProps) {
           />
 
           <text x={-50} y={180} textAnchor="middle" fontSize={26} fill="var(--muted)">
-            Multiplier
+            {t('pipeline.multiplier')}
           </text>
           <text x={-75} y={-85} textAnchor="middle" fontSize={26} fill="var(--muted)">
-            FP Adder
+            {t('pipeline.fpAdder')}
           </text>
         </svg>
       </section>

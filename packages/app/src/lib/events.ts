@@ -1,3 +1,5 @@
+import { type Language, translate } from './i18n';
+
 export function isStallEvent(code: string): boolean {
   return code.endsWith('_stall');
 }
@@ -15,7 +17,7 @@ export function isErrorEvent(code: string): boolean {
   ].includes(code);
 }
 
-export function eventLabel(code: string): string {
+export function eventLabel(code: string, language: Language): string {
   switch (code) {
     case 'raw_stall':
       return 'RAW';
@@ -24,29 +26,29 @@ export function eventLabel(code: string): string {
     case 'war_stall':
       return 'WAR';
     case 'structural_stall':
-      return 'Estructural';
+      return translate(language, 'event.structural');
     case 'branch_taken_stall':
       return 'BTS';
     case 'branch_mispredicted_stall':
       return 'BMS';
     case 'no_such_code_memory':
-      return 'Error de código';
+      return translate(language, 'event.codeError');
     case 'integer_overflow':
-      return 'Overflow';
+      return translate(language, 'event.overflow');
     case 'divide_by_zero':
-      return 'División FP por 0';
+      return translate(language, 'event.fpDivideByZero');
     case 'uninitialized_memory':
-      return 'Memoria sin inicializar';
+      return translate(language, 'event.uninitializedMemory');
     case 'no_such_data_memory':
-      return 'Dirección de datos inválida';
+      return translate(language, 'event.invalidDataAddress');
     case 'data_misaligned':
-      return 'Acceso desalineado';
+      return translate(language, 'event.unalignedAccess');
     case 'unpredictable_delay_slot':
-      return 'Delay slot impredecible';
+      return translate(language, 'event.unpredictableDelaySlot');
     case 'unpredictable_division':
-      return 'División entera por 0';
+      return translate(language, 'event.integerDivideByZero');
     case 'waiting_input':
-      return 'Esperando entrada';
+      return translate(language, 'event.waitingInput');
     default:
       return code;
   }

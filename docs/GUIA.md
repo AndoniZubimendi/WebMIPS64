@@ -123,6 +123,7 @@ El modal de **Ajustes** permite cambiar:
 - tamaño de memoria de código y datos;
 - instrucciones por multi-paso;
 - límite de snapshots de la máquina del tiempo;
+- idioma de la interfaz: español o inglés;
 - tema del sistema, claro u oscuro;
 - tamaño de fuente del editor;
 - nombres de registros: simbólicos (`$zero`, `$at`, …) o numéricos (`R0`, `R1`, …).
@@ -148,7 +149,8 @@ Los ajustes y las vistas elegidas se guardan en el navegador. El botón
 ## Limitaciones actuales
 
 - La memoria y los registros se pueden ver, pero todavía no editar desde la UI.
-- No hay i18n: la interfaz está en español.
+- La interfaz está disponible en español e inglés. El contenido de los
+  programas de ejemplo (comentarios y mensajes) sigue en español.
 - La grilla de ciclos muestra las últimas 60 instrucciones y no está
   virtualizada.
 - El historial de la máquina del tiempo tiene un límite configurable; si se

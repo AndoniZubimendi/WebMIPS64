@@ -1,4 +1,5 @@
 import { DEFAULT_PROGRAM } from './defaultProgram';
+import { type Language, translate } from './i18n';
 
 export const FILE_STORAGE_KEY = 'webmips.file.v1';
 
@@ -40,12 +41,14 @@ interface FileSystemAccessWindow extends Window {
   }>;
 }
 
-const FILE_TYPES = [
-  {
-    description: 'Programa MIPS64',
-    accept: { 'text/plain': ['.s', '.asm'] },
-  },
-];
+function fileTypes(language: Language) {
+  return [
+    {
+      description: translate(language, 'file.typeDescription'),
+      accept: { 'text/plain': ['.s', '.asm'] },
+    },
+  ];
+}
 
 function fileSystemWindow(): FileSystemAccessWindow {
   return window as FileSystemAccessWindow;
@@ -87,9 +90,12 @@ export function buildShareUrl(source: string, href: string): string {
   return url.toString();
 }
 
-export function suggestedFileName(name: string | null | undefined): string {
+export function suggestedFileName(
+  name: string | null | undefined,
+  fallback = 'programa.s',
+): string {
   const trimmed = name?.trim();
-  if (!trimmed) return 'programa.s';
+  if (!trimmed) return fallback;
   return /\.(s|asm)$/i.test(trimmed) ? trimmed : `${trimmed}.s`;
 }
 
@@ -141,12 +147,13 @@ export function supportsFileSystemAccess(): boolean {
   );
 }
 
-export async function openProgramWithPicker(): Promise<OpenPickerResult> {
+export async function openProgramWithPicker(language: Language = 'es'): Promise<OpenPickerResult> {
   if (typeof window === 'undefined' || !supportsFileSystemAccess()) {
     return { kind: 'unsupported' };
   }
   try {
-    const [handle] = (await fileSystemWindow().showOpenFilePicker?.({ types: FILE_TYPES })) ?? [];
+    const [handle] =
+      (await fileSystemWindow().showOpenFilePicker?.({ types: fileTypes(language) })) ?? [];
     if (!handle) return { kind: 'cancelled' };
     const file = await handle.getFile();
     return { kind: 'file', name: file.name, text: await file.text() };
@@ -168,12 +175,16 @@ export function downloadProgram(source: string, fileName: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-export async function saveProgramFile(source: string, fileName: string): Promise<SaveResult> {
+export async function saveProgramFile(
+  source: string,
+  fileName: string,
+  language: Language = 'es',
+): Promise<SaveResult> {
   if (typeof window !== 'undefined' && supportsFileSystemAccess()) {
     try {
       const handle = await fileSystemWindow().showSaveFilePicker?.({
         suggestedName: fileName,
-        types: FILE_TYPES,
+        types: fileTypes(language),
       });
       if (!handle) return 'cancelled';
       const writable = await handle.createWritable();
@@ -191,20 +202,22 @@ export async function saveProgramFile(source: string, fileName: string): Promise
   return 'downloaded';
 }
 
-export async function shareProgram(source: string): Promise<{ message: string; url: string }> {
+export type ShareResult = { kind: 'shared' | 'copied' | 'generated'; url: string };
+
+export async function shareProgram(source: string): Promise<ShareResult> {
   const url = buildShareUrl(source, window.location.href);
   window.history.replaceState(null, '', url);
   try {
     if (typeof navigator.share === 'function') {
       await navigator.share({ title: 'WebMIPS64', url });
-      return { message: 'Enlace compartido', url };
+      return { kind: 'shared', url };
     }
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(url);
-      return { message: 'Enlace copiado', url };
+      return { kind: 'copied', url };
     }
   } catch {
     // Si share/clipboard fallan, el hash ya está en la URL.
   }
-  return { message: 'Enlace generado', url };
+  return { kind: 'generated', url };
 }
