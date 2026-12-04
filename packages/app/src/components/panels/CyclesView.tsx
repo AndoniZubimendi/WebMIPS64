@@ -1,3 +1,4 @@
+// biome-ignore-all lint/a11y/noNoninteractiveTabindex: las regiones con scroll deben ser enfocables para poder desplazarlas con teclado.
 import type { SnapshotView } from '@webmips64/core/view';
 import { useEffect, useRef } from 'react';
 import { causeLabel, stageColor, textOnStage } from '../../lib/stages';
@@ -9,7 +10,7 @@ interface CyclesViewProps {
 }
 
 export function CyclesView({ snapshot, layout }: CyclesViewProps) {
-  const cyclesRef = useRef<HTMLDivElement>(null);
+  const cyclesRef = useRef<HTMLElement>(null);
   const historyRows = (snapshot?.history ?? []).slice(-60);
   const historyBase = historyRows.length
     ? Math.min(...historyRows.map((entry) => entry.startCycle))
@@ -41,7 +42,12 @@ export function CyclesView({ snapshot, layout }: CyclesViewProps) {
       {historyRows.length === 0 ? (
         <div className="empty-state">Ejecutá el programa para ver la evolución de las etapas.</div>
       ) : (
-        <div className="cycles-view" ref={cyclesRef}>
+        <section
+          className="cycles-view"
+          ref={cyclesRef}
+          aria-label="Historial de ciclos"
+          tabIndex={0}
+        >
           <div className="cycles-inner" style={{ width: 96 + historyCols * CYCLE_CELL }}>
             {showCurrent && (
               <span
@@ -100,7 +106,7 @@ export function CyclesView({ snapshot, layout }: CyclesViewProps) {
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
     </>
   );

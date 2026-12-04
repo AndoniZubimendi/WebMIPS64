@@ -1,3 +1,4 @@
+// biome-ignore-all lint/a11y/noNoninteractiveTabindex: las regiones con scroll deben ser enfocables para poder desplazarlas con teclado.
 import type { SnapshotView } from '@webmips64/core/view';
 import { STAGE_COLORS } from '../../lib/stages';
 import { SvgStage } from '../SvgStage';
@@ -25,7 +26,7 @@ export function PipelineView({ snapshot }: PipelineViewProps) {
           ADD {addLatency} · MUL {mulLatency} · DIV {snapshot?.config.divLatency ?? 24}
         </span>
       </div>
-      <div className="pipeline-view">
+      <section className="pipeline-view" aria-label="Diagrama del pipeline" tabIndex={0}>
         <svg
           className="pipeline-svg"
           viewBox="-550 -350 1100 800"
@@ -161,7 +162,7 @@ export function PipelineView({ snapshot }: PipelineViewProps) {
             FP Adder
           </text>
         </svg>
-      </div>
+      </section>
     </>
   );
 }
