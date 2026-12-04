@@ -14,7 +14,12 @@ interface CyclesViewProps {
 export function CyclesView({ snapshot, layout }: CyclesViewProps) {
   const { t } = useI18n();
   const cyclesRef = useRef<HTMLElement>(null);
-  const historyRows = (snapshot?.history ?? []).slice(-60);
+  // El historial puede incluir la entrada de la próxima instrucción antes de
+  // que haya entrado al cauce: no tiene celdas de etapas y no debe mostrarse ni
+  // contar para las columnas de ciclos.
+  const historyRows = (snapshot?.history ?? [])
+    .filter((entry) => entry.cells.length > 0)
+    .slice(-60);
   const historyBase = historyRows.length
     ? Math.min(...historyRows.map((entry) => entry.startCycle))
     : 0;
