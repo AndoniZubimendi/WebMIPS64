@@ -113,3 +113,62 @@ test('separa la vista de ciclos de la de pipeline', async ({ page }, testInfo) =
   await expect(page.locator('.pipeline-svg')).toBeVisible();
   await expect(page.locator('.cycles-view')).toHaveCount(0);
 });
+
+test('no superpone las celdas de ciclos a la columna de instrucciones', async ({
+  page,
+}, testInfo) => {
+  await gotoApp(page);
+  await runAndWaitForHalt(page);
+  await showMachine(page, testInfo);
+
+  await page.getByRole('tab', { name: 'Ciclos', exact: true }).click();
+  const view = page.locator('.cycles-view');
+  await expect(view).toBeVisible();
+  await expect(page.locator('.cycle-cell').first()).toBeVisible();
+
+  const dimensions = await view.evaluate((element) => ({
+    scrollWidth: element.scrollWidth,
+    clientWidth: element.clientWidth,
+  }));
+  expect(dimensions.scrollWidth).toBeGreaterThan(dimensions.clientWidth);
+
+  await view.evaluate((element) => {
+    element.scrollLeft = element.scrollWidth;
+  });
+
+  // Al desplazar el historial, alguna celda queda debajo de la columna
+  // sticky de instrucciones. El elemento que se pinta arriba en ese punto
+  // no debe ser una celda de ciclo.
+  const result = await page.evaluate(() => {
+    const container = document.querySelector('.cycles-view');
+    if (!container) return { overlaps: 0, covered: false };
+
+    const labels = [...container.querySelectorAll('.cycles-label')]
+      .map((label) => label.getBoundingClientRect())
+      .filter((rect) => rect.top < window.innerHeight && rect.bottom > 0);
+    const cells = [...container.querySelectorAll('.cycle-cell')].map((cell) =>
+      cell.getBoundingClientRect(),
+    );
+
+    let overlaps = 0;
+    let covered = false;
+    for (const label of labels) {
+      for (const cell of cells) {
+        const left = Math.max(label.left, cell.left);
+        const right = Math.min(label.right, cell.right);
+        const top = Math.max(label.top, cell.top);
+        const bottom = Math.min(label.bottom, cell.bottom);
+        if (left >= right || top >= bottom) continue;
+
+        overlaps += 1;
+        const painted = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+        if (painted?.closest('.cycle-cell')) covered = true;
+      }
+    }
+
+    return { overlaps, covered };
+  });
+
+  expect(result.overlaps, 'Debe haber celdas debajo de la columna sticky').toBeGreaterThan(0);
+  expect(result.covered, 'Una celda de ciclo tapa la instrucción al hacer scroll').toBe(false);
+});
