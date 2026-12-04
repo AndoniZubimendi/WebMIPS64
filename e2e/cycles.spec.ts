@@ -38,4 +38,9 @@ test('no repite etapas y ordena los stalls de ID en ciclos', async ({ page }, te
     'MEM',
     'WB',
   ]);
+
+  const mulCells = row('mul.d').locator('.cycle-cell');
+  await expect(mulCells.filter({ hasText: 'WAR' })).toHaveCount(3);
+  await expect(mulCells.nth(4)).toHaveText('ID');
+  await expect(mulCells.nth(4)).not.toHaveClass(/cause/);
 });

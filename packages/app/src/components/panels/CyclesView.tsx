@@ -2,7 +2,7 @@
 import type { SnapshotView } from '@webmips64/core/view';
 import { useEffect, useRef } from 'react';
 import { useI18n } from '../../hooks/useI18n';
-import { cycleCellLabel } from '../../lib/cycles';
+import { cycleCellCause, cycleCellLabel } from '../../lib/cycles';
 import { stageColor, textOnStage } from '../../lib/stages';
 import { CYCLE_CELL, type LayoutMode } from '../../lib/ui';
 
@@ -89,10 +89,11 @@ export function CyclesView({ snapshot, layout }: CyclesViewProps) {
                   {entry.cells.map((cell, cellIndex) => {
                     if (!cell.stage) return null;
                     const color = stageColor(cell.stage);
+                    const cause = cycleCellCause(entry, cellIndex);
                     return (
                       <span
                         key={cellIndex}
-                        className={`cycle-cell ${cell.cause ? 'cause' : ''}`}
+                        className={`cycle-cell ${cause ? 'cause' : ''}`}
                         style={{
                           left: (entry.startCycle - historyBase + cellIndex) * CYCLE_CELL + 1,
                           width: CYCLE_CELL - 2,
