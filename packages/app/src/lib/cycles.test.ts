@@ -1,6 +1,6 @@
 import type { HistEntryView } from '@webmips64/core/view';
 import { describe, expect, it } from 'vitest';
-import { cycleCellLabel } from './cycles';
+import { cycleCellCause, cycleCellLabel } from './cycles';
 
 function labels(entry: HistEntryView): string[] {
   return entry.cells.map((_, index) => cycleCellLabel(entry, index));
@@ -32,5 +32,13 @@ describe('cycleCellLabel', () => {
       ],
     };
     expect(labels(entry)).toEqual(['IF', 'WAR', 'WAR', 'WAR', 'ID', 'M0']);
+    expect(entry.cells.map((_, index) => cycleCellCause(entry, index))).toEqual([
+      undefined,
+      'war',
+      'war',
+      'war',
+      undefined,
+      undefined,
+    ]);
   });
 });
