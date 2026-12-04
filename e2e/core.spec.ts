@@ -89,7 +89,7 @@ test('muestra registros y memoria después de ejecutar', async ({ page }, testIn
   await showMachine(page, testInfo);
 
   await page.getByRole('tab', { name: 'Registros', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Registros enteros' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Registros enteros' })).toBeVisible();
   const a0 = page.locator('.reg-row').filter({ hasText: '$a0' });
   await expect(a0).toContainText('000000000000000f');
 

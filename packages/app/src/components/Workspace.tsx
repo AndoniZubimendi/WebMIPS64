@@ -2,13 +2,35 @@ import type { AsmError } from '@webmips64/core';
 import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
 import { useI18n } from '../hooks/useI18n';
-import type { EventFilter, LayoutMode, LeftView, MachineView, SideView, Tab } from '../lib/ui';
+import { stageColor } from '../lib/stages';
+import type {
+  EventFilter,
+  LayoutMode,
+  LeftView,
+  MachineView,
+  RegisterTab,
+  SideView,
+  Tab,
+} from '../lib/ui';
 import { DesktopViewbar } from './DesktopViewbar';
 import { CodePanel } from './panels/CodePanel';
 import { EditorPanel } from './panels/EditorPanel';
 import { EventsPanel } from './panels/EventsPanel';
 import { MachinePanel } from './panels/MachinePanel';
 import { TerminalPanel } from './panels/TerminalPanel';
+
+function stageAtAddress(snapshot: SnapshotView, addr: number): string | null {
+  const pipe = snapshot.pipeline;
+  if (pipe.if.active && pipe.if.addr === addr) return 'IF';
+  if (pipe.id.active && pipe.id.addr === addr) return 'ID';
+  if (pipe.ex.active && pipe.ex.addr === addr) return 'EX';
+  if (pipe.add.some((slot) => slot.active && slot.addr === addr)) return 'A0';
+  if (pipe.mul.some((slot) => slot.active && slot.addr === addr)) return 'M0';
+  if (pipe.div.active && pipe.div.addr === addr) return 'DIV';
+  if (pipe.mem.active && pipe.mem.addr === addr) return 'MEM';
+  if (pipe.wb.active && pipe.wb.addr === addr) return 'WB';
+  return null;
+}
 
 interface WorkspaceProps {
   desktop: boolean;
@@ -17,6 +39,8 @@ interface WorkspaceProps {
   leftView: LeftView;
   sideView: SideView;
   machineView: MachineView;
+  registerTab: RegisterTab;
+  onlyUsedRegisters: boolean;
   onlyWritten: boolean;
   eventFilter: EventFilter;
   wrapLines: boolean;
@@ -42,6 +66,8 @@ interface WorkspaceProps {
   onLoadExample: (file: string) => void;
   onToggleBreakpoint: (address: number) => void;
   onMachineViewChange: (view: MachineView) => void;
+  onRegisterTabChange: (tab: RegisterTab) => void;
+  onOnlyUsedRegistersChange: (value: boolean) => void;
   onOnlyWrittenChange: (value: boolean) => void;
   onEventFilterChange: (filter: EventFilter) => void;
   onGoToCycle: (cycle: number) => void;
@@ -55,6 +81,8 @@ export function Workspace({
   leftView,
   sideView,
   machineView,
+  registerTab,
+  onlyUsedRegisters,
   onlyWritten,
   eventFilter,
   wrapLines,
@@ -80,6 +108,8 @@ export function Workspace({
   onLoadExample,
   onToggleBreakpoint,
   onMachineViewChange,
+  onRegisterTabChange,
+  onOnlyUsedRegistersChange,
   onOnlyWrittenChange,
   onEventFilterChange,
   onGoToCycle,
@@ -92,6 +122,14 @@ export function Workspace({
   const showEvents = desktop ? sideView === 'events' : tab === 'events';
   const showTerminal = desktop ? sideView === 'terminal' : tab === 'terminal';
 
+  const currentInstruction =
+    snapshot?.loaded && program
+      ? (program.code.find((line) => line.addr === snapshot.pc && line.used) ?? null)
+      : null;
+  const currentStage = snapshot ? stageAtAddress(snapshot, snapshot.pc) : null;
+  const currentLine = currentInstruction?.line ?? null;
+  const currentStageColor = currentStage ? stageColor(currentStage) : null;
+
   const editorPanel = showEditor ? (
     <EditorPanel
       source={source}
@@ -102,6 +140,8 @@ export function Workspace({
       disabled={disabled}
       running={running}
       fileName={fileName}
+      currentLine={currentLine}
+      currentStageColor={currentStageColor}
       onOpenFile={onOpenFile}
       onSaveFile={onSaveFile}
       onShare={onShare}
@@ -124,8 +164,13 @@ export function Workspace({
   const machinePanel = showMachine ? (
     <MachinePanel
       snapshot={snapshot}
+      program={program}
       machineView={machineView}
       onMachineViewChange={onMachineViewChange}
+      registerTab={registerTab}
+      onRegisterTabChange={onRegisterTabChange}
+      onlyUsedRegisters={onlyUsedRegisters}
+      onOnlyUsedRegistersChange={onOnlyUsedRegistersChange}
       onlyWritten={onlyWritten}
       onOnlyWrittenChange={onOnlyWrittenChange}
       layout={layout}

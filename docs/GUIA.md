@@ -31,6 +31,8 @@ vistas con **Editor/Código** a la izquierda y **Terminal/Eventos** a la derecha
 ### Editor
 
 - Resaltado de sintaxis MIPS64, números de línea y ajuste de líneas.
+- La instrucción actual se resalta en el editor con el color de la etapa en la
+  que está (IF, ID, EX, MEM o WB).
 - **Abrir** y **Guardar** archivos `.s`/`.asm`, o arrastrar un archivo al
   editor.
 - **Compartir** (icono) abre un diálogo con el enlace del programa, la opción
@@ -60,6 +62,11 @@ En **Ciclos**, cada fila es una instrucción y cada columna un ciclo. La columna
 del ciclo actual se resalta en verde. Los colores de las celdas indican la etapa
 (IF, ID, EX, MEM, WB) o el atasco (RAW, WAW, WAR). La grilla muestra las últimas
 60 instrucciones y se puede desplazar horizontalmente.
+
+En **Registros** hay dos solapas, **Enteros** y **Punto flotante**, y un filtro
+**Solo usados** para mostrar únicamente los registros que aparecen en el
+programa o que tienen un valor distinto de cero. Se puede desactivar para ver
+los 32 registros completos.
 
 ### Terminal
 

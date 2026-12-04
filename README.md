@@ -30,10 +30,11 @@ automáticamente).
 - **Paridad 91/91** contra el oráculo de QtMips64.
 - **67/67 instrucciones** y **14/14 directivas** cubiertas por el corpus.
 - **Worker, protocolo y cliente** listos para la UI.
-- **Primera app mobile-first** en `packages/app/`: editor CodeMirror 6,
-  ensamblar, ejecutar/paso/detener, código con breakpoints, registros, memoria,
-  ciclos y pipeline alineados, estadísticas, eventos, máquina del tiempo y
-  terminal gráfica.
+- **Primera app mobile-first** en `packages/app/`: editor CodeMirror 6 con
+  resaltado de la instrucción actual, ensamblar, ejecutar/paso/detener, código
+  con breakpoints, registros con solapas y filtro de usados, memoria, ciclos y
+  pipeline alineados, estadísticas, eventos, máquina del tiempo y terminal
+  gráfica.
 - **Layout de escritorio** de 2–3 columnas con **paneles redimensionables**
   (los tamaños se guardan) y **panel de Ajustes** con arquitectura, latencias,
   memorias, multi-paso, snapshots, tema, fuente y nombres de registros

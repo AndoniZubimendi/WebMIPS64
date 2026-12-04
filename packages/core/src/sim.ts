@@ -200,6 +200,7 @@ export class Sim {
   pipe: Pipeline;
 
   codelines: string[] = [];
+  codelinenumbers: number[] = [];
   datalines: string[] = [];
   assembly: string[] = [];
   mnemonic: string[] = [];
@@ -504,6 +505,7 @@ export class Sim {
     initPipeline(this.pipe, this.ADD_LATENCY, this.MUL_LATENCY, this.DIV_LATENCY);
 
     this.codelines = new Array(this.CODESIZE / 4).fill('');
+    this.codelinenumbers = new Array(this.CODESIZE / 4).fill(0);
     this.assembly = new Array(this.CODESIZE / 4).fill('');
     this.mnemonic = new Array(this.CODESIZE / 4).fill('');
     this.datalines = new Array(this.DATASIZE / 8).fill('');
@@ -581,6 +583,7 @@ export class Sim {
     this.cpu.drawit = false;
     this.cpu.keyboard = 0;
     this.codelines.fill('');
+    this.codelinenumbers.fill(0);
     this.assembly.fill('');
     this.mnemonic.fill('');
     this.datalines.fill('');
@@ -598,6 +601,7 @@ export class Sim {
       codeTable: this.codeTable,
       dataTable: this.dataTable,
       codelines: this.codelines,
+      codelinenumbers: this.codelinenumbers,
       datalines: this.datalines,
       assembly: this.assembly,
       mnemonic: this.mnemonic,

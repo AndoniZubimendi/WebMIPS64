@@ -58,6 +58,14 @@ try {
       timeout: 30_000,
     });
 
+    // Retroceder en la línea de tiempo deja una instrucción activa resaltada
+    // en el editor y conserva la grilla de ciclos completa.
+    for (let step = 0; step < 8; step++) {
+      await page.getByRole('button', { name: 'Ciclo anterior', exact: true }).click();
+      await page.waitForTimeout(80);
+    }
+    await page.locator('.cm-current-instruction').waitFor({ timeout: 2_000 });
+
     if (viewport.mobile) {
       await page.getByRole('button', { name: 'Máquina', exact: true }).click();
     }

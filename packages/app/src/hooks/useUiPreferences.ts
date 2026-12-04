@@ -3,6 +3,7 @@ import {
   type EventFilter,
   type LeftView,
   type MachineView,
+  type RegisterTab,
   readUiState,
   type SideView,
   type Tab,
@@ -15,6 +16,8 @@ export function useUiPreferences() {
   const [leftView, setLeftView] = useState<LeftView>(initialUi.leftView ?? 'editor');
   const [sideView, setSideView] = useState<SideView>(initialUi.sideView ?? 'terminal');
   const [machineView, setMachineView] = useState<MachineView>(initialUi.machineView ?? 'cycles');
+  const [registerTab, setRegisterTab] = useState<RegisterTab>(initialUi.registerTab ?? 'int');
+  const [onlyUsedRegisters, setOnlyUsedRegisters] = useState(initialUi.onlyUsedRegisters ?? true);
   const [onlyWritten, setOnlyWritten] = useState(true);
   const [eventFilter, setEventFilter] = useState<EventFilter>('all');
   const [wrapLines, setWrapLines] = useState(
@@ -28,12 +31,20 @@ export function useUiPreferences() {
     try {
       window.localStorage.setItem(
         UI_STORAGE_KEY,
-        JSON.stringify({ tab, leftView, sideView, machineView, wrapLines }),
+        JSON.stringify({
+          tab,
+          leftView,
+          sideView,
+          machineView,
+          registerTab,
+          onlyUsedRegisters,
+          wrapLines,
+        }),
       );
     } catch {
       // localStorage puede no estar disponible (modo privado, cuota, etc.).
     }
-  }, [tab, leftView, sideView, machineView, wrapLines]);
+  }, [tab, leftView, sideView, machineView, registerTab, onlyUsedRegisters, wrapLines]);
 
   return {
     tab,
@@ -44,6 +55,10 @@ export function useUiPreferences() {
     setSideView,
     machineView,
     setMachineView,
+    registerTab,
+    setRegisterTab,
+    onlyUsedRegisters,
+    setOnlyUsedRegisters,
     onlyWritten,
     setOnlyWritten,
     eventFilter,

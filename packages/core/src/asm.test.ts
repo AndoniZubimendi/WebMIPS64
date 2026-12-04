@@ -27,6 +27,15 @@ function dword(s: ReturnType<typeof createAssemblerState>, addr: number): bigint
 }
 
 describe('assembler', () => {
+  it('guarda la línea fuente de cada instrucción', () => {
+    const s = mustLoad(`.text
+    daddi r1, r0, 1
+    halt
+`);
+    expect(s.codelinenumbers[0]).toBe(2);
+    expect(s.codelinenumbers[1]).toBe(3);
+  });
+
   it('correctly encodes all MIPS64 instructions', () => {
     const cases: Array<[string, number]> = [
       ['daddi r1,r2,5', 0x60410005],

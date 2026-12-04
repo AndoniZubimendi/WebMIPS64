@@ -6,6 +6,7 @@ test('respeta el layout de cada viewport', async ({ page }, testInfo) => {
 
   const viewbar = page.locator('.desktop-viewbar');
   const nav = page.locator('.bottom-nav');
+  const footer = page.locator('.desktop-footer');
 
   const hasOverflow = await page.evaluate(
     () =>
@@ -17,6 +18,7 @@ test('respeta el layout de cada viewport', async ({ page }, testInfo) => {
   if (testInfo.project.name === 'mobile') {
     await expect(viewbar).toHaveCount(0);
     await expect(nav).toBeVisible();
+    await expect(footer).toHaveCount(0);
     await expect(page.locator('.editor-panel')).toBeVisible();
     await expect(page.locator('.machine-panel')).toHaveCount(0);
 
@@ -42,6 +44,11 @@ test('respeta el layout de cada viewport', async ({ page }, testInfo) => {
 
   await expect(viewbar).toBeVisible();
   await expect(nav).toHaveCount(0);
+  await expect(footer).toBeVisible();
+  await expect(footer.getByRole('link', { name: /Código en GitHub/ })).toHaveAttribute(
+    'href',
+    'https://github.com/AndoniZubimendi/WebMIPS64',
+  );
 
   const editor = page.locator('.editor-panel');
   const machine = page.locator('.machine-panel');

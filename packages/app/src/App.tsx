@@ -36,6 +36,10 @@ export function App() {
     setSideView,
     machineView,
     setMachineView,
+    registerTab,
+    setRegisterTab,
+    onlyUsedRegisters,
+    setOnlyUsedRegisters,
     onlyWritten,
     setOnlyWritten,
     eventFilter,
@@ -302,6 +306,10 @@ export function App() {
           leftView={leftView}
           sideView={sideView}
           machineView={machineView}
+          registerTab={registerTab}
+          onRegisterTabChange={setRegisterTab}
+          onlyUsedRegisters={onlyUsedRegisters}
+          onOnlyUsedRegistersChange={setOnlyUsedRegisters}
           onlyWritten={onlyWritten}
           eventFilter={eventFilter}
           wrapLines={wrapLines}
@@ -335,6 +343,18 @@ export function App() {
           onGoToCycle={(cycle) => void goToCycle(cycle)}
           onSendInput={sendInput}
         />
+
+        {desktop && (
+          <footer className="desktop-footer">
+            <a
+              href="https://github.com/AndoniZubimendi/WebMIPS64"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t('footer.github')} <span aria-hidden="true">↗</span>
+            </a>
+          </footer>
+        )}
 
         {!desktop && (
           <MobileNav

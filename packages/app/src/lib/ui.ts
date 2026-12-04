@@ -5,6 +5,7 @@ import type { TFunction } from './i18n';
 
 export type Tab = 'editor' | 'code' | 'machine' | 'events' | 'terminal';
 export type MachineView = 'cycles' | 'regs' | 'memory' | 'pipeline' | 'stats';
+export type RegisterTab = 'int' | 'fp';
 export type EventFilter = 'all' | 'stalls' | 'errors';
 export type LeftView = 'editor' | 'code';
 export type SideView = 'terminal' | 'events';
@@ -15,6 +16,8 @@ export interface UiState {
   leftView?: LeftView;
   sideView?: SideView;
   machineView?: MachineView;
+  registerTab?: RegisterTab;
+  onlyUsedRegisters?: boolean;
   wrapLines?: boolean;
 }
 
