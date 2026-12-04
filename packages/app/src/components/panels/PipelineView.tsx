@@ -101,8 +101,8 @@ export function PipelineView({ snapshot }: PipelineViewProps) {
             <line x1={IF_X + MAIN_W} y1={MAIN_CENTER_Y} x2={ID_X} y2={MAIN_CENTER_Y} />
             <line x1={MEM_X + MAIN_W} y1={MAIN_CENTER_Y} x2={WB_X} y2={MAIN_CENTER_Y} />
 
-            <line x1={ID_X + 72} y1={MAIN_Y} x2={DIV_X} y2={DIV_Y + DIV_H} />
-            <line x1={DIV_X + DIV_W} y1={DIV_Y + DIV_H} x2={MEM_X + 24} y2={MAIN_Y} />
+            <line x1={ID_X + 72} y1={MAIN_Y} x2={DIV_X} y2={DIV_Y + DIV_H / 2} />
+            <line x1={DIV_X + DIV_W} y1={DIV_Y + DIV_H / 2} x2={MEM_X + 24} y2={MAIN_Y} />
 
             <line x1={ID_X + MAIN_W} y1={-10} x2={addStart} y2={addCenterY} />
             <line x1={addEnd} y1={addCenterY} x2={MEM_X} y2={20} />

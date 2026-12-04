@@ -84,6 +84,15 @@ try {
       path: `${outputDir}/${viewport.name}-ciclos.png`,
       fullPage: false,
     });
+
+    await page.getByRole('tab', { name: 'Pipeline', exact: true }).click();
+    await page.locator('.pipeline-svg').waitFor();
+    if (!viewport.mobile) {
+      await page.screenshot({
+        path: `${outputDir}/${viewport.name}-pipeline.png`,
+        fullPage: false,
+      });
+    }
     await context.close();
   }
 
