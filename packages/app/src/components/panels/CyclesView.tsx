@@ -2,7 +2,8 @@
 import type { SnapshotView } from '@webmips64/core/view';
 import { useEffect, useRef } from 'react';
 import { useI18n } from '../../hooks/useI18n';
-import { causeLabel, stageColor, textOnStage } from '../../lib/stages';
+import { cycleCellLabel } from '../../lib/cycles';
+import { stageColor, textOnStage } from '../../lib/stages';
 import { CYCLE_CELL, type LayoutMode } from '../../lib/ui';
 
 interface CyclesViewProps {
@@ -24,7 +25,9 @@ export function CyclesView({ snapshot, layout }: CyclesViewProps) {
     : 0;
   const historyCols = Math.max(1, historyEnd - historyBase + 1);
   const currentCycle = snapshot?.cycles ?? 0;
-  const showCurrent = currentCycle >= historyBase && currentCycle < historyBase + historyCols;
+  const currentIndex = currentCycle - 1;
+  const showCurrent =
+    currentCycle > 0 && currentIndex >= historyBase && currentIndex < historyBase + historyCols;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-scrollear al final al cambiar de layout o historial.
   useEffect(() => {
@@ -55,7 +58,7 @@ export function CyclesView({ snapshot, layout }: CyclesViewProps) {
               <span
                 className="cycles-current-band"
                 style={{
-                  left: 96 + (currentCycle - historyBase) * CYCLE_CELL,
+                  left: 96 + (currentIndex - historyBase) * CYCLE_CELL,
                   width: CYCLE_CELL,
                 }}
                 aria-hidden="true"
@@ -109,7 +112,7 @@ export function CyclesView({ snapshot, layout }: CyclesViewProps) {
                               })
                         }
                       >
-                        {cell.cause ? causeLabel(cell.cause) : cell.stage}
+                        {cycleCellLabel(entry, cellIndex)}
                       </span>
                     );
                   })}

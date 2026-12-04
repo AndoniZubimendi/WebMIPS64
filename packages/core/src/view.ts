@@ -445,7 +445,9 @@ export function getSnapshotView(s: Sim): SnapshotView {
       startCycle: st,
       cells: [],
     };
-    for (let j = 0; j <= s.cycles - st && j < recStatus; j++) {
+    // `cycles` es 1-based y `startCycle` 0-based: la fila muestra los ciclos
+    // transcurridos, sin agregar una celda del ciclo siguiente.
+    for (let j = 0; j < s.cycles - st && j < recStatus; j++) {
       const [stg, sub, c] = h.get(i, j);
       // La instrucción ya salió del pipeline: no agregar celdas vacías
       // hasta el ciclo actual (eso inflaba el snapshot en programas largos).
