@@ -7,6 +7,11 @@ test('el ejemplo stall genera eventos de atasco', async ({ page }) => {
   await runAndWaitForHalt(page);
   await showEvents(page);
 
+  await expect(page.locator('.event-header')).toBeVisible();
+  await expect(page.locator('.event-header')).toContainText('Ciclo');
+  await expect(page.locator('.event-header')).toContainText('Evento');
+  await expect(page.locator('.event-header')).toContainText('Etapa');
+  await expect(page.locator('.event-header')).toContainText('Registro');
   await expect(page.locator('.event-row').first()).toBeVisible();
   await expect(page.locator('.event-row')).not.toHaveCount(0);
 });
