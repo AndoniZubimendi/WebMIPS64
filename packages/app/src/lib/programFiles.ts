@@ -201,23 +201,3 @@ export async function saveProgramFile(
   downloadProgram(source, fileName);
   return 'downloaded';
 }
-
-export type ShareResult = { kind: 'shared' | 'copied' | 'generated'; url: string };
-
-export async function shareProgram(source: string): Promise<ShareResult> {
-  const url = buildShareUrl(source, window.location.href);
-  window.history.replaceState(null, '', url);
-  try {
-    if (typeof navigator.share === 'function') {
-      await navigator.share({ title: 'WebMIPS64', url });
-      return { kind: 'shared', url };
-    }
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(url);
-      return { kind: 'copied', url };
-    }
-  } catch {
-    // Si share/clipboard fallan, el hash ya está en la URL.
-  }
-  return { kind: 'generated', url };
-}

@@ -21,7 +21,6 @@ import {
   openProgramWithPicker,
   readInitialProgram,
   saveProgramFile,
-  shareProgram,
   suggestedFileName,
   writeFileSession,
 } from './lib/programFiles';
@@ -234,17 +233,6 @@ export function App() {
     setStatus(t(result === 'saved' ? 'app.saved' : 'app.downloaded', { name }));
   }, [fileName, running, settings.language, source, setStatus, t]);
 
-  const shareFile = useCallback(async () => {
-    const result = await shareProgram(source);
-    const key =
-      result.kind === 'shared'
-        ? 'app.shareShared'
-        : result.kind === 'copied'
-          ? 'app.shareCopied'
-          : 'app.shareGenerated';
-    setStatus(t(key));
-  }, [setStatus, source, t]);
-
   const showQr = useCallback(() => {
     const url = buildShareUrl(source, window.location.href);
     window.history.replaceState(null, '', url);
@@ -331,8 +319,7 @@ export function App() {
           onOpenSettings={openSettings}
           onOpenFile={openFile}
           onSaveFile={saveFile}
-          onShareFile={shareFile}
-          onShowQr={showQr}
+          onShare={showQr}
           onDropFile={(file) => void dropFile(file)}
           onToggleWrap={() => setWrapLines((value) => !value)}
           onAssemble={assemble}

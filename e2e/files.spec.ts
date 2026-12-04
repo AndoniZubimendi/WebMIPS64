@@ -71,8 +71,10 @@ test('comparte el programa por hash y lo recupera al recargar', async ({ page })
   await expect(page.locator('.file-name')).toContainText('compartir.s');
 
   await page.getByRole('button', { name: 'Compartir', exact: true }).click();
-  await expect(page.locator('.statusline')).toContainText('Enlace');
+  const shareDialog = page.getByRole('dialog', { name: 'Compartir programa' });
+  await expect(shareDialog).toBeVisible();
   await expect.poll(() => page.evaluate(() => location.hash)).toContain('#p=');
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
 
   const sharedUrl = await page.evaluate(() => location.href);
   await page.evaluate(() => localStorage.removeItem('webmips.file.v1'));

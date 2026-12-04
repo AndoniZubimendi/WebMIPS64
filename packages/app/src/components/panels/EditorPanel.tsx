@@ -18,8 +18,7 @@ interface EditorPanelProps {
   fileName: string | null;
   onOpenFile: () => void;
   onSaveFile: () => void;
-  onShareFile: () => void;
-  onShowQr: () => void;
+  onShare: () => void;
   onDropFile: (file: File) => void;
   onToggleWrap: () => void;
   onAssemble: () => void;
@@ -38,8 +37,7 @@ export function EditorPanel({
   fileName,
   onOpenFile,
   onSaveFile,
-  onShareFile,
-  onShowQr,
+  onShare,
   onDropFile,
   onToggleWrap,
   onAssemble,
@@ -103,18 +101,30 @@ export function EditorPanel({
         <button type="button" className="chip" onClick={onSaveFile} disabled={running}>
           {t('editor.save')}
         </button>
-        <button type="button" className="chip" onClick={onShareFile} disabled={running}>
-          {t('editor.share')}
-        </button>
         <button
           type="button"
-          className="chip"
-          onClick={onShowQr}
+          className="chip icon-button"
+          onClick={onShare}
           disabled={running}
-          aria-label={t('editor.qrAria')}
-          title={t('editor.qrAria')}
+          aria-label={t('editor.share')}
+          title={t('editor.share')}
         >
-          {t('editor.qr')}
+          <svg
+            viewBox="0 0 24 24"
+            width="17"
+            height="17"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4" />
+          </svg>
         </button>
         <select
           className="example-select"
