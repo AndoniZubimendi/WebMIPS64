@@ -1,3 +1,12 @@
+export interface InstructionHighlight {
+  /** Línea 1-based del fuente original. */
+  line: number;
+  /** Etapa del cauce (IF, ID, EX, A0, M0, DIV, MEM o WB). */
+  stage: string;
+  /** Color asociado a la etapa. */
+  color: string;
+}
+
 // Colores originales de WinMIPS64/QtMips64.
 export const STAGE_COLORS = {
   IF: '#ffff00',
@@ -11,8 +20,8 @@ export const STAGE_COLORS = {
 } as const;
 
 export function stageColor(stage: string): string {
-  if (stage.startsWith('A')) return STAGE_COLORS.A;
-  if (stage.startsWith('M')) return STAGE_COLORS.M;
+  if (/^A\d*$/.test(stage)) return STAGE_COLORS.A;
+  if (/^M\d*$/.test(stage)) return STAGE_COLORS.M;
   return STAGE_COLORS[stage as keyof typeof STAGE_COLORS] ?? '#808080';
 }
 

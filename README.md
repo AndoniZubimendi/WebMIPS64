@@ -31,7 +31,7 @@ automáticamente).
 - **67/67 instrucciones** y **14/14 directivas** cubiertas por el corpus.
 - **Worker, protocolo y cliente** listos para la UI.
 - **Primera app mobile-first** en `packages/app/`: editor CodeMirror 6 con
-  resaltado de la instrucción actual, ensamblar, ejecutar/paso/detener, código
+  resaltado de las instrucciones del cauce, ensamblar, ejecutar/paso/detener, código
   con breakpoints, registros con solapas y filtro de usados, memoria, ciclos y
   pipeline alineados, estadísticas, eventos, máquina del tiempo y terminal
   gráfica.

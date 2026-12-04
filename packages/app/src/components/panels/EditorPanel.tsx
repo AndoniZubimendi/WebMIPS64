@@ -2,6 +2,7 @@ import type { AsmError } from '@webmips64/core';
 import { lazy, Suspense, useState } from 'react';
 import { useI18n } from '../../hooks/useI18n';
 import { EXAMPLES } from '../../lib/examples';
+import type { InstructionHighlight } from '../../lib/stages';
 
 const CodeEditor = lazy(() =>
   import('../CodeEditor').then((module) => ({ default: module.CodeEditor })),
@@ -16,8 +17,7 @@ interface EditorPanelProps {
   disabled: boolean;
   running: boolean;
   fileName: string | null;
-  currentLine: number | null;
-  currentStageColor: string | null;
+  currentInstructions: InstructionHighlight[];
   onOpenFile: () => void;
   onSaveFile: () => void;
   onShare: () => void;
@@ -37,8 +37,7 @@ export function EditorPanel({
   disabled,
   running,
   fileName,
-  currentLine,
-  currentStageColor,
+  currentInstructions,
   onOpenFile,
   onSaveFile,
   onShare,
@@ -85,8 +84,7 @@ export function EditorPanel({
           readOnly={readOnly}
           wrap={wrap}
           errors={errors}
-          currentLine={currentLine}
-          currentStageColor={currentStageColor}
+          currentInstructions={currentInstructions}
         />
       </Suspense>
       <div className="editor-actions">
