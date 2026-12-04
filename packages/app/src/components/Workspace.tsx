@@ -2,7 +2,15 @@ import type { AsmError } from '@webmips64/core';
 import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
 import { useI18n } from '../hooks/useI18n';
-import type { EventFilter, LayoutMode, LeftView, MachineView, SideView, Tab } from '../lib/ui';
+import type {
+  EventFilter,
+  LayoutMode,
+  LeftView,
+  MachineView,
+  RegisterTab,
+  SideView,
+  Tab,
+} from '../lib/ui';
 import { DesktopViewbar } from './DesktopViewbar';
 import { CodePanel } from './panels/CodePanel';
 import { EditorPanel } from './panels/EditorPanel';
@@ -17,6 +25,8 @@ interface WorkspaceProps {
   leftView: LeftView;
   sideView: SideView;
   machineView: MachineView;
+  registerTab: RegisterTab;
+  onlyUsedRegisters: boolean;
   onlyWritten: boolean;
   eventFilter: EventFilter;
   wrapLines: boolean;
@@ -42,6 +52,8 @@ interface WorkspaceProps {
   onLoadExample: (file: string) => void;
   onToggleBreakpoint: (address: number) => void;
   onMachineViewChange: (view: MachineView) => void;
+  onRegisterTabChange: (tab: RegisterTab) => void;
+  onOnlyUsedRegistersChange: (value: boolean) => void;
   onOnlyWrittenChange: (value: boolean) => void;
   onEventFilterChange: (filter: EventFilter) => void;
   onGoToCycle: (cycle: number) => void;
@@ -55,6 +67,8 @@ export function Workspace({
   leftView,
   sideView,
   machineView,
+  registerTab,
+  onlyUsedRegisters,
   onlyWritten,
   eventFilter,
   wrapLines,
@@ -80,6 +94,8 @@ export function Workspace({
   onLoadExample,
   onToggleBreakpoint,
   onMachineViewChange,
+  onRegisterTabChange,
+  onOnlyUsedRegistersChange,
   onOnlyWrittenChange,
   onEventFilterChange,
   onGoToCycle,
@@ -124,8 +140,13 @@ export function Workspace({
   const machinePanel = showMachine ? (
     <MachinePanel
       snapshot={snapshot}
+      program={program}
       machineView={machineView}
       onMachineViewChange={onMachineViewChange}
+      registerTab={registerTab}
+      onRegisterTabChange={onRegisterTabChange}
+      onlyUsedRegisters={onlyUsedRegisters}
+      onOnlyUsedRegistersChange={onOnlyUsedRegistersChange}
       onlyWritten={onlyWritten}
       onOnlyWrittenChange={onOnlyWrittenChange}
       layout={layout}

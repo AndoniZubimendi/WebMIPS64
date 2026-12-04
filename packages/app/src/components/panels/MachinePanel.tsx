@@ -1,7 +1,8 @@
 // biome-ignore-all lint/a11y/noNoninteractiveTabindex: las regiones con scroll deben ser enfocables para poder desplazarlas con teclado.
-import type { SnapshotView } from '@webmips64/core/view';
+import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { useI18n } from '../../hooks/useI18n';
-import { type LayoutMode, type MachineView, pcHex } from '../../lib/ui';
+import { collectUsedRegisters } from '../../lib/registers';
+import { type LayoutMode, type MachineView, pcHex, type RegisterTab } from '../../lib/ui';
 import { Stat } from '../Stat';
 import { CyclesView } from './CyclesView';
 import { PipelineView } from './PipelineView';
@@ -16,8 +17,13 @@ const MACHINE_TABS = [
 
 interface MachinePanelProps {
   snapshot: SnapshotView | null;
+  program: ProgramView | null;
   machineView: MachineView;
   onMachineViewChange: (view: MachineView) => void;
+  registerTab: RegisterTab;
+  onRegisterTabChange: (tab: RegisterTab) => void;
+  onlyUsedRegisters: boolean;
+  onOnlyUsedRegistersChange: (value: boolean) => void;
   onlyWritten: boolean;
   onOnlyWrittenChange: (value: boolean) => void;
   layout: LayoutMode;
@@ -25,8 +31,13 @@ interface MachinePanelProps {
 
 export function MachinePanel({
   snapshot,
+  program,
   machineView,
   onMachineViewChange,
+  registerTab,
+  onRegisterTabChange,
+  onlyUsedRegisters,
+  onOnlyUsedRegistersChange,
   onlyWritten,
   onOnlyWrittenChange,
   layout,
@@ -35,6 +46,13 @@ export function MachinePanel({
   const memoryRows = (snapshot?.data ?? []).filter(
     (word) => !onlyWritten || word.written || word.label || word.text,
   );
+  const usedRegisters = collectUsedRegisters(program, snapshot);
+  const integerRegisters = (snapshot?.regs ?? [])
+    .map((reg, index) => ({ reg, index }))
+    .filter(({ index }) => !onlyUsedRegisters || usedRegisters.int.has(index));
+  const floatRegisters = (snapshot?.fregs ?? [])
+    .map((reg, index) => ({ reg, index }))
+    .filter(({ index }) => !onlyUsedRegisters || usedRegisters.fp.has(index));
 
   return (
     <section className="panel machine-panel">
@@ -60,24 +78,59 @@ export function MachinePanel({
 
         {machineView === 'regs' && (
           <>
-            <h3 className="section-title">{t('machine.integerRegisters')}</h3>
-            <div className="reg-grid">
-              {(snapshot?.regs ?? []).map((reg, index) => (
-                <div className="reg-row" key={`r${index}`}>
-                  <span className="reg-name">{reg.name}</span>
-                  <span className={`reg-value mono source-${reg.source}`}>{reg.value}</span>
-                </div>
-              ))}
+            <div className="memory-toolbar reg-toolbar">
+              <fieldset className="segmented reg-tabs" aria-label={t('machine.registerTypeAria')}>
+                <button
+                  type="button"
+                  className={registerTab === 'int' ? 'active' : ''}
+                  aria-pressed={registerTab === 'int'}
+                  onClick={() => onRegisterTabChange('int')}
+                >
+                  {t('machine.integerRegisters')}
+                </button>
+                <button
+                  type="button"
+                  className={registerTab === 'fp' ? 'active' : ''}
+                  aria-pressed={registerTab === 'fp'}
+                  onClick={() => onRegisterTabChange('fp')}
+                >
+                  {t('machine.floatingPoint')}
+                </button>
+              </fieldset>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={onlyUsedRegisters}
+                  onChange={(event) => onOnlyUsedRegistersChange(event.target.checked)}
+                />
+                {t('machine.onlyUsed')}
+              </label>
             </div>
-            <h3 className="section-title">{t('machine.floatingPoint')}</h3>
-            <div className="reg-grid">
-              {(snapshot?.fregs ?? []).map((reg, index) => (
-                <div className="reg-row" key={`f${index}`}>
-                  <span className="reg-name">{reg.name}</span>
-                  <span className={`reg-value mono source-${reg.source}`}>{reg.bits}</span>
+            {registerTab === 'int' ? (
+              integerRegisters.length === 0 ? (
+                <div className="empty-state">{t('machine.noUsedRegisters')}</div>
+              ) : (
+                <div className="reg-grid">
+                  {integerRegisters.map(({ reg, index }) => (
+                    <div className="reg-row" key={`r${index}`}>
+                      <span className="reg-name">{reg.name}</span>
+                      <span className={`reg-value mono source-${reg.source}`}>{reg.value}</span>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+              )
+            ) : floatRegisters.length === 0 ? (
+              <div className="empty-state">{t('machine.noUsedRegisters')}</div>
+            ) : (
+              <div className="reg-grid">
+                {floatRegisters.map(({ reg, index }) => (
+                  <div className="reg-row" key={`f${index}`}>
+                    <span className="reg-name">{reg.name}</span>
+                    <span className={`reg-value mono source-${reg.source}`}>{reg.bits}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </>
         )}
 

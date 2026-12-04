@@ -36,6 +36,10 @@ export function App() {
     setSideView,
     machineView,
     setMachineView,
+    registerTab,
+    setRegisterTab,
+    onlyUsedRegisters,
+    setOnlyUsedRegisters,
     onlyWritten,
     setOnlyWritten,
     eventFilter,
@@ -302,6 +306,10 @@ export function App() {
           leftView={leftView}
           sideView={sideView}
           machineView={machineView}
+          registerTab={registerTab}
+          onRegisterTabChange={setRegisterTab}
+          onlyUsedRegisters={onlyUsedRegisters}
+          onOnlyUsedRegistersChange={setOnlyUsedRegisters}
           onlyWritten={onlyWritten}
           eventFilter={eventFilter}
           wrapLines={wrapLines}
