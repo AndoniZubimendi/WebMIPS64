@@ -69,3 +69,39 @@ test('respeta el layout de cada viewport', async ({ page }, testInfo) => {
     expect(machineBox.x).toBeLessThan(sideBox.x);
   }
 });
+
+test('redimensiona los paneles de escritorio y persiste el tamaño', async ({ page }, testInfo) => {
+  await gotoApp(page);
+
+  const handles = page.locator('.panel-resize-handle');
+  if (testInfo.project.name === 'mobile') {
+    await expect(handles).toHaveCount(0);
+    return;
+  }
+
+  const editor = page.locator('.editor-panel');
+  const before = await editor.boundingBox();
+  const handle = handles.first();
+  await expect(handle).toHaveAttribute('role', 'separator');
+  const handleBox = await handle.boundingBox();
+  if (!before || !handleBox) throw new Error('Faltan paneles o separador');
+
+  await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handleBox.x + 70, handleBox.y + handleBox.height / 2, { steps: 8 });
+  await page.mouse.up();
+
+  await expect
+    .poll(async () => (await editor.boundingBox())?.width ?? 0)
+    .toBeGreaterThan(before.width + 20);
+  // El guardado del layout es debounced por la librería.
+  await page.waitForTimeout(300);
+  const resized = await editor.boundingBox();
+  if (!resized) throw new Error('No se pudo medir el editor redimensionado');
+
+  await page.reload();
+  await expect(page.locator('.status-pill')).toHaveText('Listo', { timeout: 20_000 });
+  const reloaded = await editor.boundingBox();
+  if (!reloaded) throw new Error('No se pudo medir el editor tras recargar');
+  expect(Math.abs(reloaded.width - resized.width)).toBeLessThan(10);
+});

@@ -1,5 +1,7 @@
 import type { AsmError } from '@webmips64/core';
 import type { ProgramView, SnapshotView } from '@webmips64/core/view';
+import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
+import { useI18n } from '../hooks/useI18n';
 import type { EventFilter, LayoutMode, LeftView, MachineView, SideView, Tab } from '../lib/ui';
 import { DesktopViewbar } from './DesktopViewbar';
 import { CodePanel } from './panels/CodePanel';
@@ -83,76 +85,158 @@ export function Workspace({
   onGoToCycle,
   onSendInput,
 }: WorkspaceProps) {
+  const { t } = useI18n();
   const showEditor = desktop ? leftView === 'editor' : tab === 'editor';
   const showCode = desktop ? leftView === 'code' : tab === 'code';
   const showMachine = desktop || tab === 'machine';
   const showEvents = desktop ? sideView === 'events' : tab === 'events';
   const showTerminal = desktop ? sideView === 'terminal' : tab === 'terminal';
 
+  const editorPanel = showEditor ? (
+    <EditorPanel
+      source={source}
+      onChangeSource={onChangeSource}
+      readOnly={running}
+      wrap={wrapLines}
+      errors={errors}
+      disabled={disabled}
+      running={running}
+      fileName={fileName}
+      onOpenFile={onOpenFile}
+      onSaveFile={onSaveFile}
+      onShare={onShare}
+      onDropFile={onDropFile}
+      onToggleWrap={onToggleWrap}
+      onAssemble={onAssemble}
+      onReset={onReset}
+      onLoadExample={onLoadExample}
+    />
+  ) : showCode ? (
+    <CodePanel
+      program={program}
+      snapshot={snapshot}
+      busy={busy}
+      running={running}
+      onToggleBreakpoint={onToggleBreakpoint}
+    />
+  ) : null;
+
+  const machinePanel = showMachine ? (
+    <MachinePanel
+      snapshot={snapshot}
+      machineView={machineView}
+      onMachineViewChange={onMachineViewChange}
+      onlyWritten={onlyWritten}
+      onOnlyWrittenChange={onOnlyWrittenChange}
+      layout={layout}
+    />
+  ) : null;
+
+  const sidePanel = showEvents ? (
+    <EventsPanel
+      snapshot={snapshot}
+      eventFilter={eventFilter}
+      onEventFilterChange={onEventFilterChange}
+      onGoToCycle={onGoToCycle}
+    />
+  ) : showTerminal ? (
+    <TerminalPanel snapshot={snapshot} onSendInput={onSendInput} />
+  ) : null;
+
   return (
-    <main className={`content ${desktop ? `desktop layout-${layout}` : ''}`}>
+    <main className={`content ${desktop ? 'desktop' : ''}`}>
       {desktop && (
-        <DesktopViewbar
-          leftView={leftView}
-          sideView={sideView}
-          onChangeLeftView={onChangeLeftView}
-          onChangeSideView={onChangeSideView}
-          onOpenSettings={onOpenSettings}
-        />
+        <>
+          <DesktopViewbar
+            leftView={leftView}
+            sideView={sideView}
+            onChangeLeftView={onChangeLeftView}
+            onChangeSideView={onChangeSideView}
+            onOpenSettings={onOpenSettings}
+          />
+
+          {layout === 'wide' ? (
+            <PanelGroup
+              autoSaveId="webmips.panels.wide"
+              direction="horizontal"
+              className="desktop-panels"
+              keyboardResizeBy={2}
+            >
+              <Panel id="editor" order={1} defaultSize={40} minSize={20} className="desktop-panel">
+                {editorPanel}
+              </Panel>
+              <PanelResizeHandle
+                className="panel-resize-handle"
+                aria-label={t('layout.resizeEditor')}
+              />
+              <Panel id="machine" order={2} defaultSize={33} minSize={20} className="desktop-panel">
+                {machinePanel}
+              </Panel>
+              <PanelResizeHandle
+                className="panel-resize-handle"
+                aria-label={t('layout.resizeMachine')}
+              />
+              <Panel id="side" order={3} defaultSize={27} minSize={15} className="desktop-panel">
+                {sidePanel}
+              </Panel>
+            </PanelGroup>
+          ) : (
+            <PanelGroup
+              autoSaveId="webmips.panels.tablet"
+              direction="horizontal"
+              className="desktop-panels"
+              keyboardResizeBy={2}
+            >
+              <Panel id="editor" order={1} defaultSize={54} minSize={25} className="desktop-panel">
+                {editorPanel}
+              </Panel>
+              <PanelResizeHandle
+                className="panel-resize-handle"
+                aria-label={t('layout.resizeEditor')}
+              />
+              <Panel id="right" order={2} defaultSize={46} minSize={25} className="desktop-panel">
+                <PanelGroup
+                  autoSaveId="webmips.panels.tablet-side"
+                  direction="vertical"
+                  className="desktop-panels"
+                  keyboardResizeBy={2}
+                >
+                  <Panel
+                    id="machine"
+                    order={1}
+                    defaultSize={56}
+                    minSize={20}
+                    className="desktop-panel"
+                  >
+                    {machinePanel}
+                  </Panel>
+                  <PanelResizeHandle
+                    className="panel-resize-handle"
+                    aria-label={t('layout.resizeTabletSide')}
+                  />
+                  <Panel
+                    id="side"
+                    order={2}
+                    defaultSize={44}
+                    minSize={20}
+                    className="desktop-panel"
+                  >
+                    {sidePanel}
+                  </Panel>
+                </PanelGroup>
+              </Panel>
+            </PanelGroup>
+          )}
+        </>
       )}
 
-      {showEditor && (
-        <EditorPanel
-          source={source}
-          onChangeSource={onChangeSource}
-          readOnly={running}
-          wrap={wrapLines}
-          errors={errors}
-          disabled={disabled}
-          running={running}
-          fileName={fileName}
-          onOpenFile={onOpenFile}
-          onSaveFile={onSaveFile}
-          onShare={onShare}
-          onDropFile={onDropFile}
-          onToggleWrap={onToggleWrap}
-          onAssemble={onAssemble}
-          onReset={onReset}
-          onLoadExample={onLoadExample}
-        />
+      {!desktop && (
+        <>
+          {editorPanel}
+          {machinePanel}
+          {sidePanel}
+        </>
       )}
-
-      {showCode && (
-        <CodePanel
-          program={program}
-          snapshot={snapshot}
-          busy={busy}
-          running={running}
-          onToggleBreakpoint={onToggleBreakpoint}
-        />
-      )}
-
-      {showMachine && (
-        <MachinePanel
-          snapshot={snapshot}
-          machineView={machineView}
-          onMachineViewChange={onMachineViewChange}
-          onlyWritten={onlyWritten}
-          onOnlyWrittenChange={onOnlyWrittenChange}
-          layout={layout}
-        />
-      )}
-
-      {showEvents && (
-        <EventsPanel
-          snapshot={snapshot}
-          eventFilter={eventFilter}
-          onEventFilterChange={onEventFilterChange}
-          onGoToCycle={onGoToCycle}
-        />
-      )}
-
-      {showTerminal && <TerminalPanel snapshot={snapshot} onSendInput={onSendInput} />}
     </main>
   );
 }

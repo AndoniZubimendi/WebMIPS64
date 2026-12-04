@@ -334,32 +334,59 @@ button.link {
   overflow: hidden;
 }
 
-/* Escritorio: 2 columnas en tablet y 3 en pantallas anchas. */
+/* Escritorio: PanelGroup horizontal, con un grupo vertical anidado en tablet. */
 .content.desktop {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 10px;
   padding: 10px;
 }
 
-.content.desktop.layout-wide {
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.85fr);
-  grid-template-rows: auto minmax(0, 1fr);
-  grid-template-areas:
-    "bar bar bar"
-    "editor machine side";
+.desktop-panels {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
 }
 
-.content.desktop.layout-tablet {
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1.3fr) minmax(0, 1fr);
-  grid-template-areas:
-    "bar bar"
-    "editor machine"
-    "editor side";
+.desktop-panel {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.desktop-panel > .panel {
+  flex: 1;
+  min-width: 0;
+}
+
+.desktop-panel > .desktop-panels {
+  flex: 1;
+}
+
+.panel-resize-handle {
+  flex: 0 0 8px;
+  border-radius: 4px;
+  background: transparent;
+  touch-action: none;
+  transition: background-color 120ms ease;
+}
+
+.panel-resize-handle[data-panel-group-direction="horizontal"] {
+  cursor: col-resize;
+}
+
+.panel-resize-handle[data-panel-group-direction="vertical"] {
+  cursor: row-resize;
+}
+
+.panel-resize-handle:hover,
+.panel-resize-handle[data-resize-handle-state="drag"],
+.panel-resize-handle[data-resize-handle-state="hover"] {
+  background: var(--border);
 }
 
 .desktop-viewbar {
-  grid-area: bar;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -413,20 +440,6 @@ button.link {
 .viewbar-group button.active {
   background: var(--bg-2);
   color: var(--primary-text);
-}
-
-.content.desktop .editor-panel,
-.content.desktop .code-panel {
-  grid-area: editor;
-}
-
-.content.desktop .machine-panel {
-  grid-area: machine;
-}
-
-.content.desktop .events-panel,
-.content.desktop .terminal-panel {
-  grid-area: side;
 }
 
 .panel {
