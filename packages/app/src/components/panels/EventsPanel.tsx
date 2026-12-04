@@ -60,6 +60,12 @@ export function EventsPanel({
         <div className="empty-state">{t('events.empty')}</div>
       ) : (
         <div className="event-list" ref={listRef}>
+          <div className="event-header" aria-hidden="true">
+            <span>{t('events.cycle')}</span>
+            <span>{t('events.event')}</span>
+            <span>{t('events.stage')}</span>
+            <span>{t('events.register')}</span>
+          </div>
           {visibleEvents.map((event, index) => {
             const color = event.stage ? stageColor(event.stage) : undefined;
             return (
