@@ -30,6 +30,9 @@ export function SvgStage({
   const fill = active ? color : 'var(--panel)';
   const text = active ? textOnStage(color) : 'var(--muted)';
   const showLabel = active || showLabelWhenInactive;
+  const hasMnemonic = active && Boolean(slot?.mnemonic);
+  const labelY = hasMnemonic ? y + h / 2 - Math.max(7, mnemonicSize * 0.7) : y + h / 2;
+  const mnemonicY = y + h / 2 + Math.max(8, labelSize * 0.5);
   return (
     <g>
       <title>{active ? `${label}: ${slot?.mnemonic} @ 0x${slot?.addr.toString(16)}` : label}</title>
@@ -38,16 +41,18 @@ export function SvgStage({
         y={y}
         width={w}
         height={h}
-        rx={8}
+        rx={10}
         fill={fill}
-        stroke="var(--border)"
-        strokeWidth={4}
+        stroke={active ? 'rgba(0, 0, 0, 0.2)' : 'var(--border)'}
+        strokeWidth={active ? 2.5 : 1.8}
+        filter={active ? 'url(#pipeline-stage-shadow)' : undefined}
       />
       {showLabel && (
         <text
           x={x + w / 2}
-          y={y + h / 2 - 8}
+          y={labelY}
           textAnchor="middle"
+          dominantBaseline="middle"
           fontSize={labelSize}
           fontWeight={700}
           fill={text}
@@ -55,15 +60,18 @@ export function SvgStage({
           {label}
         </text>
       )}
-      <text
-        x={x + w / 2}
-        y={y + h / 2 + mnemonicSize + 4}
-        textAnchor="middle"
-        fontSize={mnemonicSize}
-        fill={text}
-      >
-        {active ? (slot?.mnemonic ?? '') : ''}
-      </text>
+      {hasMnemonic && (
+        <text
+          x={x + w / 2}
+          y={mnemonicY}
+          textAnchor="middle"
+          dominantBaseline="middle"
+          fontSize={mnemonicSize}
+          fill={text}
+        >
+          {slot?.mnemonic}
+        </text>
+      )}
     </g>
   );
 }

@@ -9,17 +9,59 @@ interface PipelineViewProps {
   snapshot: SnapshotView | null;
 }
 
+const MAIN_Y = -60;
+const MAIN_H = 160;
+const MAIN_W = 96;
+const MAIN_CENTER_Y = MAIN_Y + MAIN_H / 2;
+const IF_X = -480;
+const ID_X = -320;
+const MEM_X = 224;
+const WB_X = 368;
+
+const EX_X = -48;
+const EX_Y = 200;
+const EX_W = 96;
+const EX_H = 140;
+
+const DIV_X = -100;
+const DIV_Y = -300;
+const DIV_W = 200;
+const DIV_H = 100;
+
+const UNIT_START = -180;
+const UNIT_END = 180;
+const UNIT_GAP = 8;
+const ADD_Y = -44;
+const ADD_H = 64;
+const MUL_Y = 60;
+const MUL_H = 64;
+
+function unitBoxes(latency: number, y: number, h: number) {
+  const gap = Math.min(UNIT_GAP, (UNIT_END - UNIT_START) / Math.max(1, latency * 4));
+  const width = (UNIT_END - UNIT_START - gap * Math.max(0, latency - 1)) / Math.max(1, latency);
+  return Array.from({ length: latency }, (_, index) => ({
+    x: UNIT_START + index * (width + gap),
+    y,
+    w: width,
+    h,
+  }));
+}
+
 export function PipelineView({ snapshot }: PipelineViewProps) {
   const { t } = useI18n();
   const pipe = currentPipeline(snapshot);
   const addLatency = snapshot?.config.addLatency ?? 4;
   const mulLatency = snapshot?.config.mulLatency ?? 7;
-  const addUnit = 100 / Math.max(1, addLatency);
-  const mulUnit = 100 / Math.max(1, mulLatency);
-  const addShift = addUnit / 2;
-  const mulShift = mulUnit / 2;
-  const addLastX = -150 + (2 + 3 * (addLatency - 1)) * addUnit + addShift;
-  const mulLastX = -150 + (2 + 3 * (mulLatency - 1)) * mulUnit + mulShift;
+  const addBoxes = unitBoxes(addLatency, ADD_Y, ADD_H);
+  const mulBoxes = unitBoxes(mulLatency, MUL_Y, MUL_H);
+  const addStart = addBoxes[0]?.x ?? UNIT_START;
+  const addEnd = (addBoxes.at(-1)?.x ?? UNIT_END) + (addBoxes.at(-1)?.w ?? 0);
+  const mulStart = mulBoxes[0]?.x ?? UNIT_START;
+  const mulEnd = (mulBoxes.at(-1)?.x ?? UNIT_END) + (mulBoxes.at(-1)?.w ?? 0);
+  const addCenterY = ADD_Y + ADD_H / 2;
+  const mulCenterY = MUL_Y + MUL_H / 2;
+  const unitLabelSize = (width: number) => Math.max(12, Math.min(20, width * 0.42));
+  const unitMnemonicSize = (width: number) => Math.max(8, Math.min(10, width * 0.16));
 
   return (
     <>
@@ -32,138 +74,159 @@ export function PipelineView({ snapshot }: PipelineViewProps) {
       <section className="pipeline-view" aria-label={t('pipeline.aria')} tabIndex={0}>
         <svg
           className="pipeline-svg"
-          viewBox="-550 -350 1100 800"
+          viewBox="-510 -330 1004 700"
           role="img"
           aria-label={t('pipeline.aria')}
         >
-          <g stroke="var(--fg)" strokeWidth={6} fill="none" opacity={0.55}>
-            <line x1={-350} y1={0} x2={-300} y2={0} />
-            <line x1={-200} y1={60} x2={-50} y2={300} />
-            <line x1={50} y1={300} x2={200} y2={60} />
-            <line x1={300} y1={0} x2={350} y2={0} />
+          <defs>
+            <filter id="pipeline-stage-shadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="3" stdDeviation="4" floodColor="#000" floodOpacity="0.16" />
+            </filter>
+          </defs>
 
-            <line x1={-200} y1={-40} x2={-150 + addShift} y2={-60} />
-            <line x1={addLastX} y1={-60} x2={200} y2={-40} />
-            {Array.from({ length: Math.max(0, addLatency - 1) }, (_, i) => (
-              <line
-                key={`add-line-${i}`}
-                x1={-150 + (2 + 3 * i) * addUnit + addShift}
-                y1={-60}
-                x2={-150 + (3 + 3 * i) * addUnit + addShift}
-                y2={-60}
-              />
-            ))}
+          <g
+            stroke="var(--muted)"
+            strokeWidth={3}
+            fill="none"
+            opacity={0.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <line x1={IF_X + MAIN_W} y1={MAIN_CENTER_Y} x2={ID_X} y2={MAIN_CENTER_Y} />
+            <line x1={MEM_X + MAIN_W} y1={MAIN_CENTER_Y} x2={WB_X} y2={MAIN_CENTER_Y} />
 
-            <line x1={-200} y1={40} x2={-150 + mulShift} y2={80} />
-            <line x1={mulLastX} y1={80} x2={200} y2={40} />
-            {Array.from({ length: Math.max(0, mulLatency - 1) }, (_, i) => (
-              <line
-                key={`mul-line-${i}`}
-                x1={-150 + (2 + 3 * i) * mulUnit + mulShift}
-                y1={80}
-                x2={-150 + (3 + 3 * i) * mulUnit + mulShift}
-                y2={80}
-              />
-            ))}
+            <line x1={ID_X + 72} y1={MAIN_Y} x2={DIV_X} y2={DIV_Y + DIV_H} />
+            <line x1={DIV_X + DIV_W} y1={DIV_Y + DIV_H} x2={MEM_X + 24} y2={MAIN_Y} />
 
-            <line x1={-200} y1={-60} x2={-100} y2={-210} />
-            <line x1={100} y1={-210} x2={200} y2={-60} />
+            <line x1={ID_X + MAIN_W} y1={-10} x2={addStart} y2={addCenterY} />
+            <line x1={addEnd} y1={addCenterY} x2={MEM_X} y2={20} />
+
+            <line x1={ID_X + MAIN_W} y1={70} x2={mulStart} y2={mulCenterY} />
+            <line x1={mulEnd} y1={mulCenterY} x2={MEM_X} y2={40} />
+
+            <line x1={ID_X + 72} y1={MAIN_Y + MAIN_H} x2={EX_X} y2={EX_Y} />
+            <line x1={EX_X + EX_W} y1={EX_Y + EX_H / 2} x2={MEM_X + 24} y2={MAIN_Y + MAIN_H} />
           </g>
 
+          <text
+            x={0}
+            y={ADD_Y - 14}
+            textAnchor="middle"
+            fontSize={13}
+            fontWeight={600}
+            letterSpacing={0.8}
+            fill="var(--muted)"
+          >
+            {t('pipeline.fpAdder')}
+          </text>
+          <text
+            x={0}
+            y={MUL_Y + MUL_H + 26}
+            textAnchor="middle"
+            fontSize={13}
+            fontWeight={600}
+            letterSpacing={0.8}
+            fill="var(--muted)"
+          >
+            {t('pipeline.multiplier')}
+          </text>
+
           <SvgStage
-            x={-450}
-            y={-100}
-            w={100}
-            h={200}
+            x={IF_X}
+            y={MAIN_Y}
+            w={MAIN_W}
+            h={MAIN_H}
             label="IF"
             slot={pipe?.if}
             color={STAGE_COLORS.IF}
+            labelSize={30}
+            mnemonicSize={13}
           />
           <SvgStage
-            x={-300}
-            y={-100}
-            w={100}
-            h={200}
+            x={ID_X}
+            y={MAIN_Y}
+            w={MAIN_W}
+            h={MAIN_H}
             label="ID"
             slot={pipe?.id}
             color={STAGE_COLORS.ID}
+            labelSize={30}
+            mnemonicSize={13}
           />
           <SvgStage
-            x={-50}
-            y={200}
-            w={100}
-            h={200}
+            x={EX_X}
+            y={EX_Y}
+            w={EX_W}
+            h={EX_H}
             label="EX"
             slot={pipe?.ex}
             color={STAGE_COLORS.EX}
+            labelSize={30}
+            mnemonicSize={13}
           />
           <SvgStage
-            x={200}
-            y={-100}
-            w={100}
-            h={200}
+            x={MEM_X}
+            y={MAIN_Y}
+            w={MAIN_W}
+            h={MAIN_H}
             label="MEM"
             slot={pipe?.mem}
             color={STAGE_COLORS.MEM}
+            labelSize={26}
+            mnemonicSize={13}
           />
           <SvgStage
-            x={350}
-            y={-100}
-            w={100}
-            h={200}
+            x={WB_X}
+            y={MAIN_Y}
+            w={MAIN_W}
+            h={MAIN_H}
             label="WB"
             slot={pipe?.wb}
             color={STAGE_COLORS.WB}
+            labelSize={30}
+            mnemonicSize={13}
           />
 
-          {Array.from({ length: addLatency }, (_, i) => (
+          {addBoxes.map((box, index) => (
             <SvgStage
-              key={`add-${i}`}
-              x={-150 + 3 * i * addUnit + addShift}
-              y={-60}
-              w={2 * addUnit}
-              h={80}
-              label={`A${i}`}
-              slot={pipe?.add?.[i]}
+              key={`add-${index}`}
+              x={box.x}
+              y={box.y}
+              w={box.w}
+              h={box.h}
+              label={`A${index}`}
+              slot={pipe?.add?.[index]}
               color={STAGE_COLORS.A}
-              labelSize={22}
-              mnemonicSize={12}
-              showLabelWhenInactive={false}
+              labelSize={unitLabelSize(box.w)}
+              mnemonicSize={unitMnemonicSize(box.w)}
             />
           ))}
-          {Array.from({ length: mulLatency }, (_, i) => (
+          {mulBoxes.map((box, index) => (
             <SvgStage
-              key={`mul-${i}`}
-              x={-150 + 3 * i * mulUnit + mulShift}
-              y={80}
-              w={2 * mulUnit}
-              h={80}
-              label={`M${i}`}
-              slot={pipe?.mul?.[i]}
+              key={`mul-${index}`}
+              x={box.x}
+              y={box.y}
+              w={box.w}
+              h={box.h}
+              label={`M${index}`}
+              slot={pipe?.mul?.[index]}
               color={STAGE_COLORS.M}
-              labelSize={22}
-              mnemonicSize={12}
-              showLabelWhenInactive={false}
+              labelSize={unitLabelSize(box.w)}
+              mnemonicSize={unitMnemonicSize(box.w)}
             />
           ))}
+
           <SvgStage
-            x={-100}
-            y={-330}
-            w={200}
-            h={120}
+            x={DIV_X}
+            y={DIV_Y}
+            w={DIV_W}
+            h={DIV_H}
             label="DIV"
             slot={pipe?.div}
             color={STAGE_COLORS.DIV}
-            labelSize={40}
-            mnemonicSize={20}
+            labelSize={26}
+            mnemonicSize={13}
           />
-
-          <text x={-50} y={180} textAnchor="middle" fontSize={26} fill="var(--muted)">
-            {t('pipeline.multiplier')}
-          </text>
-          <text x={-75} y={-85} textAnchor="middle" fontSize={26} fill="var(--muted)">
-            {t('pipeline.fpAdder')}
-          </text>
         </svg>
       </section>
     </>
