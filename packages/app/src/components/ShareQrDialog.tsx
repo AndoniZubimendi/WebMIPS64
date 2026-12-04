@@ -95,23 +95,25 @@ export function ShareQrDialog({ url, onClose }: ShareQrDialogProps) {
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: el backdrop solo cierra al hacer click fuera del diálogo.
     <div
-      className="modal-backdrop"
+      className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <div
-        className="settings-dialog qr-dialog"
+        className="settings-dialog qr-dialog flex max-h-[min(86vh,760px)] w-[min(680px,100%)] max-w-[560px] flex-col overflow-hidden rounded-[var(--radius)] border border-line bg-surface shadow-[0_24px_64px_rgba(0,0,0,0.35)]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="qr-title"
         ref={dialogRef}
       >
-        <div className="settings-head">
-          <h2 id="qr-title">{t('share.title')}</h2>
+        <div className="settings-head flex items-center justify-between gap-2 border-b border-line px-4 py-3">
+          <h2 id="qr-title" className="m-0 text-[15px] uppercase tracking-[0.08em]">
+            {t('share.title')}
+          </h2>
           <button
             type="button"
-            className="settings-close"
+            className="settings-close h-[34px] min-h-[34px] w-[34px] border-0 bg-transparent p-0 text-[22px] leading-none"
             ref={closeRef}
             aria-label={t('share.closeQr')}
             onClick={onClose}
@@ -120,27 +122,31 @@ export function ShareQrDialog({ url, onClose }: ShareQrDialogProps) {
           </button>
         </div>
 
-        <div className="settings-body qr-body">
+        <div className="settings-body qr-body flex min-h-0 flex-1 flex-col items-center gap-2.5 overflow-auto px-4 pb-3 pt-1 text-center">
           {svg ? (
             <img
-              className="qr-image"
+              className="qr-image aspect-square h-auto w-[min(320px,55vh)] rounded-[10px] border border-line bg-white p-2"
               src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`}
               alt={t('share.qrAlt')}
             />
           ) : error ? (
-            <p className="qr-error" role="alert">
+            <p className="qr-error m-0 text-xs text-danger" role="alert">
               {t('share.qrTooLong')}
             </p>
           ) : (
             <p className="hint">{t('share.qrGenerating')}</p>
           )}
           <p className="hint">{t('share.qrHint')}</p>
-          <section className="qr-url" tabIndex={0} aria-label={t('share.qrLink')}>
+          <section
+            className="qr-url w-full max-h-20 overflow-auto rounded-lg bg-surface-muted p-2 text-left text-[11px] break-all"
+            tabIndex={0}
+            aria-label={t('share.qrLink')}
+          >
             <code>{url}</code>
           </section>
         </div>
 
-        <div className="settings-actions">
+        <div className="settings-actions flex items-center gap-2.5 border-t border-line px-4 py-3">
           {canShare && (
             <button type="button" onClick={() => void shareNative()}>
               {t('share.native')}
