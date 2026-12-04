@@ -513,7 +513,7 @@
   /* El alto manda: el canvas debe entrar completo aunque haya poco espacio. */
   .terminal-graphics.graphics-only .pixel-canvas,
   .terminal-graphics .pixel-canvas {
-    width: min(38vh, 160px);
+    width: min(37vh, 158px);
   }
 
   .terminal-input {
