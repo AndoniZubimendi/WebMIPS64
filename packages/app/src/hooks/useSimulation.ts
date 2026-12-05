@@ -256,10 +256,16 @@ export function useSimulation({
   const reset = useCallback(async () => {
     const client = clientRef.current;
     if (!client || busy || running) return;
+    const hasPendingChanges = assembledSourceRef.current !== source;
+    if (!(await ensureAssembled())) return;
     setBusy(true);
     try {
-      await client.call('reset', false);
-      await refreshForView();
+      // `load` ya deja la máquina en cero; solo hace falta `reset` si no hubo
+      // cambios pendientes que ensamblar.
+      if (!hasPendingChanges) {
+        await client.call('reset', false);
+        await refreshForView();
+      }
       setErrors(null);
       setStatus(t('app.reset'));
     } catch (error) {
@@ -267,7 +273,7 @@ export function useSimulation({
     } finally {
       setBusy(false);
     }
-  }, [busy, refreshForView, running, t]);
+  }, [busy, ensureAssembled, refreshForView, running, source, t]);
 
   const applySettings = useCallback(async () => {
     const client = clientRef.current;

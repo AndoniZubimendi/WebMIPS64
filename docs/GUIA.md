@@ -18,8 +18,9 @@ versión local de desarrollo.
    **Final** para correr el programa completo. Si cambiaste el código, se
    ensambla automáticamente antes de arrancar; si hay errores, aparecen debajo
    del editor con la línea y el código del error, y la ejecución no comienza.
-4. **Resetear** reinicia el programa actual y **Detener** interrumpe la
-   ejecución mientras corre.
+4. **Resetear** aplica los cambios pendientes y reinicia el programa; si el
+   ensamblado falla, muestra los errores y no reinicia. **Detener** interrumpe
+   la ejecución mientras corre.
 
 El estado general se muestra arriba: `Listo`, `Ensamblado`, `Ejecutando`,
 `Esperando entrada`, `Finalizado` o un mensaje de error.

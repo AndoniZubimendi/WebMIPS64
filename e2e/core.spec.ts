@@ -59,6 +59,39 @@ test('no ejecuta si el programa editado tiene errores de ensamblado', async ({ p
   await expect(cycles).toHaveText('0 ciclos');
 });
 
+test('reset ensambla los cambios pendientes antes de reiniciar', async ({ page }) => {
+  await gotoApp(page);
+
+  const editor = page.locator('.cm-content');
+  await editor.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.insertText('.text\n    daddi r9, r0, 123\n    halt\n');
+
+  await page.getByRole('button', { name: 'Resetear', exact: true }).click();
+  await expect(page.locator('.status-pill')).toHaveText('Reset');
+  await showCode(page);
+  await expect(page.locator('.code-panel')).toContainText('r9');
+});
+
+test('reset no reinicia si el programa editado tiene errores', async ({ page }) => {
+  await gotoApp(page);
+  const cycles = page.locator('.statusline span').nth(1);
+
+  await page.getByRole('button', { name: 'Ciclo', exact: true }).click();
+  await expect(cycles).not.toHaveText('0 ciclos');
+  const afterStep = (await cycles.textContent()) ?? '';
+
+  const editor = page.locator('.cm-content');
+  await editor.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.insertText('.text\n    instruccion_inexistente r1\n');
+
+  await page.getByRole('button', { name: 'Resetear', exact: true }).click();
+  await expect(page.locator('.status-pill')).toHaveText('Error de ensamblado');
+  await expect(page.getByText('Errores de ensamblado')).toBeVisible();
+  await expect(cycles).toHaveText(afterStep);
+});
+
 test('ciclo, +N ciclos y máquina del tiempo', async ({ page }) => {
   await gotoApp(page);
 
