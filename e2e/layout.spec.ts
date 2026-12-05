@@ -21,6 +21,7 @@ test('respeta el layout de cada viewport', async ({ page }, testInfo) => {
     await expect(footer).toHaveCount(0);
     await expect(page.locator('.editor-panel')).toBeVisible();
     await expect(page.locator('.machine-panel')).toHaveCount(0);
+    await expect(page.locator('.stats-summary-panel')).toHaveCount(0);
 
     const appbarBox = await page.locator('.appbar').boundingBox();
     expect(appbarBox?.height ?? 0).toBeLessThan(70);
@@ -52,11 +53,13 @@ test('respeta el layout de cada viewport', async ({ page }, testInfo) => {
 
   const editor = page.locator('.editor-panel');
   const machine = page.locator('.machine-panel');
-  const side = page.locator('.terminal-panel');
+  const side = page.locator('.events-panel');
+  const stats = page.locator('.stats-summary-panel');
 
   await expect(editor).toBeVisible();
   await expect(machine).toBeVisible();
   await expect(side).toBeVisible();
+  await expect(stats).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Ciclos', exact: true })).toHaveAttribute(
     'aria-selected',
     'true',
@@ -65,16 +68,28 @@ test('respeta el layout de cada viewport', async ({ page }, testInfo) => {
   const editorBox = await editor.boundingBox();
   const machineBox = await machine.boundingBox();
   const sideBox = await side.boundingBox();
-  if (!editorBox || !machineBox || !sideBox) throw new Error('Faltan paneles visibles');
+  const statsBox = await stats.boundingBox();
+  if (!editorBox || !machineBox || !sideBox || !statsBox) {
+    throw new Error('Faltan paneles visibles');
+  }
 
   expect(editorBox.x).toBeLessThan(machineBox.x);
+  expect(sideBox.y).toBeLessThan(statsBox.y);
 
   if (testInfo.project.name === 'tablet') {
     expect(Math.abs(machineBox.x - sideBox.x)).toBeLessThan(2);
+    expect(Math.abs(sideBox.x - statsBox.x)).toBeLessThan(2);
     expect(machineBox.y).toBeLessThan(sideBox.y);
   } else {
     expect(machineBox.x).toBeLessThan(sideBox.x);
+    expect(Math.abs(sideBox.x - statsBox.x)).toBeLessThan(2);
   }
+
+  await page.getByRole('button', { name: 'Ver detalle', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'Stats', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
 });
 
 test('redimensiona los paneles de escritorio y persiste el tamaño', async ({ page }, testInfo) => {

@@ -19,6 +19,7 @@ import { CodePanel } from './panels/CodePanel';
 import { EditorPanel } from './panels/EditorPanel';
 import { EventsPanel } from './panels/EventsPanel';
 import { MachinePanel } from './panels/MachinePanel';
+import { StatsSummaryPanel } from './panels/StatsSummaryPanel';
 import { TerminalPanel } from './panels/TerminalPanel';
 
 const PANEL_GROUP_CLASS = 'desktop-panels min-h-0 min-w-0 flex-1';
@@ -196,6 +197,10 @@ export function Workspace({
     <TerminalPanel snapshot={snapshot} onSendInput={onSendInput} />
   ) : null;
 
+  const statsSummaryPanel = (
+    <StatsSummaryPanel snapshot={snapshot} onShowDetail={() => onMachineViewChange('stats')} />
+  );
+
   return (
     <main
       className={`content flex min-h-0 flex-1 overflow-hidden ${
@@ -234,7 +239,35 @@ export function Workspace({
                 aria-label={t('layout.resizeMachine')}
               />
               <Panel id="side" order={3} defaultSize={27} minSize={15} className={PANEL_CLASS}>
-                {sidePanel}
+                <PanelGroup
+                  autoSaveId="webmips.panels.wide-side"
+                  direction="vertical"
+                  className={PANEL_GROUP_CLASS}
+                  keyboardResizeBy={2}
+                >
+                  <Panel
+                    id="side-view"
+                    order={1}
+                    defaultSize={66}
+                    minSize={30}
+                    className={PANEL_CLASS}
+                  >
+                    {sidePanel}
+                  </Panel>
+                  <PanelResizeHandle
+                    className={RESIZE_HANDLE_CLASS}
+                    aria-label={t('layout.resizeSideStats')}
+                  />
+                  <Panel
+                    id="side-stats"
+                    order={2}
+                    defaultSize={34}
+                    minSize={18}
+                    className={PANEL_CLASS}
+                  >
+                    {statsSummaryPanel}
+                  </Panel>
+                </PanelGroup>
               </Panel>
             </PanelGroup>
           ) : (
@@ -261,7 +294,7 @@ export function Workspace({
                   <Panel
                     id="machine"
                     order={1}
-                    defaultSize={56}
+                    defaultSize={50}
                     minSize={20}
                     className={PANEL_CLASS}
                   >
@@ -271,8 +304,36 @@ export function Workspace({
                     className={RESIZE_HANDLE_CLASS}
                     aria-label={t('layout.resizeTabletSide')}
                   />
-                  <Panel id="side" order={2} defaultSize={44} minSize={20} className={PANEL_CLASS}>
-                    {sidePanel}
+                  <Panel id="side" order={2} defaultSize={50} minSize={20} className={PANEL_CLASS}>
+                    <PanelGroup
+                      autoSaveId="webmips.panels.tablet-side-stats"
+                      direction="vertical"
+                      className={PANEL_GROUP_CLASS}
+                      keyboardResizeBy={2}
+                    >
+                      <Panel
+                        id="side-view"
+                        order={1}
+                        defaultSize={62}
+                        minSize={35}
+                        className={PANEL_CLASS}
+                      >
+                        {sidePanel}
+                      </Panel>
+                      <PanelResizeHandle
+                        className={RESIZE_HANDLE_CLASS}
+                        aria-label={t('layout.resizeSideStats')}
+                      />
+                      <Panel
+                        id="side-stats"
+                        order={2}
+                        defaultSize={38}
+                        minSize={25}
+                        className={PANEL_CLASS}
+                      >
+                        {statsSummaryPanel}
+                      </Panel>
+                    </PanelGroup>
                   </Panel>
                 </PanelGroup>
               </Panel>

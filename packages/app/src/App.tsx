@@ -66,6 +66,7 @@ export function App() {
   const [fileName, setFileName] = useState<string | null>(initialProgram.name);
   const [qrUrl, setQrUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const lastTerminalRef = useRef('');
 
   const wide = useMediaQuery('(min-width: 1200px)');
   const desktop = useMediaQuery('(min-width: 900px)');
@@ -175,6 +176,14 @@ export function App() {
   useEffect(() => {
     if (snapshot?.status === 'waiting_input') focusTerminal();
   }, [focusTerminal, snapshot?.status]);
+
+  // En escritorio/tablet, cuando el programa imprime texto nuevo, mostrar la
+  // terminal en el panel de salida. En mobile no cambiamos de pestaña.
+  useEffect(() => {
+    const terminal = snapshot?.terminal ?? '';
+    if (desktop && terminal.length > lastTerminalRef.current.length) focusTerminal();
+    lastTerminalRef.current = terminal;
+  }, [desktop, focusTerminal, snapshot?.terminal]);
 
   useEffect(() => {
     if (!settingsOpen) return;

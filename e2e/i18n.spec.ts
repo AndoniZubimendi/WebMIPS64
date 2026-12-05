@@ -27,9 +27,7 @@ test('cambia a inglés, persiste y vuelve a español', async ({ page }, testInfo
   }
   await expect(page.getByRole('tab', { name: 'Cycles', exact: true })).toBeVisible();
 
-  if (testInfo.project.name === 'mobile') {
-    await page.getByRole('button', { name: 'Terminal', exact: true }).click();
-  }
+  await page.getByRole('button', { name: 'Terminal', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Clear text', exact: true })).toBeVisible();
 
   if (testInfo.project.name === 'mobile') {

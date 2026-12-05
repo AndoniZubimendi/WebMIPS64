@@ -11,6 +11,9 @@ test('en landscape la vista de máquina conserva altura útil', async ({ page })
     timeout: 20_000,
   });
 
+  // La terminal se activa al imprimir; volver a Máquina para revisar los ciclos.
+  await page.getByRole('button', { name: 'Máquina', exact: true }).click();
+
   const cycles = page.locator('.cycles-view');
   await expect(cycles).toBeVisible();
   const cyclesBox = await cycles.boundingBox();

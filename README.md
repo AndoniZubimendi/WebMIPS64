@@ -19,7 +19,7 @@ Se publica automáticamente desde `main` con GitHub Actions. El workflow CI
 
 | Escritorio (1280×800) | Mobile (390×844) | Landscape (844×390) |
 |:---:|:---:|:---:|
-| <img src="docs/capturas/desktop-ciclos.png" alt="Vista de escritorio con editor, ciclos y terminal" width="440"> | <img src="docs/capturas/mobile-ciclos.png" alt="Vista mobile con la grilla de ciclos" width="180"> | <img src="docs/capturas/landscape-ciclos.png" alt="Vista landscape con la grilla de ciclos" width="330"> |
+| <img src="docs/capturas/desktop-ciclos.png" alt="Vista de escritorio con editor, ciclos, eventos y estadísticas" width="440"> | <img src="docs/capturas/mobile-ciclos.png" alt="Vista mobile con la grilla de ciclos" width="180"> | <img src="docs/capturas/landscape-ciclos.png" alt="Vista landscape con la grilla de ciclos" width="330"> |
 
 ### Pipeline
 
@@ -41,9 +41,10 @@ automáticamente).
   pipeline alineados, estadísticas, eventos, máquina del tiempo y terminal
   gráfica.
 - **Layout de escritorio** de 2–3 columnas con **paneles redimensionables**
-  (los tamaños se guardan) y **panel de Ajustes** con arquitectura, latencias,
-  memorias, +N ciclos, snapshots, tema, fuente y nombres de registros
-  simbólicos o numéricos.
+  (los tamaños se guardan). La columna de salida alterna **Eventos/Terminal** y
+  muestra un resumen de **Estadísticas** con acceso al detalle.
+- **Panel de Ajustes** con arquitectura, latencias, memorias, +N ciclos,
+  snapshots, tema, fuente y nombres de registros simbólicos o numéricos.
 - **Mobile**: bottom navigation, layout compacto en landscape, controles
   táctiles ampliados y botón de pantalla completa cuando el navegador lo
   permite.

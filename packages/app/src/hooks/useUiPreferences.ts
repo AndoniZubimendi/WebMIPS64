@@ -14,7 +14,7 @@ export function useUiPreferences() {
   const [initialUi] = useState(readUiState);
   const [tab, setTab] = useState<Tab>(initialUi.tab ?? 'editor');
   const [leftView, setLeftView] = useState<LeftView>(initialUi.leftView ?? 'editor');
-  const [sideView, setSideView] = useState<SideView>(initialUi.sideView ?? 'terminal');
+  const [sideView, setSideView] = useState<SideView>(initialUi.sideView ?? 'events');
   const [machineView, setMachineView] = useState<MachineView>(initialUi.machineView ?? 'cycles');
   const [registerTab, setRegisterTab] = useState<RegisterTab>(initialUi.registerTab ?? 'int');
   const [onlyUsedRegisters, setOnlyUsedRegisters] = useState(initialUi.onlyUsedRegisters ?? true);

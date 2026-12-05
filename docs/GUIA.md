@@ -29,6 +29,8 @@ El estado general se muestra arriba: `Listo`, `Ensamblado`, `Ejecutando`,
 
 En el celular se navega con la barra inferior; en escritorio hay una barra de
 vistas con **Editor/Código** a la izquierda y **Terminal/Eventos** a la derecha.
+La salida arranca en **Eventos**: se cambia a **Terminal** al elegirla, cuando el
+programa espera entrada o cuando imprime texto nuevo.
 
 ### Editor
 
@@ -60,6 +62,9 @@ Tiene cinco pestañas:
 | **Memoria** | Ver la memoria de datos; se puede filtrar por palabras escritas. |
 | **Pipeline** | Ver el diagrama de etapas y unidades del pipeline. |
 | **Stats** | Ver contadores de instrucciones, ciclos, atascos y CPI. |
+
+En escritorio y tablet, debajo de **Terminal/Eventos** aparece un resumen de
+estadísticas. **Ver detalle** abre la pestaña **Stats** de la máquina.
 
 En **Ciclos**, cada fila es una instrucción y cada columna un ciclo. La columna
 del ciclo actual se resalta en verde. Los colores de las celdas indican la etapa

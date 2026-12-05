@@ -18,6 +18,15 @@ test('ejecuta el programa de bienvenida', async ({ page }) => {
   await expect(page.locator('.terminal-output')).toContainText('Hola WebMIPS64!');
 });
 
+test('al imprimir texto se activa la terminal en escritorio', async ({ page }, testInfo) => {
+  test.skip(isMobileProject(testInfo), 'En mobile no se cambia de pestaña automáticamente');
+  await gotoApp(page);
+  await runAndWaitForHalt(page);
+
+  await expect(page.locator('.terminal-panel')).toBeVisible();
+  await expect(page.locator('.terminal-output')).toContainText('Hola WebMIPS64!');
+});
+
 test('ensambla automáticamente al ejecutar tras editar el programa', async ({ page }) => {
   await gotoApp(page);
 
