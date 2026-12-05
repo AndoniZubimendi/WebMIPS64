@@ -14,15 +14,6 @@ interface StatsSummaryPanelProps {
 export function StatsSummaryPanel({ snapshot, onShowDetail }: StatsSummaryPanelProps) {
   const { t } = useI18n();
   const stats = snapshot?.stats;
-  const stalls = stats
-    ? stats.rawStalls +
-      stats.wawStalls +
-      stats.warStalls +
-      stats.structuralStalls +
-      stats.branchTakenStalls +
-      stats.branchMispredictionStalls
-    : 0;
-  const accesses = stats ? stats.loads + stats.stores : 0;
   const cpi = snapshot && snapshot.instructions > 0 ? snapshot.stats.cpi.toFixed(3) : '—';
 
   const items = [
@@ -30,8 +21,10 @@ export function StatsSummaryPanel({ snapshot, onShowDetail }: StatsSummaryPanelP
     [t('machine.instructionsStat'), snapshot?.instructions ?? 0],
     ['CPI', cpi],
     ['PC', pcHex(currentPc(snapshot))],
-    [t('machine.stalls'), stalls],
-    [t('stats.accesses'), accesses],
+    ['RAW', stats?.rawStalls ?? 0],
+    ['BTS', stats?.branchTakenStalls ?? 0],
+    ['BMS', stats?.branchMispredictionStalls ?? 0],
+    [t('machine.structural'), stats?.structuralStalls ?? 0],
   ] as const;
 
   return (
