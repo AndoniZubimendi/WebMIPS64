@@ -620,9 +620,9 @@ interface EngineApi {
 ### 11.3 Header y controles
 
 - Logo/nombre a la izquierda.
-- Controles centrales tipo Vonsim: paso, multi-paso, ejecutar, detener, con
+- Controles centrales tipo Vonsim: ciclo, +N ciclos, final, detener, con
   atajos F7/F8/F4/F5 visibles.
-- Botones secundarios: abrir, guardar, ensamblar, reset, recargar.
+- Botones secundarios: resetear, abrir, guardar, recargar.
 - Derecha: ejemplos, documentación, configuración, tema, idioma.
 
 ### 11.4 Editor

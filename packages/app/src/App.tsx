@@ -112,7 +112,6 @@ export function App() {
     running,
     status,
     setStatus,
-    assemble,
     loadProgram,
     loadExample,
     stepOnce,
@@ -277,6 +276,7 @@ export function App() {
           onStepMulti={stepMulti}
           onRun={runEngine}
           onStop={stop}
+          onReset={reset}
         />
 
         <StatusBar
@@ -330,8 +330,6 @@ export function App() {
           onShare={showQr}
           onDropFile={(file) => void dropFile(file)}
           onToggleWrap={() => setWrapLines((value) => !value)}
-          onAssemble={assemble}
-          onReset={reset}
           onLoadExample={(file) => {
             setFileName(`${file}.s`);
             void loadExample(file);

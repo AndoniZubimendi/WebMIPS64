@@ -36,11 +36,11 @@ Fullscreen API.
 
 1. Abrí la app y verificá que se anuncien el título y el estado (`Listo`,
    `Ensamblado`, etc.).
-2. Recorré con `Tab` la barra de acciones: **Paso**, **+N**, **Ejecutar**,
-   **Detener**.
+2. Recorré con `Tab` la barra de acciones: **Resetear**, **Ciclo**,
+   **+N Ciclos**, **Final**, **Detener**.
 3. Abrí el editor y comprobá que el área de edición tenga nombre accesible y se
    pueda escribir.
-4. Ensamblá y ejecutá. Verificá que el estado final se anuncie como región viva.
+4. Ejecutá. Verificá que el estado final se anuncie como región viva.
 5. Navegá las pestañas de **Máquina** con las flechas y verificá que se anuncie
    la pestaña activa.
 6. En **Ciclos**, entrá a la región “Historial de ciclos” y desplazala con las

@@ -1,5 +1,6 @@
 import { useI18n } from '../hooks/useI18n';
 import type { LeftView, SideView } from '../lib/ui';
+import { SettingsIcon } from './icons';
 
 interface DesktopViewbarProps {
   leftView: LeftView;
@@ -80,12 +81,13 @@ export function DesktopViewbar({
       </fieldset>
       <button
         type="button"
-        className="viewbar-settings min-h-[34px] px-3 py-1 text-xs"
+        className="viewbar-settings inline-flex min-h-[34px] items-center gap-1.5 px-3 py-1 text-xs"
         aria-label={t('viewbar.settings')}
         title={t('viewbar.settings')}
         onClick={onOpenSettings}
       >
-        ⚙ {t('viewbar.settings')}
+        <SettingsIcon className="shrink-0" />
+        {t('viewbar.settings')}
       </button>
     </div>
   );

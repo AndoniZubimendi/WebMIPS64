@@ -55,7 +55,7 @@ test('no reetiqueta ciclos pasados al avanzar sobre un atasco', async ({ page },
   await gotoApp(page);
   await loadExample(page, 'war');
   for (let step = 0; step < 7; step++) {
-    await page.getByRole('button', { name: 'Paso', exact: true }).click();
+    await page.getByRole('button', { name: 'Ciclo', exact: true }).click();
   }
   await showMachine(page, testInfo);
   await page.getByRole('tab', { name: 'Ciclos', exact: true }).click();
@@ -68,7 +68,7 @@ test('no reetiqueta ciclos pasados al avanzar sobre un atasco', async ({ page },
 
   await expect(mulCells).toHaveText(['IF', 'ID', 'WAR', 'WAR', 'WAR']);
 
-  await page.getByRole('button', { name: 'Paso', exact: true }).click();
+  await page.getByRole('button', { name: 'Ciclo', exact: true }).click();
   await expect(mulCells).toHaveText(['IF', 'ID', 'WAR', 'WAR', 'WAR', 'M0']);
 });
 
@@ -86,8 +86,8 @@ test('no muestra instrucciones que todavía no entraron al cauce', async ({ page
   });
   await expect(page.locator('.file-name')).toContainText('cycles-inicio.s');
 
-  await page.getByRole('button', { name: 'Paso', exact: true }).click();
-  await page.getByRole('button', { name: 'Paso', exact: true }).click();
+  await page.getByRole('button', { name: 'Ciclo', exact: true }).click();
+  await page.getByRole('button', { name: 'Ciclo', exact: true }).click();
   await showMachine(page, testInfo);
   await page.getByRole('tab', { name: 'Ciclos', exact: true }).click();
 

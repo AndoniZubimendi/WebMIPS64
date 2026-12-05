@@ -35,13 +35,14 @@ automáticamente).
 - **67/67 instrucciones** y **14/14 directivas** cubiertas por el corpus.
 - **Worker, protocolo y cliente** listos para la UI.
 - **Primera app mobile-first** en `packages/app/`: editor CodeMirror 6 con
-  resaltado de las instrucciones del cauce, ensamblar, ejecutar/paso/detener, código
-  con breakpoints, registros con solapas y filtro de usados, memoria, ciclos y
+  resaltado de las instrucciones del cauce, ensamblado automático,
+  ciclo/+N/final/detener, código con breakpoints, registros con solapas y filtro
+  de usados, memoria, ciclos y
   pipeline alineados, estadísticas, eventos, máquina del tiempo y terminal
   gráfica.
 - **Layout de escritorio** de 2–3 columnas con **paneles redimensionables**
   (los tamaños se guardan) y **panel de Ajustes** con arquitectura, latencias,
-  memorias, multi-paso, snapshots, tema, fuente y nombres de registros
+  memorias, +N ciclos, snapshots, tema, fuente y nombres de registros
   simbólicos o numéricos.
 - **Mobile**: bottom navigation, layout compacto en landscape, controles
   táctiles ampliados y botón de pantalla completa cuando el navegador lo
@@ -163,9 +164,9 @@ npm run preview
 
 | Tecla | Acción |
 |---|---|
-| `F7` | Paso |
-| `F8` | Multi-paso |
-| `F4` | Ejecutar |
+| `F7` | Ciclo |
+| `F8` | +N ciclos |
+| `F4` | Final |
 | `F5` | Detener |
 | `Shift+F7` | Ciclo anterior |
 | `Shift+F8` | Ciclo siguiente |

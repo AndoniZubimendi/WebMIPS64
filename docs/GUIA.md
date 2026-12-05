@@ -14,11 +14,12 @@ versión local de desarrollo.
    recientes). En Android conviene Chrome; en iPhone/iPad, Safari.
 2. El editor ya trae un programa de bienvenida. Podés escribir el tuyo o elegir
    un ejemplo en **Ejemplos…**.
-3. Tocá **Ensamblar**. Si hay errores, aparecen debajo del editor con la línea y
-   el código del error.
-4. Tocá **Ejecutar** para correr el programa completo, o usá **Paso** / **+N**
-   para avanzar de a una instrucción o de a varias.
-5. Mientras corre, **Detener** interrumpe la ejecución.
+3. Tocá **Ciclo** para avanzar un ciclo, **+N Ciclos** para avanzar varios o
+   **Final** para correr el programa completo. Si cambiaste el código, se
+   ensambla automáticamente antes de arrancar; si hay errores, aparecen debajo
+   del editor con la línea y el código del error, y la ejecución no comienza.
+4. **Resetear** reinicia el programa actual y **Detener** interrumpe la
+   ejecución mientras corre.
 
 El estado general se muestra arriba: `Listo`, `Ensamblado`, `Ejecutando`,
 `Esperando entrada`, `Finalizado` o un mensaje de error.
@@ -44,7 +45,8 @@ vistas con **Editor/Código** a la izquierda y **Terminal/Eventos** a la derecha
 
 - Muestra las instrucciones ensambladas y resalta el PC actual.
 - Tocá el círculo de la izquierda para poner o quitar un **breakpoint**.
-- Ensamblar de nuevo conserva los breakpoints que sigan siendo válidos.
+- Volver a ensamblar (automáticamente al ejecutar después de editar) conserva
+  los breakpoints que sigan siendo válidos.
 
 ### Máquina
 
@@ -120,9 +122,9 @@ dejar el valor recomendado automáticamente.
 
 | Tecla | Acción |
 |---|---|
-| `F7` | Paso |
-| `F8` | Multi-paso |
-| `F4` | Ejecutar |
+| `F7` | Ciclo |
+| `F8` | +N ciclos |
+| `F4` | Final |
 | `F5` | Detener |
 | `Shift+F7` | Ciclo anterior |
 | `Shift+F8` | Ciclo siguiente |
@@ -138,7 +140,7 @@ El modal de **Ajustes** permite cambiar:
 - forwarding, delay slot y BTB (delay slot y BTB son excluyentes);
 - latencias de ADD, MUL y DIV;
 - tamaño de memoria de código y datos;
-- instrucciones por multi-paso;
+- ciclos por «+N»;
 - límite de snapshots de la máquina del tiempo;
 - idioma de la interfaz: español o inglés;
 - tema del sistema, claro u oscuro;

@@ -1,5 +1,6 @@
 import { useI18n } from '../hooks/useI18n';
 import type { Tab } from '../lib/ui';
+import { SettingsIcon } from './icons';
 
 const TABS = [
   ['editor', 'nav.editor'],
@@ -43,10 +44,11 @@ export function MobileNav({ tab, settingsOpen, onChangeTab, onOpenSettings }: Mo
       ))}
       <button
         type="button"
-        className={navButtonClass(settingsOpen)}
+        className={`${navButtonClass(settingsOpen)} inline-flex items-center justify-center gap-1`}
         aria-haspopup="dialog"
         onClick={onOpenSettings}
       >
+        <SettingsIcon width="14" height="14" className="shrink-0" />
         {t('nav.settings')}
       </button>
     </nav>

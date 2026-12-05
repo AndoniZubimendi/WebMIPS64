@@ -7,7 +7,7 @@ export function isMobileProject(testInfo: TestInfo): boolean {
 export async function gotoApp(page: Page): Promise<void> {
   await page.goto('/');
   await expect(page.locator('.status-pill')).toHaveText('Listo', { timeout: 20_000 });
-  await expect(page.getByRole('button', { name: 'Ejecutar', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Final', exact: true })).toBeEnabled();
 }
 
 export async function clickView(page: Page, name: string): Promise<void> {
@@ -47,6 +47,6 @@ export async function loadExample(page: Page, file: string): Promise<void> {
 }
 
 export async function runAndWaitForHalt(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Ejecutar', exact: true }).click();
+  await page.getByRole('button', { name: 'Final', exact: true }).click();
   await expect(page.locator('.status-pill')).toHaveText('Finalizado', { timeout: 30_000 });
 }

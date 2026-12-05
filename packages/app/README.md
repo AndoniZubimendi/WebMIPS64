@@ -9,7 +9,7 @@ Primera versión navegable:
 
 - editor CodeMirror 6 con resaltado MIPS64, números de línea y diagnóstico del
   ensamblador;
-- ensamblar, paso, multi-paso, ejecutar y detener;
+- ensamblado automático, ciclo, +N ciclos, final y detener;
 - barra de estado con ciclos, instrucciones y PC;
 - pestaña **Máquina** con Registros, Memoria, Ciclos y Estadísticas;
 - memoria de datos con filtro “solo escritas” y valores hexadecimales;

@@ -1,4 +1,5 @@
 import { useI18n } from '../hooks/useI18n';
+import { FastForwardIcon, InfinityIcon, OctagonXIcon, PlayIcon, RotateCcwIcon } from './icons';
 
 interface AppHeaderProps {
   disabled: boolean;
@@ -8,7 +9,11 @@ interface AppHeaderProps {
   onStepMulti: () => void;
   onRun: () => void;
   onStop: () => void;
+  onReset: () => void;
 }
+
+const ACTION_BUTTON_CLASS = 'inline-flex items-center gap-1.5';
+const ACTION_LABEL_CLASS = 'max-[560px]:hidden';
 
 export function AppHeader({
   disabled,
@@ -18,6 +23,7 @@ export function AppHeader({
   onStepMulti,
   onRun,
   onStop,
+  onReset,
 }: AppHeaderProps) {
   const { t } = useI18n();
 
@@ -29,41 +35,62 @@ export function AppHeader({
       <div className="toolbar ml-auto flex flex-wrap items-center justify-end gap-1 max-[420px]:gap-0.5">
         <button
           type="button"
+          className={`${ACTION_BUTTON_CLASS} text-ink-muted`}
+          onClick={onReset}
+          disabled={disabled || running}
+          aria-label={t('header.reset')}
+          title={t('header.resetTitle')}
+        >
+          <RotateCcwIcon className="shrink-0" />
+          <span className={ACTION_LABEL_CLASS}>{t('header.reset')}</span>
+        </button>
+        <button
+          type="button"
+          className={ACTION_BUTTON_CLASS}
           onClick={onStep}
           disabled={disabled || running}
+          aria-label={t('header.step')}
           title={t('header.stepTitle')}
           aria-keyshortcuts="F7"
         >
-          {t('header.step')}
+          <PlayIcon className="shrink-0 text-brand-text" />
+          <span className={ACTION_LABEL_CLASS}>{t('header.step')}</span>
         </button>
         <button
           type="button"
+          className={ACTION_BUTTON_CLASS}
           onClick={onStepMulti}
           disabled={disabled || running}
-          title={t('header.multiStepTitle')}
+          aria-label={t('header.multiStep', { count: stepCount })}
+          title={t('header.multiStepTitle', { count: stepCount })}
           aria-keyshortcuts="F8"
         >
-          +{stepCount}
+          <FastForwardIcon className="shrink-0 text-brand-text" />
+          <span className={ACTION_LABEL_CLASS}>{t('header.multiStep', { count: stepCount })}</span>
         </button>
         <button
           type="button"
-          className="border-action bg-action text-white hover:border-action-hover hover:bg-action-hover"
+          className={`${ACTION_BUTTON_CLASS} border-action bg-action text-white hover:border-action-hover hover:bg-action-hover`}
           onClick={onRun}
           disabled={disabled || running}
+          aria-label={t('header.run')}
           title={t('header.runTitle')}
           aria-keyshortcuts="F4"
         >
-          {t('header.run')}
+          <InfinityIcon className="shrink-0" />
+          <span className={ACTION_LABEL_CLASS}>{t('header.run')}</span>
         </button>
         <button
           type="button"
-          className="border-line bg-transparent text-danger hover:bg-surface-muted"
+          className={`${ACTION_BUTTON_CLASS} border-line bg-transparent text-danger hover:bg-surface-muted`}
           onClick={onStop}
           disabled={!running}
+          aria-label={t('header.stop')}
           title={t('header.stopTitle')}
           aria-keyshortcuts="F5"
         >
-          {t('header.stop')}
+          <OctagonXIcon className="shrink-0" />
+          <span className={ACTION_LABEL_CLASS}>{t('header.stop')}</span>
         </button>
       </div>
     </header>

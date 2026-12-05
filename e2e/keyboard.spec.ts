@@ -4,7 +4,7 @@ import { gotoApp, openSettings } from './helpers';
 test('funcionan los atajos F7/F8/F4', async ({ page }) => {
   await gotoApp(page);
   const cycles = page.locator('.statusline span').nth(1);
-  const stepButton = page.getByRole('button', { name: 'Paso', exact: true });
+  const stepButton = page.getByRole('button', { name: 'Ciclo', exact: true });
 
   await page.keyboard.press('F7');
   await expect(cycles).not.toHaveText('0 ciclos');

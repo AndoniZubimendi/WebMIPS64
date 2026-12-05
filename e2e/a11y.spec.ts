@@ -53,7 +53,7 @@ test('la interfaz en inglés no tiene violaciones axe críticas o serias', async
   });
   await page.goto('/');
   await expect(page.locator('.status-pill')).toHaveText('Ready', { timeout: 20_000 });
-  await expect(page.getByRole('button', { name: 'Run', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Final', exact: true })).toBeEnabled();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();

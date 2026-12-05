@@ -1,13 +1,13 @@
 import { expect, test } from './fixtures';
 import { gotoApp, openSettings, showMachine } from './helpers';
 
-test('aplica y persiste tema, fuente y multi-paso', async ({ page }) => {
+test('aplica y persiste tema, fuente y +N ciclos', async ({ page }) => {
   await gotoApp(page);
   await openSettings(page);
 
   await page
     .locator('.settings-field')
-    .filter({ hasText: 'Instrucciones por' })
+    .filter({ hasText: 'Ciclos por' })
     .locator('input')
     .fill('9');
   await page
@@ -23,7 +23,7 @@ test('aplica y persiste tema, fuente y multi-paso', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Aplicar', exact: true }).click();
   await expect(page.locator('.settings-dialog')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: '+9', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '+9 Ciclos', exact: true })).toBeVisible();
 
   const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
   const fontSize = () =>
@@ -36,7 +36,7 @@ test('aplica y persiste tema, fuente y multi-paso', async ({ page }) => {
 
   await page.reload();
   await expect(page.locator('.status-pill')).toHaveText('Listo', { timeout: 20_000 });
-  await expect(page.getByRole('button', { name: '+9', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '+9 Ciclos', exact: true })).toBeVisible();
   await expect.poll(theme).toBe('dark');
   await expect.poll(fontSize).toBe('17px');
 });

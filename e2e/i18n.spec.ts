@@ -8,16 +8,15 @@ test('cambia a inglés, persiste y vuelve a español', async ({ page }, testInfo
   await page.getByRole('combobox', { name: 'Idioma' }).selectOption('en');
   await page.getByRole('button', { name: 'Aplicar', exact: true }).click();
   await expect(page.locator('.settings-dialog')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Step', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Run', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cycle', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Final', exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
   await page.reload();
   await expect(page.locator('.status-pill')).toHaveText('Ready', { timeout: 20_000 });
-  await expect(page.getByRole('button', { name: 'Step', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cycle', exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
-  await expect(page.getByRole('button', { name: 'Assemble', exact: true })).toBeVisible();
   if (testInfo.project.name === 'mobile') {
     await expect(page.getByRole('button', { name: 'Machine', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible();
@@ -47,6 +46,6 @@ test('cambia a inglés, persiste y vuelve a español', async ({ page }, testInfo
   await page.getByRole('combobox', { name: 'Language' }).selectOption('es');
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect(page.locator('.settings-dialog')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Paso', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ciclo', exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
 });

@@ -183,7 +183,7 @@ Aunque el dispositivo sea modesto, el simulador debe seguir siendo útil para la
 materia:
 
 - ensamblar y ejecutar;
-- paso a paso y multi-paso;
+- ciclo y +N ciclos;
 - ver código, PC y breakpoints;
 - ver registros enteros y FP;
 - ver memoria de datos;

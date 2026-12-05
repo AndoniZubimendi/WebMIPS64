@@ -58,7 +58,7 @@ try {
       .locator('.statusline')
       .filter({ hasText: 'Ejemplo: war.s' })
       .waitFor({ timeout: 20_000 });
-    await page.getByRole('button', { name: 'Ejecutar', exact: true }).click();
+    await page.getByRole('button', { name: 'Final', exact: true }).click();
     await page.locator('.status-pill').filter({ hasText: 'Finalizado' }).waitFor({
       timeout: 30_000,
     });

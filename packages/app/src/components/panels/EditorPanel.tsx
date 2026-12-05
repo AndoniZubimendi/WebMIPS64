@@ -25,8 +25,6 @@ interface EditorPanelProps {
   onShare: () => void;
   onDropFile: (file: File) => void;
   onToggleWrap: () => void;
-  onAssemble: () => void;
-  onReset: () => void;
   onLoadExample: (file: string) => void;
 }
 
@@ -45,8 +43,6 @@ export function EditorPanel({
   onShare,
   onDropFile,
   onToggleWrap,
-  onAssemble,
-  onReset,
   onLoadExample,
 }: EditorPanelProps) {
   const { t } = useI18n();
@@ -90,17 +86,6 @@ export function EditorPanel({
         />
       </Suspense>
       <div className="editor-actions flex flex-wrap items-center gap-2 border-t border-line px-2.5 py-2">
-        <button
-          type="button"
-          className="primary"
-          onClick={onAssemble}
-          disabled={disabled || running}
-        >
-          {t('editor.assemble')}
-        </button>
-        <button type="button" onClick={onReset} disabled={disabled || running}>
-          {t('editor.reset')}
-        </button>
         <button
           type="button"
           className={CHIP_CLASS}

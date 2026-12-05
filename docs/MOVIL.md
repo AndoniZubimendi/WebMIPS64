@@ -22,8 +22,8 @@ están en [`RENDIMIENTO.md`](RENDIMIENTO.md).
 
 1. **Una cosa a la vez.** En pantallas chicas no se muestran todos los paneles
    juntos: se navega por tabs/secciones.
-2. **Controles grandes y siempre visibles.** Paso, ejecutar, detener y
-   ensamblar deben estar a un toque, sin menús profundos.
+2. **Controles grandes y siempre visibles.** Ciclo, +N ciclos, final, detener y
+   resetear deben estar a un toque, sin menús profundos.
 3. **El worker hace el trabajo pesado.** La UI nunca se bloquea mientras corre
    la simulación.
 4. **Datos bajo demanda.** No se envía memoria, pantalla ni historial completo
@@ -69,7 +69,8 @@ están en [`RENDIMIENTO.md`](RENDIMIENTO.md).
 
 - CodeMirror 6 a pantalla completa.
 - Números de línea, resaltado MIPS64 y lint.
-- Barra inferior con errores/advertencias y botón **Ensamblar**.
+- Barra inferior con errores/advertencias; el programa se ensambla
+  automáticamente al ejecutar.
 - Fuente ajustable (10–24 px) y `inputmode` adecuado.
 - El teclado virtual no tapa el cursor: se hace `scrollIntoView` al enfocar.
 - Guardar/compartir con Web Share API o descarga; en iOS no hay File System
@@ -222,7 +223,7 @@ Proyectos:
 Casos:
 
 - cargar ejemplo, ensamblar y ejecutar;
-- paso a paso y multi-paso;
+- ciclo y +N ciclos;
 - breakpoint por toque;
 - edición de registro y memoria;
 - terminal con teclado virtual;
@@ -251,8 +252,8 @@ Casos:
 
 ### MVP móvil
 
-- Editor con ensamblado.
-- Ejecutar, paso, multi-paso, detener.
+- Editor con ensamblado automático.
+- Ciclo, +N ciclos, final, detener y resetear.
 - Código, registros, memoria, estadísticas.
 - Terminal de texto y entrada.
 - Configuración básica.

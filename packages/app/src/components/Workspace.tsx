@@ -79,8 +79,6 @@ interface WorkspaceProps {
   onShare: () => void;
   onDropFile: (file: File) => void;
   onToggleWrap: () => void;
-  onAssemble: () => void;
-  onReset: () => void;
   onLoadExample: (file: string) => void;
   onToggleBreakpoint: (address: number) => void;
   onMachineViewChange: (view: MachineView) => void;
@@ -121,8 +119,6 @@ export function Workspace({
   onShare,
   onDropFile,
   onToggleWrap,
-  onAssemble,
-  onReset,
   onLoadExample,
   onToggleBreakpoint,
   onMachineViewChange,
@@ -161,8 +157,6 @@ export function Workspace({
       onShare={onShare}
       onDropFile={onDropFile}
       onToggleWrap={onToggleWrap}
-      onAssemble={onAssemble}
-      onReset={onReset}
       onLoadExample={onLoadExample}
     />
   ) : showCode ? (

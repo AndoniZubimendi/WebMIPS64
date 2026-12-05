@@ -19,7 +19,7 @@ test('permite borrar el último carácter antes de enviar', async ({ page }) => 
   await gotoApp(page);
   await loadExample(page, 'eco');
 
-  await page.getByRole('button', { name: 'Ejecutar', exact: true }).click();
+  await page.getByRole('button', { name: 'Final', exact: true }).click();
   await expect(page.locator('.status-pill')).toHaveText('Esperando entrada', {
     timeout: 20_000,
   });

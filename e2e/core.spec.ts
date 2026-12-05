@@ -9,11 +9,8 @@ import {
   showTerminal,
 } from './helpers';
 
-test('ensambla y ejecuta el programa de bienvenida', async ({ page }) => {
+test('ejecuta el programa de bienvenida', async ({ page }) => {
   await gotoApp(page);
-
-  await page.getByRole('button', { name: 'Ensamblar', exact: true }).click();
-  await expect(page.locator('.status-pill')).toHaveText('Ensamblado');
 
   await runAndWaitForHalt(page);
   await showTerminal(page);
@@ -21,17 +18,58 @@ test('ensambla y ejecuta el programa de bienvenida', async ({ page }) => {
   await expect(page.locator('.terminal-output')).toContainText('Hola WebMIPS64!');
 });
 
-test('paso, multi-paso y máquina del tiempo', async ({ page }) => {
+test('ensambla automáticamente al ejecutar tras editar el programa', async ({ page }) => {
+  await gotoApp(page);
+
+  const source = `.data
+msg: .asciiz "Editado\\n"
+
+.text
+    lui     r3, 1
+    daddi   r2, r0, msg
+    sd      r2, 8(r3)
+    daddi   r1, r0, 4
+    sw      r1, 0(r3)
+    halt
+`;
+
+  const editor = page.locator('.cm-content');
+  await editor.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.insertText(source);
+
+  await runAndWaitForHalt(page);
+  await showTerminal(page);
+  await expect(page.locator('.terminal-output')).toContainText('Editado');
+  await expect(page.locator('.terminal-output')).not.toContainText('Hola WebMIPS64!');
+});
+
+test('no ejecuta si el programa editado tiene errores de ensamblado', async ({ page }) => {
+  await gotoApp(page);
+  const cycles = page.locator('.statusline span').nth(1);
+
+  const editor = page.locator('.cm-content');
+  await editor.click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.insertText('.text\n    instruccion_inexistente r1\n');
+
+  await page.getByRole('button', { name: 'Final', exact: true }).click();
+  await expect(page.locator('.status-pill')).toHaveText('Error de ensamblado');
+  await expect(page.getByText('Errores de ensamblado')).toBeVisible();
+  await expect(cycles).toHaveText('0 ciclos');
+});
+
+test('ciclo, +N ciclos y máquina del tiempo', async ({ page }) => {
   await gotoApp(page);
 
   const cycles = page.locator('.statusline span').nth(1);
   await expect(cycles).toHaveText('0 ciclos');
 
-  await page.getByRole('button', { name: 'Paso', exact: true }).click();
+  await page.getByRole('button', { name: 'Ciclo', exact: true }).click();
   await expect(cycles).not.toHaveText('0 ciclos');
   const afterStep = (await cycles.textContent()) ?? '';
 
-  await page.getByRole('button', { name: /^\+\d+$/ }).click();
+  await page.getByRole('button', { name: /^\+\d+ Ciclos$/ }).click();
   await expect(cycles).not.toHaveText(afterStep);
 
   await page.getByRole('button', { name: 'Ciclo anterior', exact: true }).click();
@@ -67,7 +105,7 @@ test('lee entrada de terminal y la imprime', async ({ page }) => {
   await gotoApp(page);
   await loadExample(page, 'eco');
 
-  await page.getByRole('button', { name: 'Ejecutar', exact: true }).click();
+  await page.getByRole('button', { name: 'Final', exact: true }).click();
   await expect(page.locator('.status-pill')).toHaveText('Esperando entrada', {
     timeout: 20_000,
   });

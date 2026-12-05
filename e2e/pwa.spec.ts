@@ -29,7 +29,7 @@ test('funciona offline y expone un manifest instalable', async ({ page, context 
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('.status-pill')).toHaveText('Listo', { timeout: 20_000 });
-  await expect(page.getByRole('button', { name: 'Ejecutar', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Final', exact: true })).toBeEnabled();
 
   await page.getByLabel('Cargar ejemplo').selectOption('hola');
   await expect(page.locator('.statusline')).toContainText('Ejemplo: hola.s', {

@@ -60,6 +60,7 @@ export function useSimulation({
   const stopRef = useRef(false);
   const bootSettingsRef = useRef(settings);
   const bootSourceRef = useRef(initialSource);
+  const assembledSourceRef = useRef<string | null>(null);
 
   const refresh = useCallback(
     async (withData = false, withHistory = false): Promise<SnapshotView> => {
@@ -98,6 +99,7 @@ export function useSimulation({
         const nextProgram = await client.call('program');
         const next = await client.call('snapshot', snapshotOptions(false));
         if (!active) return;
+        assembledSourceRef.current = bootSourceRef.current;
         setProgram(nextProgram);
         setSnapshot(next);
         setStatus(translate(boot.language, 'app.ready'));
@@ -137,6 +139,7 @@ export function useSimulation({
           setStatus(t('app.assemblyError'));
           return false;
         }
+        assembledSourceRef.current = text;
         setProgram(await client.call('program'));
         await refreshForView();
         setStatus(label);
@@ -151,10 +154,12 @@ export function useSimulation({
     [busy, refreshForView, running, t],
   );
 
-  const assemble = useCallback(
-    () => loadProgram(source, t('app.assembled')),
-    [loadProgram, source, t],
-  );
+  // Ensambla solo cuando el código cambió desde la última carga. Así "Ciclo",
+  // "+N Ciclos" y "Final" aplican ediciones sin reiniciar el programa en cada toque.
+  const ensureAssembled = useCallback(async (): Promise<boolean> => {
+    if (assembledSourceRef.current === source) return true;
+    return loadProgram(source, t('app.assembled'));
+  }, [loadProgram, source, t]);
 
   const loadExample = useCallback(
     async (file: string) => {
@@ -176,6 +181,7 @@ export function useSimulation({
   const stepOnce = useCallback(async () => {
     const client = clientRef.current;
     if (!client || busy || running) return;
+    if (!(await ensureAssembled())) return;
     setBusy(true);
     try {
       const result = await client.call('step');
@@ -186,11 +192,12 @@ export function useSimulation({
     } finally {
       setBusy(false);
     }
-  }, [busy, refreshForView, running, t]);
+  }, [busy, ensureAssembled, refreshForView, running, t]);
 
   const stepMulti = useCallback(async () => {
     const client = clientRef.current;
     if (!client || busy || running) return;
+    if (!(await ensureAssembled())) return;
     setBusy(true);
     try {
       const result = await client.call('stepN', stepCount);
@@ -201,11 +208,12 @@ export function useSimulation({
     } finally {
       setBusy(false);
     }
-  }, [busy, refreshForView, running, stepCount, t]);
+  }, [busy, ensureAssembled, refreshForView, running, stepCount, t]);
 
   const runEngine = useCallback(async () => {
     const client = clientRef.current;
     if (!client || busy || running) return;
+    if (!(await ensureAssembled())) return;
     setRunning(true);
     stopRef.current = false;
     setStatus(t('app.running'));
@@ -238,7 +246,7 @@ export function useSimulation({
     } finally {
       setRunning(false);
     }
-  }, [busy, machineView, onBreakpoint, onScreenDrawn, onWaitingInput, running, t]);
+  }, [busy, ensureAssembled, machineView, onBreakpoint, onScreenDrawn, onWaitingInput, running, t]);
 
   const stop = useCallback(() => {
     stopRef.current = true;
@@ -300,6 +308,7 @@ export function useSimulation({
         setStatus(translate(next.language, 'app.assemblyError'));
       } else {
         setErrors(null);
+        assembledSourceRef.current = source;
         setProgram(await client.call('program'));
         const snap = await client.call(
           'snapshot',
@@ -444,7 +453,6 @@ export function useSimulation({
     running,
     status,
     setStatus,
-    assemble,
     loadProgram,
     loadExample,
     stepOnce,
