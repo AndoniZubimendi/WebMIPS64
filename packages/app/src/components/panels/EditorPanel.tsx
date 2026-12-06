@@ -1,7 +1,7 @@
 import type { AsmError } from '@webmips64/core';
 import { lazy, Suspense, useState } from 'react';
 import { useI18n } from '../../hooks/useI18n';
-import { EXAMPLES } from '../../lib/examples';
+import { EXAMPLE_GROUPS } from '../../lib/examples';
 import { PANEL_CLASS, PANEL_HEAD_CLASS, PANEL_TITLE_CLASS } from '../../lib/panelStyles';
 import type { InstructionHighlight } from '../../lib/stages';
 import { CHIP_ACTIVE_CLASS, CHIP_CLASS, ICON_CHIP_CLASS } from '../../lib/uiStyles';
@@ -138,10 +138,14 @@ export function EditorPanel({
           }}
         >
           <option value="">{t('editor.examples')}</option>
-          {EXAMPLES.map((example) => (
-            <option key={example.file} value={example.file}>
-              {t(example.labelKey)}
-            </option>
+          {EXAMPLE_GROUPS.map((group) => (
+            <optgroup key={group.id} label={t(group.labelKey)}>
+              {group.items.map((example) => (
+                <option key={example.id} value={example.id}>
+                  {t(example.labelKey)}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
         <span className="file-name max-w-full truncate text-[11px] text-ink-muted">

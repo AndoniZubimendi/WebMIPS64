@@ -3,6 +3,7 @@ import { validateConfig } from '@webmips64/core';
 import type { EngineClient } from '@webmips64/core/client';
 import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ExampleItem } from '../lib/examples';
 import { type TFunction, translate } from '../lib/i18n';
 import {
   type AppSettings,
@@ -165,15 +166,15 @@ export function useSimulation({
   }, [loadProgram, source, t]);
 
   const loadExample = useCallback(
-    async (file: string) => {
+    async (example: ExampleItem) => {
       if (busy || running) return;
-      setStatus(t('app.loadingExample', { file }));
+      setStatus(t('app.loadingExample', { file: example.id }));
       try {
-        const response = await fetch(`${import.meta.env.BASE_URL}examples/${file}.s`);
-        if (!response.ok) throw new Error(t('app.loadExampleFailed', { file }));
+        const response = await fetch(`${import.meta.env.BASE_URL}examples/${example.path}.s`);
+        if (!response.ok) throw new Error(t('app.loadExampleFailed', { file: example.id }));
         const text = await response.text();
         onChangeSource(text);
-        await loadProgram(text, t('app.example', { file }));
+        await loadProgram(text, t('app.example', { file: example.id }));
       } catch (error) {
         setStatus(errorText(error));
       }

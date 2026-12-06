@@ -13,7 +13,8 @@ versión local de desarrollo.
 1. Abrí la demo en un navegador moderno (Chrome, Edge, Firefox o Safari
    recientes). En Android conviene Chrome; en iPhone/iPad, Safari.
 2. El editor ya trae un programa de bienvenida. Podés escribir el tuyo o elegir
-   un ejemplo en **Ejemplos…**.
+   un ejemplo o ejercicio en **Ejemplos…** (grupos **Ejemplos**, **Práctica 4**,
+   **Práctica 5** y **Práctica 6**).
 3. Tocá **Ciclo** para avanzar un ciclo, **+N Ciclos** para avanzar varios o
    **Final** para correr el programa completo. Si cambiaste el código, se
    ensambla automáticamente antes de arrancar; si hay errores, aparecen debajo
@@ -42,7 +43,9 @@ programa espera entrada o cuando imprime texto nuevo.
 - **Compartir** (icono) abre un diálogo con el enlace del programa, la opción
   de copiarlo y un código QR grande para escanear desde el celular. No usa
   backend.
-- **Ejemplos…** carga programas de prueba incluidos.
+- **Ejemplos…** carga programas de prueba y ejercicios de práctica incluidos,
+  agrupados por categoría. Los ejemplos usan nombres de registros de convención
+  (`$t0`, `$a0`, `$sp`, `$ra`).
 
 ### Código
 
@@ -215,7 +218,8 @@ completo; algunos clientes de mensajería cortan URLs muy largas.
 ## Para docentes
 
 - Los ejemplos y el corpus de pruebas están en `testdata/` y
-  `packages/app/public/examples/`.
+  `packages/app/public/examples/` (`ejemplos/`, `practica-4/`, `practica-5/`,
+  `practica-6/`).
 - La paridad con QtMips64 se verifica con las trazas golden (`91/91`).
 - La app no envía datos a ningún servidor: todo corre en el navegador.
 - Si se necesita proyectar en clase, se puede usar el layout de escritorio o el
