@@ -1,16 +1,18 @@
 import { useI18n } from '../hooks/useI18n';
-import type { Tab } from '../lib/ui';
+import { MODE_TAB_ORDER } from '../lib/profiles';
+import type { Tab, UsageMode } from '../lib/ui';
 import { SettingsIcon } from './icons';
 
-const TABS = [
-  ['editor', 'nav.editor'],
-  ['code', 'nav.code'],
-  ['machine', 'nav.machine'],
-  ['events', 'nav.events'],
-  ['terminal', 'nav.terminal'],
-] as const;
+const TAB_LABELS = {
+  editor: 'nav.editor',
+  code: 'nav.code',
+  machine: 'nav.machine',
+  events: 'nav.events',
+  terminal: 'nav.terminal',
+} as const satisfies Record<Tab, string>;
 
 interface MobileNavProps {
+  mode: UsageMode;
   tab: Tab;
   settingsOpen: boolean;
   onChangeTab: (tab: Tab) => void;
@@ -23,7 +25,13 @@ function navButtonClass(active: boolean): string {
   }`;
 }
 
-export function MobileNav({ tab, settingsOpen, onChangeTab, onOpenSettings }: MobileNavProps) {
+export function MobileNav({
+  mode,
+  tab,
+  settingsOpen,
+  onChangeTab,
+  onOpenSettings,
+}: MobileNavProps) {
   const { t } = useI18n();
 
   return (
@@ -31,7 +39,7 @@ export function MobileNav({ tab, settingsOpen, onChangeTab, onOpenSettings }: Mo
       className="bottom-nav grid grid-cols-6 gap-0.5 border-t border-line bg-surface px-2 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] min-[900px]:mx-auto min-[900px]:w-full min-[900px]:max-w-[520px] min-[900px]:rounded-t-[var(--radius)] min-[900px]:border min-[900px]:border-b-0 short-landscape:px-1 short-landscape:pt-0.5 short-landscape:pb-[calc(2px+env(safe-area-inset-bottom))]"
       aria-label={t('nav.views')}
     >
-      {TABS.map(([id, labelKey]) => (
+      {MODE_TAB_ORDER[mode].map((id) => (
         <button
           type="button"
           key={id}
@@ -39,7 +47,7 @@ export function MobileNav({ tab, settingsOpen, onChangeTab, onOpenSettings }: Mo
           aria-current={tab === id ? 'page' : undefined}
           onClick={() => onChangeTab(id)}
         >
-          {t(labelKey)}
+          {t(TAB_LABELS[id])}
         </button>
       ))}
       <button

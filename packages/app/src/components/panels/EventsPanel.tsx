@@ -55,6 +55,7 @@ export function EventsPanel({
                 ? 'bg-surface-muted text-brand-text'
                 : 'bg-transparent text-ink-muted'
             }`}
+            aria-pressed={eventFilter === id}
             onClick={() => onEventFilterChange(id)}
           >
             {t(labelKey)}

@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { gotoApp, openSettings, showMachine } from './helpers';
+import { gotoApp, openSettings, showMachine, showRegisters } from './helpers';
 
 test('aplica y persiste tema, fuente y +N ciclos', async ({ page }) => {
   await gotoApp(page);
@@ -70,14 +70,14 @@ test('muestra los registros como números y lo persiste', async ({ page }, testI
   await expect(page.locator('.settings-dialog')).toHaveCount(0);
 
   await showMachine(page, testInfo);
-  await page.getByRole('tab', { name: 'Registros', exact: true }).click();
+  await showRegisters(page, testInfo);
   await expect(page.locator('.reg-name').first()).toHaveText('R0');
   await expect(page.locator('.reg-name').nth(1)).toHaveText('R1');
 
   await page.reload();
   await expect(page.locator('.status-pill')).toHaveText('Listo', { timeout: 20_000 });
   await showMachine(page, testInfo);
-  await page.getByRole('tab', { name: 'Registros', exact: true }).click();
+  await showRegisters(page, testInfo);
   await expect(page.locator('.reg-name').first()).toHaveText('R0');
 });
 

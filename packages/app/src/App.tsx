@@ -28,6 +28,10 @@ import { errorText, type LayoutMode } from './lib/ui';
 
 export function App() {
   const {
+    mode,
+    setMode,
+    resetModeLayout,
+    layoutRevision,
     tab,
     setTab,
     leftView,
@@ -74,6 +78,13 @@ export function App() {
   const fullscreen = useFullscreen();
   const t = useMemo(() => translator(settings.language), [settings.language]);
 
+  // El editor, la vista de código y Ciclos necesitan el historial del pipeline
+  // aunque la pestaña activa de la máquina no sea Ciclos.
+  const includeHistory = desktop || tab === 'editor' || tab === 'code' || machineView === 'cycles';
+  // La vista dividida de Datos muestra Memoria y Registros a la vez en wide.
+  // En tablet/mobile Memoria sigue siendo una pestaña independiente.
+  const includeData = machineView === 'memory' || (machineView === 'data' && layout === 'wide');
+
   const focusTerminal = useCallback(() => {
     if (desktop) setSideView('terminal');
     else setTab('terminal');
@@ -90,8 +101,9 @@ export function App() {
     source,
     initialSource: initialProgram.source,
     onChangeSource: setSource,
-    machineView,
     machineViewVisible: desktop || tab === 'machine',
+    includeData,
+    includeHistory,
     stepCount: settings.stepCount,
     settings,
     settingsDraft,
@@ -311,6 +323,8 @@ export function App() {
         <Workspace
           desktop={desktop}
           layout={layout}
+          mode={mode}
+          layoutRevision={layoutRevision}
           tab={tab}
           leftView={leftView}
           sideView={sideView}
@@ -331,6 +345,7 @@ export function App() {
           disabled={disabled}
           fileName={fileName}
           onChangeSource={setSource}
+          onChangeMode={setMode}
           onChangeLeftView={setLeftView}
           onChangeSideView={setSideView}
           onOpenSettings={openSettings}
@@ -366,6 +381,7 @@ export function App() {
 
         {!desktop && (
           <MobileNav
+            mode={mode}
             tab={tab}
             settingsOpen={settingsOpen}
             onChangeTab={setTab}
@@ -376,11 +392,14 @@ export function App() {
         {settingsOpen && (
           <SettingsDialog
             settings={settingsDraft}
+            mode={mode}
             error={settingsError}
             busy={busy}
             running={running}
             onChangeConfig={updateDraftConfig}
             onChangeSettings={setSettingsDraft}
+            onChangeMode={setMode}
+            onResetModeLayout={resetModeLayout}
             onReset={resetSettingsDraft}
             onApply={() => void applySettings()}
             onClose={closeSettings}

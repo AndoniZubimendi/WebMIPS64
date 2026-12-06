@@ -6,6 +6,8 @@ import {
   runAndWaitForHalt,
   showCode,
   showMachine,
+  showMemory,
+  showRegisters,
   showTerminal,
 } from './helpers';
 
@@ -168,12 +170,12 @@ test('muestra registros y memoria después de ejecutar', async ({ page }, testIn
   await runAndWaitForHalt(page);
   await showMachine(page, testInfo);
 
-  await page.getByRole('tab', { name: 'Registros', exact: true }).click();
+  await showRegisters(page, testInfo);
   await expect(page.getByRole('button', { name: 'Registros enteros' })).toBeVisible();
   const a0 = page.locator('.reg-row').filter({ hasText: '$a0' });
   await expect(a0).toContainText('000000000000000f');
 
-  await page.getByRole('tab', { name: 'Memoria', exact: true }).click();
+  await showMemory(page, testInfo);
   await expect(page.locator('.mem-row').first()).toBeVisible();
   if (isMobileProject(testInfo)) {
     await expect(page.getByRole('checkbox', { name: 'Solo escritas' })).toBeVisible();

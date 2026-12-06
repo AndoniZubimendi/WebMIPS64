@@ -6,14 +6,18 @@ import { useI18n } from '../hooks/useI18n';
 import { localeFor } from '../lib/i18n';
 import type { AppSettings, ThemeMode } from '../lib/settings';
 import { recommendedSnapshotCap } from '../lib/settings';
+import type { UsageMode } from '../lib/ui';
 
 interface SettingsDialogProps {
   settings: AppSettings;
+  mode: UsageMode;
   error: string | null;
   busy: boolean;
   running: boolean;
   onChangeConfig: (patch: Partial<Config>) => void;
   onChangeSettings: Dispatch<SetStateAction<AppSettings>>;
+  onChangeMode: (mode: UsageMode) => void;
+  onResetModeLayout: () => void;
   onReset: () => void;
   onApply: () => void;
   onClose: () => void;
@@ -21,11 +25,14 @@ interface SettingsDialogProps {
 
 export function SettingsDialog({
   settings,
+  mode,
   error,
   busy,
   running,
   onChangeConfig,
   onChangeSettings,
+  onChangeMode,
+  onResetModeLayout,
   onReset,
   onApply,
   onClose,
@@ -109,6 +116,36 @@ export function SettingsDialog({
         </div>
 
         <div className="settings-body min-h-0 flex-1 overflow-auto px-4 pb-3 pt-1">
+          <section className="settings-section border-b border-line py-2.5 pb-3 last:border-b-0">
+            <h3 className="mx-0 mb-2 mt-1 text-[11px] uppercase tracking-[0.08em] text-ink-muted">
+              {t('settings.interface')}
+            </h3>
+            <div className="settings-grid grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2.5">
+              <label className="settings-field flex flex-col gap-[5px] text-[11px] text-ink-muted">
+                <span>{t('settings.usageMode')}</span>
+                <select
+                  className="min-h-9 rounded-lg border border-line bg-canvas px-[9px] py-1.5 text-[13px] text-ink"
+                  value={mode}
+                  onChange={(event) => onChangeMode(event.target.value as UsageMode)}
+                >
+                  <option value="programming">{t('mode.programming')}</option>
+                  <option value="pipeline">{t('mode.pipeline')}</option>
+                </select>
+              </label>
+              <div className="settings-field flex flex-col gap-[5px] text-[11px] text-ink-muted">
+                <span>{t('settings.layout')}</span>
+                <button
+                  type="button"
+                  className="min-h-9 rounded-lg border border-line bg-canvas px-[9px] py-1.5 text-[13px] text-ink"
+                  onClick={onResetModeLayout}
+                >
+                  {t('settings.resetLayout')}
+                </button>
+              </div>
+            </div>
+            <p className="hint">{t('settings.modeHint')}</p>
+          </section>
+
           <section className="settings-section border-b border-line py-2.5 pb-3 last:border-b-0">
             <h3 className="mx-0 mb-2 mt-1 text-[11px] uppercase tracking-[0.08em] text-ink-muted">
               {t('settings.architecture')}
