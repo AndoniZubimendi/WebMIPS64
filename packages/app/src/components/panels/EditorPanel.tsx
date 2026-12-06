@@ -19,6 +19,8 @@ interface EditorPanelProps {
   disabled: boolean;
   running: boolean;
   fileName: string | null;
+  codeSize: number;
+  dataSize: number;
   currentInstructions: InstructionHighlight[];
   onOpenFile: () => void;
   onSaveFile: () => void;
@@ -37,6 +39,8 @@ export function EditorPanel({
   disabled,
   running,
   fileName,
+  codeSize,
+  dataSize,
   currentInstructions,
   onOpenFile,
   onSaveFile,
@@ -142,6 +146,10 @@ export function EditorPanel({
         </select>
         <span className="file-name max-w-full truncate text-[11px] text-ink-muted">
           {fileName ?? t('editor.noFile')} · {t('editor.characters', { count: source.length })}
+          {' · '}
+          {t('editor.codeBytes', { count: codeSize })}
+          {' · '}
+          {t('editor.dataBytes', { count: dataSize })}
         </span>
       </div>
       {errors && errors.length > 0 && (

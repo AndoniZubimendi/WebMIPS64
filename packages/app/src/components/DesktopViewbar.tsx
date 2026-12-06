@@ -1,10 +1,12 @@
 import { useI18n } from '../hooks/useI18n';
-import type { LeftView, SideView } from '../lib/ui';
+import type { LeftView, SideView, UsageMode } from '../lib/ui';
 import { SettingsIcon } from './icons';
 
 interface DesktopViewbarProps {
+  mode: UsageMode;
   leftView: LeftView;
   sideView: SideView;
+  onChangeMode: (mode: UsageMode) => void;
   onChangeLeftView: (view: LeftView) => void;
   onChangeSideView: (view: SideView) => void;
   onOpenSettings: () => void;
@@ -17,8 +19,10 @@ function viewButtonClass(active: boolean): string {
 }
 
 export function DesktopViewbar({
+  mode,
   leftView,
   sideView,
+  onChangeMode,
   onChangeLeftView,
   onChangeSideView,
   onOpenSettings,
@@ -31,6 +35,30 @@ export function DesktopViewbar({
       role="toolbar"
       aria-label={t('viewbar.viewsAria')}
     >
+      <fieldset
+        className="viewbar-group viewbar-mode m-0 flex min-w-0 items-center gap-0.5 rounded-[10px] border border-line bg-surface p-[3px]"
+        aria-label={t('viewbar.modeAria')}
+      >
+        <span className="viewbar-label px-1.5 text-[10px] uppercase tracking-[0.06em] text-ink-muted">
+          {t('viewbar.mode')}
+        </span>
+        <button
+          type="button"
+          className={viewButtonClass(mode === 'programming')}
+          aria-pressed={mode === 'programming'}
+          onClick={() => onChangeMode('programming')}
+        >
+          {t('mode.programming')}
+        </button>
+        <button
+          type="button"
+          className={viewButtonClass(mode === 'pipeline')}
+          aria-pressed={mode === 'pipeline'}
+          onClick={() => onChangeMode('pipeline')}
+        >
+          {t('mode.pipeline')}
+        </button>
+      </fieldset>
       <fieldset
         className="viewbar-group viewbar-program m-0 flex min-w-0 items-center gap-0.5 rounded-[10px] border border-line bg-surface p-[3px]"
         aria-label={t('viewbar.programAria')}

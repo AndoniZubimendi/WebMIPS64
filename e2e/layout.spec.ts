@@ -28,10 +28,11 @@ test('respeta el layout de cada viewport', async ({ page }, testInfo) => {
 
     await clickView(page, 'Máquina');
     await expect(page.locator('.machine-panel')).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Ciclos', exact: true })).toHaveAttribute(
+    await expect(page.getByRole('tab', { name: 'Registros', exact: true })).toHaveAttribute(
       'aria-selected',
       'true',
     );
+    await expect(page.getByRole('tab', { name: 'Stats', exact: true })).toBeVisible();
 
     await clickView(page, 'Terminal');
     await expect(page.locator('.terminal-panel')).toBeVisible();
@@ -53,17 +54,25 @@ test('respeta el layout de cada viewport', async ({ page }, testInfo) => {
 
   const editor = page.locator('.editor-panel');
   const machine = page.locator('.machine-panel');
-  const side = page.locator('.events-panel');
+  const side = page.locator('.terminal-panel');
   const stats = page.locator('.stats-summary-panel');
 
   await expect(editor).toBeVisible();
   await expect(machine).toBeVisible();
   await expect(side).toBeVisible();
   await expect(stats).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'Ciclos', exact: true })).toHaveAttribute(
+  const dataTab = testInfo.project.name === 'desktop' ? 'Datos' : 'Registros';
+  await expect(page.getByRole('tab', { name: dataTab, exact: true })).toHaveAttribute(
     'aria-selected',
     'true',
   );
+  if (testInfo.project.name === 'desktop') {
+    await expect(page.locator('.data-split-panel')).toBeVisible();
+    await expect(page.locator('.data-registers-body')).toBeVisible();
+    await expect(page.locator('.data-memory-body')).toBeVisible();
+  } else {
+    await expect(page.locator('.data-split-panel')).toHaveCount(0);
+  }
 
   const editorBox = await editor.boundingBox();
   const machineBox = await machine.boundingBox();
@@ -85,11 +94,10 @@ test('respeta el layout de cada viewport', async ({ page }, testInfo) => {
     expect(Math.abs(sideBox.x - statsBox.x)).toBeLessThan(2);
   }
 
-  await page.getByRole('button', { name: 'Ver detalle', exact: true }).click();
-  await expect(page.getByRole('tab', { name: 'Stats', exact: true })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
+  await expect(page.locator('.stats-grid > div')).toHaveCount(12);
+  await expect(page.getByRole('tab', { name: 'Stats', exact: true })).toHaveCount(0);
+  await expect(page.locator('.file-name')).toContainText('Código');
+  await expect(page.locator('.file-name')).toContainText('Datos');
 });
 
 test('redimensiona los paneles de escritorio y persiste el tamaño', async ({ page }, testInfo) => {

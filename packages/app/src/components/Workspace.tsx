@@ -13,6 +13,7 @@ import type {
   RegisterTab,
   SideView,
   Tab,
+  UsageMode,
 } from '../lib/ui';
 import { DesktopViewbar } from './DesktopViewbar';
 import { CodePanel } from './panels/CodePanel';
@@ -54,6 +55,8 @@ function highlightedInstructions(
 interface WorkspaceProps {
   desktop: boolean;
   layout: LayoutMode;
+  mode: UsageMode;
+  layoutRevision: number;
   tab: Tab;
   leftView: LeftView;
   sideView: SideView;
@@ -72,6 +75,7 @@ interface WorkspaceProps {
   disabled: boolean;
   fileName: string | null;
   onChangeSource: (value: string) => void;
+  onChangeMode: (mode: UsageMode) => void;
   onChangeLeftView: (view: LeftView) => void;
   onChangeSideView: (view: SideView) => void;
   onOpenSettings: () => void;
@@ -94,6 +98,8 @@ interface WorkspaceProps {
 export function Workspace({
   desktop,
   layout,
+  mode,
+  layoutRevision,
   tab,
   leftView,
   sideView,
@@ -112,6 +118,7 @@ export function Workspace({
   disabled,
   fileName,
   onChangeSource,
+  onChangeMode,
   onChangeLeftView,
   onChangeSideView,
   onOpenSettings,
@@ -152,6 +159,8 @@ export function Workspace({
       disabled={disabled}
       running={running}
       fileName={fileName}
+      codeSize={snapshot?.stats.codeSize ?? 0}
+      dataSize={snapshot?.stats.dataSize ?? 0}
       currentInstructions={currentInstructions}
       onOpenFile={onOpenFile}
       onSaveFile={onSaveFile}
@@ -183,6 +192,8 @@ export function Workspace({
       onlyWritten={onlyWritten}
       onOnlyWrittenChange={onOnlyWrittenChange}
       layout={layout}
+      showDataSplit={layout === 'wide'}
+      fallbackView={mode === 'programming' ? (layout === 'wide' ? 'data' : 'regs') : 'cycles'}
     />
   ) : null;
 
@@ -197,9 +208,7 @@ export function Workspace({
     <TerminalPanel snapshot={snapshot} onSendInput={onSendInput} />
   ) : null;
 
-  const statsSummaryPanel = (
-    <StatsSummaryPanel snapshot={snapshot} onShowDetail={() => onMachineViewChange('stats')} />
-  );
+  const statsSummaryPanel = <StatsSummaryPanel snapshot={snapshot} />;
 
   return (
     <main
@@ -210,8 +219,10 @@ export function Workspace({
       {desktop && (
         <>
           <DesktopViewbar
+            mode={mode}
             leftView={leftView}
             sideView={sideView}
+            onChangeMode={onChangeMode}
             onChangeLeftView={onChangeLeftView}
             onChangeSideView={onChangeSideView}
             onOpenSettings={onOpenSettings}
@@ -219,7 +230,8 @@ export function Workspace({
 
           {layout === 'wide' ? (
             <PanelGroup
-              autoSaveId="webmips.panels.wide"
+              key={`${mode}-${layoutRevision}`}
+              autoSaveId={`webmips.panels.wide.${mode}`}
               direction="horizontal"
               className={PANEL_GROUP_CLASS}
               keyboardResizeBy={2}
@@ -240,7 +252,7 @@ export function Workspace({
               />
               <Panel id="side" order={3} defaultSize={27} minSize={15} className={PANEL_CLASS}>
                 <PanelGroup
-                  autoSaveId="webmips.panels.wide-side"
+                  autoSaveId={`webmips.panels.wide-side.${mode}`}
                   direction="vertical"
                   className={PANEL_GROUP_CLASS}
                   keyboardResizeBy={2}
@@ -272,7 +284,8 @@ export function Workspace({
             </PanelGroup>
           ) : (
             <PanelGroup
-              autoSaveId="webmips.panels.tablet"
+              key={`${mode}-${layoutRevision}`}
+              autoSaveId={`webmips.panels.tablet.${mode}`}
               direction="horizontal"
               className={PANEL_GROUP_CLASS}
               keyboardResizeBy={2}
@@ -286,7 +299,7 @@ export function Workspace({
               />
               <Panel id="right" order={2} defaultSize={46} minSize={25} className={PANEL_CLASS}>
                 <PanelGroup
-                  autoSaveId="webmips.panels.tablet-side"
+                  autoSaveId={`webmips.panels.tablet-side.${mode}`}
                   direction="vertical"
                   className={PANEL_GROUP_CLASS}
                   keyboardResizeBy={2}
@@ -306,7 +319,7 @@ export function Workspace({
                   />
                   <Panel id="side" order={2} defaultSize={50} minSize={20} className={PANEL_CLASS}>
                     <PanelGroup
-                      autoSaveId="webmips.panels.tablet-side-stats"
+                      autoSaveId={`webmips.panels.tablet-side-stats.${mode}`}
                       direction="vertical"
                       className={PANEL_GROUP_CLASS}
                       keyboardResizeBy={2}

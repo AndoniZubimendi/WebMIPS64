@@ -5,6 +5,7 @@ test('en landscape la vista de máquina conserva altura útil', async ({ page })
   await gotoApp(page);
   await page.getByRole('button', { name: 'Máquina', exact: true }).click();
   await expect(page.locator('.machine-panel')).toBeVisible();
+  await page.getByRole('tab', { name: 'Ciclos', exact: true }).click();
 
   await page.getByRole('button', { name: 'Final', exact: true }).click();
   await expect(page.locator('.status-pill')).toHaveText('Finalizado', {

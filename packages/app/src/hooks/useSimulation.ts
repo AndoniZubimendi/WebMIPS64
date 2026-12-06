@@ -10,15 +10,16 @@ import {
   integerIn,
   recommendedSnapshotCap,
 } from '../lib/settings';
-import { BATCH, errorText, type MachineView, snapshotOptions, statusLabel } from '../lib/ui';
+import { BATCH, errorText, snapshotOptions, statusLabel } from '../lib/ui';
 import { createSimClient } from '../sim/client';
 
 interface UseSimulationOptions {
   source: string;
   initialSource: string;
   onChangeSource: (source: string) => void;
-  machineView: MachineView;
   machineViewVisible: boolean;
+  includeData: boolean;
+  includeHistory: boolean;
   stepCount: number;
   settings: AppSettings;
   settingsDraft: AppSettings;
@@ -35,8 +36,9 @@ export function useSimulation({
   source,
   initialSource,
   onChangeSource,
-  machineView,
   machineViewVisible,
+  includeData,
+  includeHistory,
   stepCount,
   settings,
   settingsDraft,
@@ -74,8 +76,8 @@ export function useSimulation({
   );
 
   const refreshForView = useCallback(
-    () => refresh(machineView === 'memory', machineView === 'cycles'),
-    [machineView, refresh],
+    () => refresh(includeData, includeHistory),
+    [includeData, includeHistory, refresh],
   );
 
   useEffect(() => {
@@ -120,10 +122,11 @@ export function useSimulation({
   }, []);
 
   useEffect(() => {
-    if (!ready || !machineViewVisible) return;
-    if (machineView !== 'memory' && machineView !== 'cycles') return;
+    if (!ready) return;
+    if (!includeData && !includeHistory) return;
+    if (!machineViewVisible && !includeHistory) return;
     void refreshForView().catch((error) => setStatus(errorText(error)));
-  }, [machineView, machineViewVisible, ready, refreshForView]);
+  }, [includeData, includeHistory, machineViewVisible, ready, refreshForView]);
 
   const loadProgram = useCallback(
     async (text: string, label: string): Promise<boolean> => {
@@ -222,10 +225,7 @@ export function useSimulation({
         batch: BATCH,
         shouldStop: () => stopRef.current,
       });
-      const next = await client.call(
-        'snapshot',
-        snapshotOptions(machineView === 'memory', machineView === 'cycles'),
-      );
+      const next = await client.call('snapshot', snapshotOptions(includeData, includeHistory));
       setSnapshot(next);
       if (next.screen.drawn) onScreenDrawn();
       if (next.status === 'waiting_input') {
@@ -246,7 +246,17 @@ export function useSimulation({
     } finally {
       setRunning(false);
     }
-  }, [busy, ensureAssembled, machineView, onBreakpoint, onScreenDrawn, onWaitingInput, running, t]);
+  }, [
+    busy,
+    ensureAssembled,
+    includeData,
+    includeHistory,
+    onBreakpoint,
+    onScreenDrawn,
+    onWaitingInput,
+    running,
+    t,
+  ]);
 
   const stop = useCallback(() => {
     stopRef.current = true;
@@ -316,10 +326,7 @@ export function useSimulation({
         setErrors(null);
         assembledSourceRef.current = source;
         setProgram(await client.call('program'));
-        const snap = await client.call(
-          'snapshot',
-          snapshotOptions(machineView === 'memory', machineView === 'cycles'),
-        );
+        const snap = await client.call('snapshot', snapshotOptions(includeData, includeHistory));
         setSnapshot(snap);
         setStatus(translate(next.language, 'app.settingsApplied'));
       }
@@ -333,7 +340,8 @@ export function useSimulation({
     }
   }, [
     busy,
-    machineView,
+    includeData,
+    includeHistory,
     onSettingsApplied,
     onSettingsClose,
     onSettingsError,
