@@ -1,9 +1,17 @@
+;; name = Subrutinas C · error intencional
+;; author = Cátedra de Arquitectura de Computadoras - UNLP
+;; date = 2025-10-24
+;; url = https://weblidi.info.unlp.edu.ar/catedras/arquitectura/
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ; Practica 4 - Parte 2, ejercicio 5C: subrutinas anidadas
 ; Errores intencionales de convencion: `diffvol` no preserva $ra antes de las
 ; llamadas anidadas a `vol` y usa $t0 (caller-saved) para conservar el primer
 ; volumen. Por eso no retorna al programa principal; sirve para analizar.
 ;
-; Fuente: Practica 4 - MIPS. Pila, Subrutina y Convencion.docx
+; Fuente: Práctica 4
 
         .data
 resultado: .word 0

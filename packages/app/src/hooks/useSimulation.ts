@@ -5,6 +5,12 @@ import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ExampleItem } from '../lib/examples';
 import { type TFunction, translate } from '../lib/i18n';
+import type { ProgramMetadata } from '../lib/programMetadata';
+import {
+  applyProgramMetadata,
+  hasConfigMetadata,
+  parseProgramMetadata,
+} from '../lib/programMetadata';
 import {
   type AppSettings,
   DEFAULT_SETTINGS,
@@ -58,6 +64,7 @@ export function useSimulation({
   const [busy, setBusy] = useState(false);
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState(() => t('app.starting'));
+  const [programMetadata, setProgramMetadata] = useState<ProgramMetadata | null>(null);
 
   const clientRef = useRef<EngineClient | null>(null);
   const stopRef = useRef(false);
@@ -89,7 +96,9 @@ export function useSimulation({
     (async () => {
       try {
         const boot = bootSettingsRef.current;
-        await client.call('boot', boot.config);
+        const parsedMetadata = parseProgramMetadata(bootSourceRef.current);
+        const applied = applyProgramMetadata(boot.config, parsedMetadata.metadata);
+        await client.call('boot', applied.config);
         await client.call('setSnapshotCap', boot.snapshotCap);
         const loaded = await client.call('load', bootSourceRef.current);
         if (!active) return;
@@ -103,9 +112,17 @@ export function useSimulation({
         const next = await client.call('snapshot', snapshotOptions(false));
         if (!active) return;
         assembledSourceRef.current = bootSourceRef.current;
+        setProgramMetadata(
+          hasConfigMetadata(parsedMetadata.metadata) ? parsedMetadata.metadata : null,
+        );
         setProgram(nextProgram);
         setSnapshot(next);
-        setStatus(translate(boot.language, 'app.ready'));
+        if (applied.changed) {
+          onSettingsApplied({ ...boot, config: applied.config });
+          setStatus(translate(boot.language, 'app.readyMetadata'));
+        } else {
+          setStatus(translate(boot.language, 'app.ready'));
+        }
         setReady(true);
       } catch (error) {
         if (active) {
@@ -120,7 +137,7 @@ export function useSimulation({
       client.terminate();
       if (clientRef.current === client) clientRef.current = null;
     };
-  }, []);
+  }, [onSettingsApplied]);
 
   useEffect(() => {
     if (!ready) return;
@@ -130,13 +147,30 @@ export function useSimulation({
   }, [includeData, includeHistory, machineViewVisible, ready, refreshForView]);
 
   const loadProgram = useCallback(
-    async (text: string, label: string): Promise<boolean> => {
+    async (text: string, label: string, applyMetadata = false): Promise<boolean> => {
       const client = clientRef.current;
       if (!client || busy || running) return false;
       setBusy(true);
       setErrors(null);
       setStatus(t('app.loading'));
       try {
+        let metadataApplied = false;
+        let loadedMetadata: ProgramMetadata | null = null;
+        let updateMetadata = false;
+        if (applyMetadata) {
+          const parsed = parseProgramMetadata(text);
+          updateMetadata = true;
+          loadedMetadata = hasConfigMetadata(parsed.metadata) ? parsed.metadata : null;
+          const applied = applyProgramMetadata(settings.config, parsed.metadata);
+          if (applied.changed) {
+            const configured = await client.call('setConfig', applied.config);
+            if (configured.ok) {
+              onSettingsApplied({ ...settings, config: applied.config });
+              metadataApplied = true;
+            }
+          }
+        }
+
         const result = await client.call('load', text);
         if (!result.ok) {
           setErrors(result.errors);
@@ -144,9 +178,10 @@ export function useSimulation({
           return false;
         }
         assembledSourceRef.current = text;
+        if (updateMetadata) setProgramMetadata(loadedMetadata);
         setProgram(await client.call('program'));
         await refreshForView();
-        setStatus(label);
+        setStatus(metadataApplied ? `${label} · ${t('app.metadataApplied')}` : label);
         return true;
       } catch (error) {
         setStatus(errorText(error));
@@ -155,7 +190,7 @@ export function useSimulation({
         setBusy(false);
       }
     },
-    [busy, refreshForView, running, t],
+    [busy, onSettingsApplied, refreshForView, running, settings, t],
   );
 
   // Ensambla solo cuando el código cambió desde la última carga. Así "Ciclo",
@@ -174,7 +209,7 @@ export function useSimulation({
         if (!response.ok) throw new Error(t('app.loadExampleFailed', { file: example.id }));
         const text = await response.text();
         onChangeSource(text);
-        await loadProgram(text, t('app.example', { file: example.id }));
+        await loadProgram(text, t('app.example', { file: example.id }), true);
       } catch (error) {
         setStatus(errorText(error));
       }
@@ -467,6 +502,7 @@ export function useSimulation({
     busy,
     running,
     status,
+    programMetadata,
     setStatus,
     loadProgram,
     loadExample,

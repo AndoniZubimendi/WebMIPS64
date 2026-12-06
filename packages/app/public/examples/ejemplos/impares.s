@@ -1,3 +1,8 @@
+;; name = Impares
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 .data
 nums: .word 1, 6, 3, 4, 7
 cant: .word 5

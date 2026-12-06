@@ -1,8 +1,16 @@
+;; name = Suma de vector
+;; author = Cátedra de Arquitectura de Computadoras - UNLP
+;; date = 2025-10-24
+;; url = https://weblidi.info.unlp.edu.ar/catedras/arquitectura/
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ; Practica 6 - Parte 4, ejercicio 1: analisis de atascos con lazos
 ; Programa dado en el enunciado: suma el vector A y guarda en SUM.
 ; Verificar con forwarding desactivado/activado y con la variante de daddi.
 ;
-; Fuente: Practica 6 - Cauce y Atascos.docx
+; Fuente: Práctica 6
 
         .data
 A:      .word 2, 1, 3

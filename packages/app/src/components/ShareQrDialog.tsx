@@ -4,10 +4,11 @@ import { useI18n } from '../hooks/useI18n';
 
 interface ShareQrDialogProps {
   url: string;
+  warnings?: string[];
   onClose: () => void;
 }
 
-export function ShareQrDialog({ url, onClose }: ShareQrDialogProps) {
+export function ShareQrDialog({ url, warnings = [], onClose }: ShareQrDialogProps) {
   const { t } = useI18n();
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -121,6 +122,15 @@ export function ShareQrDialog({ url, onClose }: ShareQrDialogProps) {
             ×
           </button>
         </div>
+
+        {warnings.length > 0 && (
+          <p
+            className="m-0 border-b border-line bg-warning-bg px-4 py-2 text-xs text-warning-fg"
+            role="status"
+          >
+            {t('app.metadataWarnings', { count: warnings.length })}
+          </p>
+        )}
 
         <div className="settings-body qr-body flex min-h-0 flex-1 flex-col items-center gap-2.5 overflow-auto px-4 pb-3 pt-1 text-center">
           {svg ? (

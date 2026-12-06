@@ -1,3 +1,8 @@
+;; name = DAXPY
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ;
 ; Calculate Y=aX+Y
 ; Each element of y[i] is replaced with a*x[i]+y[i]

@@ -1,8 +1,16 @@
+;; name = Resto con div/mul
+;; author = Cátedra de Arquitectura de Computadoras - UNLP
+;; date = 2025-10-24
+;; url = https://weblidi.info.unlp.edu.ar/catedras/arquitectura/
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ; Practica 6 - Parte 3, ejercicio 3: analisis de atascos (resto)
 ; Programa dado en el enunciado: calcula en $t4 el resto de $t1 div $t2.
 ; Ejecutar con forwarding activado.
 ;
-; Fuente: Practica 6 - Cauce y Atascos.docx
+; Fuente: Práctica 6
 
         .code
         daddi $t1, $zero, 30       ; a = 30

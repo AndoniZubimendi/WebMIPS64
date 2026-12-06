@@ -1,3 +1,8 @@
+;; name = Hailstone
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ;
 ; Hailstone numbers iteration
 ; If number is odd, multiply by 3 and add 1

@@ -1,7 +1,15 @@
+;; name = Potencia
+;; author = Cátedra de Arquitectura de Computadoras - UNLP
+;; date = 2025-10-24
+;; url = https://weblidi.info.unlp.edu.ar/catedras/arquitectura/
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ; Practica 4 - Parte 2, ejercicio 1: subrutina potencia
 ; Programa completo dado en el enunciado.
 ;
-; Fuente: Practica 4 - MIPS. Pila, Subrutina y Convencion.docx
+; Fuente: Práctica 4
 
         .data
 base:      .word 5

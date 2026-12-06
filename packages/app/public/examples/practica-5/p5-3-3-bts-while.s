@@ -1,10 +1,18 @@
+;; name = BTS · lazo while
+;; author = Cátedra de Arquitectura de Computadoras - UNLP
+;; date = 2025-10-24
+;; url = https://weblidi.info.unlp.edu.ar/catedras/arquitectura/
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ; Practica 5 - Parte 3, ejercicio 3: BTS en bucle while
 ; Programa dado en el enunciado.
 ;
 ; Adaptacion: se inicializa `res` en 0 y se usa el mismo label en mayusculas
 ; y minusculas de forma consistente.
 ;
-; Fuente: Practica 5 - CPI. Atascos RAW. Forwarding..docx
+; Fuente: Práctica 5
 
         .data
 A:      .word 1, 3, 2, 0

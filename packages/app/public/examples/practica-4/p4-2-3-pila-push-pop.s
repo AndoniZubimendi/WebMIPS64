@@ -1,8 +1,16 @@
+;; name = Pila · push/pop (completar)
+;; author = Cátedra de Arquitectura de Computadoras - UNLP
+;; date = 2025-10-24
+;; url = https://weblidi.info.unlp.edu.ar/catedras/arquitectura/
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ; Practica 4 - Parte 2, ejercicio 3: uso de la pila
 ; Modelo para el alumno: implementar push/pop con daddi/sd/ld en los lugares
 ; indicados. El programa esta incompleto a proposito.
 ;
-; Fuente: Practica 4 - MIPS. Pila, Subrutina y Convencion.docx
+; Fuente: Práctica 4
 
         .code
         daddi $sp, $0, 0x400

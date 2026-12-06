@@ -25,6 +25,7 @@ import {
   suggestedFileName,
   writeFileSession,
 } from './lib/programFiles';
+import { parseProgramMetadata } from './lib/programMetadata';
 import { errorText, type LayoutMode } from './lib/ui';
 
 export function App() {
@@ -70,6 +71,7 @@ export function App() {
   const [source, setSource] = useState(initialProgram.source);
   const [fileName, setFileName] = useState<string | null>(initialProgram.name);
   const [qrUrl, setQrUrl] = useState<string | null>(null);
+  const [qrWarnings, setQrWarnings] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const lastTerminalRef = useRef('');
 
@@ -125,6 +127,7 @@ export function App() {
     busy,
     running,
     status,
+    programMetadata,
     setStatus,
     loadProgram,
     loadExample,
@@ -214,7 +217,7 @@ export function App() {
       setSource(text);
       setFileName(name);
       writeFileSession({ name, source: text });
-      await loadProgram(text, name ? t('app.file', { name }) : t('app.programOpened'));
+      await loadProgram(text, name ? t('app.file', { name }) : t('app.programOpened'), true);
     },
     [loadProgram, t],
   );
@@ -255,12 +258,19 @@ export function App() {
     }
     setFileName(name);
     writeFileSession({ name, source });
-    setStatus(t(result === 'saved' ? 'app.saved' : 'app.downloaded', { name }));
+    const message = t(result === 'saved' ? 'app.saved' : 'app.downloaded', { name });
+    const warnings = parseProgramMetadata(source).warnings;
+    setStatus(
+      warnings.length > 0
+        ? `${message} · ${t('app.metadataWarnings', { count: warnings.length })}`
+        : message,
+    );
   }, [fileName, running, settings.language, source, setStatus, t]);
 
   const showQr = useCallback(() => {
     const url = buildShareUrl(source, window.location.href);
     window.history.replaceState(null, '', url);
+    setQrWarnings(parseProgramMetadata(source).warnings);
     setQrUrl(url);
   }, [source]);
 
@@ -304,9 +314,11 @@ export function App() {
         <StatusBar
           snapshot={snapshot}
           status={status}
+          metadata={programMetadata}
           fullscreenAvailable={fullscreen.supported}
           fullscreenActive={fullscreen.active}
           onFocusTerminal={focusTerminal}
+          onOpenSettings={openSettings}
           onToggleFullscreen={() => void fullscreen.toggle()}
         />
 
@@ -409,7 +421,16 @@ export function App() {
           />
         )}
 
-        {qrUrl && <ShareQrDialog url={qrUrl} onClose={() => setQrUrl(null)} />}
+        {qrUrl && (
+          <ShareQrDialog
+            url={qrUrl}
+            warnings={qrWarnings}
+            onClose={() => {
+              setQrUrl(null);
+              setQrWarnings([]);
+            }}
+          />
+        )}
 
         {import.meta.env.PROD && <PwaUpdatePrompt />}
       </div>
