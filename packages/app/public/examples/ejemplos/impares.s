@@ -3,9 +3,9 @@ nums: .word 1, 6, 3, 4, 7
 cant: .word 5
 
 .code
-daddi $t0, $0, nums
-ld $t1, cant($0)
-dadd $t2, $0, $0
+daddi $t0, $zero, nums
+ld $t1, cant($zero)
+dadd $t2, $zero, $zero
 loop:   ld $t3, 0($t0)
         andi $t4, $t3, 1
         beqz $t4, es_par

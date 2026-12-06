@@ -14,6 +14,7 @@ import { useMediaQuery } from './hooks/useMediaQuery';
 import { useSettings } from './hooks/useSettings';
 import { useSimulation } from './hooks/useSimulation';
 import { useUiPreferences } from './hooks/useUiPreferences';
+import { findExample } from './lib/examples';
 import { translator } from './lib/i18n';
 import {
   buildShareUrl,
@@ -354,9 +355,11 @@ export function App() {
           onShare={showQr}
           onDropFile={(file) => void dropFile(file)}
           onToggleWrap={() => setWrapLines((value) => !value)}
-          onLoadExample={(file) => {
-            setFileName(`${file}.s`);
-            void loadExample(file);
+          onLoadExample={(id) => {
+            const example = findExample(id);
+            if (!example) return;
+            setFileName(`${example.id}.s`);
+            void loadExample(example);
           }}
           onToggleBreakpoint={(address) => void toggleBreakpoint(address)}
           onMachineViewChange={setMachineView}

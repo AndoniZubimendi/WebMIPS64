@@ -13,15 +13,15 @@ x:      .double  1, 2, 3, 4,  5,  6,  7,  8,  9, 10
 y:      .double -2,-4,-6,-8,-10,-12,-14,-16,-18,-20
 a:      .double 2
         .text
-        dadd r1,r0,r0     ; r1 = i
-        l.d f0,a(R0)      ; get a
-foo:    l.d f2,x(r1)      ; get x[i]
+        dadd $t0,$zero,$zero     ; $t0 = i
+        l.d f0,a($zero)      ; get a
+foo:    l.d f2,x($t0)      ; get x[i]
         mul.d f4,f2,f0    ; calculate a.x[i]
-        l.d f6,y(r1)      ; get y[i]
+        l.d f6,y($t0)      ; get y[i]
         add.d f6,f4,f6    ; a.x[i]+y[i]
-        s.d f6,y(r1)      ; store y[i]
-        daddi r1,r1,8     ; increment i
-        slti r3,r1,80     ; check for finished the loop
-        bnez r3,foo
+        s.d f6,y($t0)      ; store y[i]
+        daddi $t0,$t0,8     ; increment i
+        slti $t1,$t0,80     ; check for finished the loop
+        bnez $t1,foo
         halt
 

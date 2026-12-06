@@ -22,22 +22,22 @@ two:    .double 2.0
         .double 4.8
 
         .text
-        DADDUI r1,r0,248
-        DADDUI r2,r0,120
-        L.D F2,two(r0)
-loop:   L.D F0,0(R1)
-        L.D F6,-8(R1)
-        L.D F10,-16(R1)
-        L.D F14,-24(R1)
+        DADDUI $t0,$zero,248
+        DADDUI $t1,$zero,120
+        L.D F2,two($zero)
+loop:   L.D F0,0($t0)
+        L.D F6,-8($t0)
+        L.D F10,-16($t0)
+        L.D F14,-24($t0)
         ADD.D F4,F0,F2
         ADD.D F8,F6,F2
         ADD.D F12,F10,F2
         ADD.D F16,F14,F2
-        S.D F4,0(R1)
-        S.D F8,-8(R1)
-        S.D F12,-16(R1)
-        S.D F16,-24(R1)
-        DADDUI R1,R1,-32
-        BNE R1,R2,loop
+        S.D F4,0($t0)
+        S.D F8,-8($t0)
+        S.D F12,-16($t0)
+        S.D F16,-24($t0)
+        DADDUI $t0,$t0,-32
+        BNE $t0,$t1,loop
         HALT
 
