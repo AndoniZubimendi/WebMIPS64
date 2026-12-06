@@ -1,3 +1,8 @@
+;; name = MCD
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ;int gcd(int a,int b)
 ;{
 ; while (a !=b)do

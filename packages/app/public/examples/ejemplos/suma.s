@@ -1,3 +1,8 @@
+;; name = Suma
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ; Suma los números de 10 a 1 y muestra el resultado en la terminal.
 
 .data

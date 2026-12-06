@@ -1,10 +1,16 @@
+;; name = Tux (gráficos)
+;; author = Emanuel Borda
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ;          PROGRAMA REALIZADO POR 
 ;               EMANUEL BORDA 
 ;COMO EJERCICIO EXTRA A LA PRACTICA 6 DEL CURSO 2010
 ;        ARQUITECTURA DE COMPUTADORAS
 ;	    Facultad de Informática
 ;		    UNLP
-;para simulador WinMIPS64
+;Originalmente para simulador WinMIPS64
 ;
 	.data
 coorX:	.byte 24 		; coordenada X de un punto

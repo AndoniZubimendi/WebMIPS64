@@ -1,9 +1,17 @@
+;; name = Subrutinas A · error intencional
+;; author = Cátedra de Arquitectura de Computadoras - UNLP
+;; date = 2025-10-24
+;; url = https://weblidi.info.unlp.edu.ar/catedras/arquitectura/
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ; Practica 4 - Parte 2, ejercicio 5A: subrutinas anidadas
 ; Errores intencionales de convencion: `espar` no preserva $ra antes de
 ; llamar a `esimpar` y usa $s0 sin guardarlo. Por eso no retorna correctamente
 ; al programa principal; sirve para analizar el error.
 ;
-; Fuente: Practica 4 - MIPS. Pila, Subrutina y Convencion.docx
+; Fuente: Práctica 4
         .data
 numero: .word 7
 es_par: .word 0

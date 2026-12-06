@@ -1,3 +1,8 @@
+;; name = Factorial
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ;
 ; Factorial example
 ; Returns number! in $v0.

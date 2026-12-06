@@ -1,3 +1,8 @@
+;; name = Eco (entrada)
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ; Lee un entero desde la terminal y lo vuelve a imprimir.
 ; La función 8 espera un entero terminado en Enter.
 

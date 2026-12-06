@@ -1,10 +1,18 @@
+;; name = BTS · lazo for
+;; author = Cátedra de Arquitectura de Computadoras - UNLP
+;; date = 2025-10-24
+;; url = https://weblidi.info.unlp.edu.ar/catedras/arquitectura/
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ; Practica 5 - Parte 3, ejercicio 2: BTS en bucle for
 ; Programa dado en el enunciado.
 ;
 ; Adaptacion: se unifica `res`/`RES` en un solo label. Probar N=4 y N=1000
 ; cambiando la primera daddi.
 ;
-; Fuente: Practica 5 - CPI. Atascos RAW. Forwarding..docx
+; Fuente: Práctica 5
 
         .data
 res:    .word 0

@@ -1,3 +1,8 @@
+;; name = Hola
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ; Escribe una cadena en la terminal mapeada en memoria.
 ; La función 4 de MMIO imprime la cadena terminada en cero cuya
 ; dirección está en mm[8].

@@ -1,9 +1,17 @@
+;; name = Búsqueda while
+;; author = Cátedra de Arquitectura de Computadoras - UNLP
+;; date = 2025-10-24
+;; url = https://weblidi.info.unlp.edu.ar/catedras/arquitectura/
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ; Practica 6 - Parte 4, ejercicio 2: CPI con lazo while
 ; Adaptacion: se reemplaza $t10 por $t9, porque WinMIPS64 no tiene alias
 ; $t10. Probar forwarding activado, BTB desactivado/activado y la variante
 ; con DS.
 ;
-; Fuente: Practica 6 - Cauce y Atascos.docx
+; Fuente: Práctica 6
 
         .data
 tabla:  .word 20, 1, 14, 7, 12, 11

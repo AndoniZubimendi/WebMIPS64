@@ -1,10 +1,18 @@
+;; name = Dependencias · B
+;; author = Cátedra de Arquitectura de Computadoras - UNLP
+;; date = 2025-10-24
+;; url = https://weblidi.info.unlp.edu.ar/catedras/arquitectura/
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ; Practica 5 - Parte 2, ejercicio 1B: dependencias de datos
 ; Programa B dado en el enunciado.
 ;
 ; Adaptacion: se agregan A, B, C y R en `.data` con valores de prueba, mas un
 ; halt, para poder ejecutarlo.
 ;
-; Fuente: Practica 5 - CPI. Atascos RAW. Forwarding..docx
+; Fuente: Práctica 5
 
         .data
 A:      .word 1

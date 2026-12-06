@@ -1,3 +1,8 @@
+;; name = ILP
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
         .data
 two:    .double 2.0
         .org 128

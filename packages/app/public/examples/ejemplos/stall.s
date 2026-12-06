@@ -1,3 +1,8 @@
+;; name = Stall
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
         .data
 mike:   .word 4
 

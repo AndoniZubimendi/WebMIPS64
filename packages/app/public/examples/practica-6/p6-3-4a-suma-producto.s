@@ -1,10 +1,18 @@
+;; name = Suma y producto
+;; author = Cátedra de Arquitectura de Computadoras - UNLP
+;; date = 2025-10-24
+;; url = https://weblidi.info.unlp.edu.ar/catedras/arquitectura/
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ; Practica 6 - Parte 3, ejercicio 4a: etapas y atascos (suma y producto)
 ; Fragmento de programa dado en el enunciado.
 ;
 ; Adaptacion: se agrega `.data` con A, B, MULT y SUMA para poder ejecutarlo;
 ; los valores son de prueba. El ejercicio pide completar las etapas a mano.
 ;
-; Fuente: Practica 6 - Cauce y Atascos.docx
+; Fuente: Práctica 6
 
         .data
 A:      .word 7

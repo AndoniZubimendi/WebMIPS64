@@ -1,9 +1,17 @@
+;; name = BTS · condicional
+;; author = Cátedra de Arquitectura de Computadoras - UNLP
+;; date = 2025-10-24
+;; url = https://weblidi.info.unlp.edu.ar/catedras/arquitectura/
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ; Practica 5 - Parte 3, ejercicio 1: BTS en salto condicional
 ; Programa dado en el enunciado.
 ;
 ; Adaptacion: se agrega C en `.data`. Probar A=1/B=2 y A=2/B=1.
 ;
-; Fuente: Practica 5 - CPI. Atascos RAW. Forwarding..docx
+; Fuente: Práctica 5
 
         .data
 A:      .word 1

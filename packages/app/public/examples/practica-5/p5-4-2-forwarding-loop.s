@@ -1,11 +1,18 @@
+;; name = Forwarding · lazo
+;; author = Cátedra de Arquitectura de Computadoras - UNLP
+;; date = 2025-10-24
+;; url = https://weblidi.info.unlp.edu.ar/catedras/arquitectura/
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ; Practica 5 - Parte 4, ejercicio 2 (y Practica 6, ejercicios 1, 2 y 2.1):
 ; forwarding con lazos.
 ;
 ; Programa base dado en el enunciado. Probar B=3 y B=1000, con forwarding
 ; deshabilitado/habilitado, BTB y delay slot segun el ejercicio.
 ;
-; Fuente: Practica 5 - CPI. Atascos RAW. Forwarding..docx
-;         Practica 6 - Cauce y Atascos.docx
+; Fuente: Práctica 5 y Práctica 6
 
         .data
 A:      .word 1

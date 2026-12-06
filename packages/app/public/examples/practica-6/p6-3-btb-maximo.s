@@ -1,10 +1,18 @@
+;; name = BTB · máximo de vector
+;; author = Cátedra de Arquitectura de Computadoras - UNLP
+;; date = 2025-10-24
+;; url = https://weblidi.info.unlp.edu.ar/catedras/arquitectura/
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ; Practica 6 - Parte 1, ejercicio 3 (y Parte 2, ejercicio 2):
 ; utilidad del BTB / correccion con delay slot.
 ;
 ; Programa dado en el enunciado: calcula el maximo de A.
 ; Ejecutar con/sin BTB y con delay slot segun corresponda.
 ;
-; Fuente: Practica 6 - Cauce y Atascos.docx
+; Fuente: Práctica 6
 
         .data
 A:      .word 2, 1, 3, 1, 4, 1

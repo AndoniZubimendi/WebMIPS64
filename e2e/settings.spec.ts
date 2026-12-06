@@ -81,20 +81,21 @@ test('muestra los registros como números y lo persiste', async ({ page }, testI
   await expect(page.locator('.reg-name').first()).toHaveText('R0');
 });
 
-test('delay slot y BTB son mutuamente excluyentes en la UI', async ({ page }) => {
+test('el modo de saltos usa un selector de tres estados', async ({ page }) => {
   await gotoApp(page);
   await openSettings(page);
 
-  const delaySlot = page
-    .locator('.settings-toggle')
-    .filter({ hasText: 'Delay slot' })
-    .locator('input');
-  const btb = page.locator('.settings-toggle').filter({ hasText: 'BTB' }).locator('input');
+  const branchMode = page
+    .locator('.settings-field')
+    .filter({ hasText: 'Modo de saltos' })
+    .locator('select');
 
-  await btb.check();
-  await expect(btb).toBeChecked();
-  await delaySlot.check();
-  await expect(delaySlot).toBeChecked();
-  await expect(btb).not.toBeChecked();
-  await expect(btb).toBeDisabled();
+  await branchMode.selectOption('btb');
+  await expect(branchMode).toHaveValue('btb');
+
+  await branchMode.selectOption('delay-slot');
+  await expect(branchMode).toHaveValue('delay-slot');
+
+  await branchMode.selectOption('off');
+  await expect(branchMode).toHaveValue('off');
 });

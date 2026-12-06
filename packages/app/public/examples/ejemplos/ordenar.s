@@ -1,3 +1,8 @@
+;; name = Ordenar
+;; webmips.config.forwarding = on
+;; webmips.config.branchMode = off
+;; webmips.registers = convention
+
 ;
 ; Insertion sort algorithm
 ; See http://www.cs.ubc.ca/spider/harrison/Java/InsertionSortAlgorithm.java.html
