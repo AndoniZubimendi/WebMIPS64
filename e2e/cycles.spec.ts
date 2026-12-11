@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { gotoApp, loadExample, runAndWaitForHalt, showMachine } from './helpers';
+import { gotoApp, loadExample, runAndWaitForHalt, showEvents, showMachine } from './helpers';
 
 test('no repite etapas y muestra la causa en cada ciclo de atasco', async ({ page }, testInfo) => {
   await gotoApp(page);
@@ -70,6 +70,30 @@ test('no reetiqueta ciclos pasados al avanzar sobre un atasco', async ({ page },
 
   await page.getByRole('button', { name: 'Ciclo', exact: true }).click();
   await expect(mulCells).toHaveText(['IF', 'ID', 'WAR', 'WAR', 'WAR', 'M0']);
+});
+
+test('el ciclo del evento coincide con el ciclo visible del atasco', async ({ page }, testInfo) => {
+  await gotoApp(page);
+  await loadExample(page, 'suma');
+  await runAndWaitForHalt(page);
+  await showEvents(page);
+
+  const rawRow = page.locator('.event-row').filter({ hasText: 'RAW' }).first();
+  await expect(rawRow.locator('.event-cycle')).toHaveText('c7');
+  await expect(rawRow).toHaveAttribute('title', 'Ir al ciclo 7');
+
+  const btsRow = page.locator('.event-row').filter({ hasText: 'BTS' }).first();
+  await expect(btsRow.locator('.event-cycle')).toHaveText('c8');
+
+  await rawRow.click();
+  await expect(page.locator('.statusline')).toContainText('Ciclo 7');
+
+  await showMachine(page, testInfo);
+  await page.getByRole('tab', { name: 'Ciclos', exact: true }).click();
+  await expect(page.locator('.cycles-heading .hint')).toContainText('Ciclo actual 7');
+  await expect(
+    page.locator('.cycles-row').filter({ hasText: 'bnez' }).first().locator('.cycle-cell.cause'),
+  ).toHaveText('RAW');
 });
 
 test('no muestra instrucciones que todavía no entraron al cauce', async ({ page }, testInfo) => {

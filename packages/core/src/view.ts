@@ -8,7 +8,7 @@ import type { Config, Message } from './api-types';
 import { recStatus } from './history';
 import { f64, toHex64 } from './int64';
 import { pack, pack32 } from './memory';
-import type { Sim } from './sim';
+import type { Sim, SimEventLogEntry } from './sim';
 import {
   BRANCH_MISPREDICTED_STALL,
   BRANCH_TAKEN_STALL,
@@ -301,6 +301,15 @@ export function getProgramView(s: Sim): ProgramView {
   return p;
 }
 
+// El motor registra un atasco en el ciclo en que lo detecta, pero la grilla de
+// ciclos muestra su efecto en la columna siguiente (la instrucción permanece
+// detenida durante ese ciclo). La bitácora usa el mismo ciclo visible que la
+// grilla para que el salto desde un evento caiga sobre el atasco real.
+function eventCycleForView(event: SimEventLogEntry, cycles: number): number {
+  if (!event.code.endsWith('_stall')) return event.cycle;
+  return Math.min(event.cycle + 1, cycles);
+}
+
 export function getSnapshotView(s: Sim): SnapshotView {
   const cpu = s.cpu;
   const sn: SnapshotView = {
@@ -318,7 +327,7 @@ export function getSnapshotView(s: Sim): SnapshotView {
     eventLog: s.eventLog
       .filter((event) => event.cycle <= s.cycles)
       .slice(-500)
-      .map((event) => ({ ...event })),
+      .map((event) => ({ ...event, cycle: eventCycleForView(event, s.cycles) })),
     timeTravel: s.timeTravelInfo(),
     stats: {
       loads: s.loads,

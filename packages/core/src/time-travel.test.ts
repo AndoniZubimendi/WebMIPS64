@@ -70,6 +70,25 @@ describe('máquina del tiempo y eventos', () => {
     expect(snapshot.eventLog.every((event) => event.cycle <= sim.cycles)).toBe(true);
   });
 
+  it('ubica cada atasco en el ciclo visible de la grilla de ciclos', () => {
+    const sim = new Sim(DEFAULT_CONFIG);
+    sim.load(program);
+    sim.runTo(1_000);
+
+    const snapshot = sim.snapshot();
+    const raw = snapshot.eventLog.find((event) => event.code === 'raw_stall');
+    expect(raw).toBeDefined();
+
+    // La causa registrada en el historial debe estar en la misma columna que
+    // muestra la bitácora; si no, al hacer clic se salta a un ciclo sin atasco.
+    const row = snapshot.history.find((entry) =>
+      entry.cells.some(
+        (cell, index) => cell.cause === 'raw' && entry.startCycle + index + 1 === raw?.cycle,
+      ),
+    );
+    expect(row).toBeDefined();
+  });
+
   it('restaura memoria de datos desde snapshots', () => {
     const sim = new Sim(DEFAULT_CONFIG);
     sim.load(`.data
