@@ -81,9 +81,14 @@ export function App() {
   const fullscreen = useFullscreen();
   const t = useMemo(() => translator(settings.language), [settings.language]);
 
-  // El editor, la vista de código y Ciclos necesitan el historial del pipeline
+  // El editor, la vista de código, Ciclos y Pipeline necesitan el historial
   // aunque la pestaña activa de la máquina no sea Ciclos.
-  const includeHistory = desktop || tab === 'editor' || tab === 'code' || machineView === 'cycles';
+  const includeHistory =
+    desktop ||
+    tab === 'editor' ||
+    tab === 'code' ||
+    machineView === 'cycles' ||
+    machineView === 'pipeline';
   // La vista dividida de Datos muestra Memoria y Registros a la vez en wide.
   // En tablet/mobile Memoria sigue siendo una pestaña independiente.
   const includeData = machineView === 'memory' || (machineView === 'data' && layout === 'wide');

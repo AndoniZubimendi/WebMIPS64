@@ -196,6 +196,22 @@ test('separa la vista de ciclos de la de pipeline', async ({ page }, testInfo) =
   await expect(page.locator('.cycles-view')).toHaveCount(0);
 });
 
+test('mantiene los colores del pipeline al avanzar con esa vista fija', async ({
+  page,
+}, testInfo) => {
+  await gotoApp(page);
+  await showMachine(page, testInfo);
+  await page.getByRole('tab', { name: 'Pipeline', exact: true }).click();
+
+  await page.getByRole('button', { name: 'Ciclo', exact: true }).click();
+  await page.getByRole('button', { name: 'Ciclo', exact: true }).click();
+
+  await expect(page.locator('.pipeline-svg rect[fill="#ffff00"]')).toHaveCount(1);
+  await expect(page.locator('.pipeline-svg title').filter({ hasText: /^IF: .+ @ 0x/ })).toHaveCount(
+    1,
+  );
+});
+
 test('no superpone las celdas de ciclos a la columna de instrucciones', async ({
   page,
 }, testInfo) => {
