@@ -2,10 +2,12 @@ import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { useEffect, useRef } from 'react';
 import { useI18n } from '../../hooks/useI18n';
 import { currentCycleEntries, currentIfAddress } from '../../lib/currentCycle';
+import type { StagePalette } from '../../lib/palettes';
 import { PANEL_CLASS, PANEL_HEAD_CLASS, PANEL_TITLE_CLASS } from '../../lib/panelStyles';
 import { stageColor } from '../../lib/stages';
 
 interface CodePanelProps {
+  palette: StagePalette;
   program: ProgramView | null;
   snapshot: SnapshotView | null;
   busy: boolean;
@@ -14,6 +16,7 @@ interface CodePanelProps {
 }
 
 export function CodePanel({
+  palette,
   program,
   snapshot,
   busy,
@@ -48,7 +51,7 @@ export function CodePanel({
             const hasBreakpoint = snapshot?.breakpoints.includes(line.addr) ?? false;
             const atPc = currentIf === line.addr;
             const stage = stagesByAddr.get(line.addr);
-            const color = stage ? stageColor(stage) : undefined;
+            const color = stage ? stageColor(stage, palette) : undefined;
             return (
               <div
                 key={line.addr}

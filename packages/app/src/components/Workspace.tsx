@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
 import { useI18n } from '../hooks/useI18n';
 import { currentCycleEntries } from '../lib/currentCycle';
+import type { StagePalette } from '../lib/palettes';
 import { type InstructionHighlight, stageColor } from '../lib/stages';
 import type {
   EventFilter,
@@ -31,6 +32,7 @@ const RESIZE_HANDLE_CLASS =
 function highlightedInstructions(
   snapshot: SnapshotView | null,
   program: ProgramView | null,
+  palette: StagePalette,
 ): InstructionHighlight[] {
   if (!program) return [];
 
@@ -47,7 +49,7 @@ function highlightedInstructions(
     const line = lineByAddr.get(entry.addr);
     if (line === undefined || seenLines.has(line)) continue;
     seenLines.add(line);
-    instructions.push({ line, stage: entry.stage, color: stageColor(entry.stage) });
+    instructions.push({ line, stage: entry.stage, color: stageColor(entry.stage, palette) });
   }
   return instructions;
 }
@@ -56,6 +58,7 @@ interface WorkspaceProps {
   desktop: boolean;
   layout: LayoutMode;
   mode: UsageMode;
+  palette: StagePalette;
   layoutRevision: number;
   tab: Tab;
   leftView: LeftView;
@@ -99,6 +102,7 @@ export function Workspace({
   desktop,
   layout,
   mode,
+  palette,
   layoutRevision,
   tab,
   leftView,
@@ -145,8 +149,8 @@ export function Workspace({
   const showTerminal = desktop ? sideView === 'terminal' : tab === 'terminal';
 
   const currentInstructions = useMemo(
-    () => highlightedInstructions(snapshot, program),
-    [snapshot, program],
+    () => highlightedInstructions(snapshot, program, palette),
+    [snapshot, program, palette],
   );
 
   const editorPanel = showEditor ? (
@@ -171,6 +175,7 @@ export function Workspace({
     />
   ) : showCode ? (
     <CodePanel
+      palette={palette}
       program={program}
       snapshot={snapshot}
       busy={busy}
@@ -181,6 +186,7 @@ export function Workspace({
 
   const machinePanel = showMachine ? (
     <MachinePanel
+      palette={palette}
       snapshot={snapshot}
       program={program}
       machineView={machineView}
@@ -199,6 +205,7 @@ export function Workspace({
 
   const sidePanel = showEvents ? (
     <EventsPanel
+      palette={palette}
       snapshot={snapshot}
       eventFilter={eventFilter}
       onEventFilterChange={onEventFilterChange}

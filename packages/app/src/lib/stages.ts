@@ -1,3 +1,11 @@
+import {
+  DEFAULT_PALETTE,
+  getPalette,
+  type PaletteId,
+  type StagePalette,
+  stagePaletteColor,
+} from './palettes';
+
 export interface InstructionHighlight {
   /** Línea 1-based del fuente original. */
   line: number;
@@ -7,28 +15,32 @@ export interface InstructionHighlight {
   color: string;
 }
 
-// Colores originales de WinMIPS64/QtMips64.
-export const STAGE_COLORS = {
-  IF: '#ffff00',
-  ID: '#00ffff',
-  EX: '#ff0000',
-  MEM: '#00ff00',
-  WB: '#ff00ff',
-  A: '#008000',
-  M: '#008080',
-  DIV: '#808000',
-} as const;
+export function stageColor(
+  stage: string,
+  palette: PaletteId | StagePalette = DEFAULT_PALETTE,
+): string {
+  return stagePaletteColor(stage, typeof palette === 'string' ? getPalette(palette) : palette);
+}
 
-export function stageColor(stage: string): string {
-  if (/^A\d*$/.test(stage)) return STAGE_COLORS.A;
-  if (/^M\d*$/.test(stage)) return STAGE_COLORS.M;
-  return STAGE_COLORS[stage as keyof typeof STAGE_COLORS] ?? '#808080';
+function relativeLuminance(color: string): number | null {
+  const match = /^#([0-9a-f]{6})$/i.exec(color);
+  if (!match) return null;
+  const value = Number.parseInt(match[1], 16);
+  const channels = [(value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff].map(
+    (channel) => channel / 255,
+  );
+  const linear = channels.map((channel) =>
+    channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
+  );
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
 }
 
 export function textOnStage(color: string): string {
-  return color === STAGE_COLORS.A || color === STAGE_COLORS.M || color === STAGE_COLORS.DIV
-    ? '#ffffff'
-    : '#000000';
+  const luminance = relativeLuminance(color);
+  if (luminance === null) return '#000000';
+  const contrastBlack = (luminance + 0.05) / 0.05;
+  const contrastWhite = 1.05 / (luminance + 0.05);
+  return contrastBlack >= contrastWhite ? '#000000' : '#ffffff';
 }
 
 export function causeLabel(cause: string): string {

@@ -2,10 +2,11 @@
 import type { SnapshotView } from '@webmips64/core/view';
 import { useI18n } from '../../hooks/useI18n';
 import { currentPipeline } from '../../lib/currentCycle';
-import { STAGE_COLORS } from '../../lib/stages';
+import type { StagePalette } from '../../lib/palettes';
 import { SvgStage } from '../SvgStage';
 
 interface PipelineViewProps {
+  palette: StagePalette;
   snapshot: SnapshotView | null;
 }
 
@@ -47,7 +48,7 @@ function unitBoxes(latency: number, y: number, h: number) {
   }));
 }
 
-export function PipelineView({ snapshot }: PipelineViewProps) {
+export function PipelineView({ palette, snapshot }: PipelineViewProps) {
   const { t } = useI18n();
   const pipe = currentPipeline(snapshot);
   const addLatency = snapshot?.config.addLatency ?? 4;
@@ -144,7 +145,7 @@ export function PipelineView({ snapshot }: PipelineViewProps) {
             h={MAIN_H}
             label="IF"
             slot={pipe?.if}
-            color={STAGE_COLORS.IF}
+            color={palette.colors.IF}
             labelSize={30}
             mnemonicSize={13}
           />
@@ -155,7 +156,7 @@ export function PipelineView({ snapshot }: PipelineViewProps) {
             h={MAIN_H}
             label="ID"
             slot={pipe?.id}
-            color={STAGE_COLORS.ID}
+            color={palette.colors.ID}
             labelSize={30}
             mnemonicSize={13}
           />
@@ -166,7 +167,7 @@ export function PipelineView({ snapshot }: PipelineViewProps) {
             h={EX_H}
             label="EX"
             slot={pipe?.ex}
-            color={STAGE_COLORS.EX}
+            color={palette.colors.EX}
             labelSize={30}
             mnemonicSize={13}
           />
@@ -177,7 +178,7 @@ export function PipelineView({ snapshot }: PipelineViewProps) {
             h={MAIN_H}
             label="MEM"
             slot={pipe?.mem}
-            color={STAGE_COLORS.MEM}
+            color={palette.colors.MEM}
             labelSize={26}
             mnemonicSize={13}
           />
@@ -188,7 +189,7 @@ export function PipelineView({ snapshot }: PipelineViewProps) {
             h={MAIN_H}
             label="WB"
             slot={pipe?.wb}
-            color={STAGE_COLORS.WB}
+            color={palette.colors.WB}
             labelSize={30}
             mnemonicSize={13}
           />
@@ -202,7 +203,7 @@ export function PipelineView({ snapshot }: PipelineViewProps) {
               h={box.h}
               label={`A${index}`}
               slot={pipe?.add?.[index]}
-              color={STAGE_COLORS.A}
+              color={palette.colors.A}
               labelSize={unitLabelSize(box.w)}
               mnemonicSize={unitMnemonicSize(box.w)}
             />
@@ -216,7 +217,7 @@ export function PipelineView({ snapshot }: PipelineViewProps) {
               h={box.h}
               label={`M${index}`}
               slot={pipe?.mul?.[index]}
-              color={STAGE_COLORS.M}
+              color={palette.colors.M}
               labelSize={unitLabelSize(box.w)}
               mnemonicSize={unitMnemonicSize(box.w)}
             />
@@ -229,7 +230,7 @@ export function PipelineView({ snapshot }: PipelineViewProps) {
             h={DIV_H}
             label="DIV"
             slot={pipe?.div}
-            color={STAGE_COLORS.DIV}
+            color={palette.colors.DIV}
             labelSize={26}
             mnemonicSize={13}
           />

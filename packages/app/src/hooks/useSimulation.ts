@@ -326,6 +326,7 @@ export function useSimulation({
           DEFAULT_SETTINGS.editorFontSize,
         ),
         language: settingsDraft.language,
+        palette: settingsDraft.palette,
       };
       const invalid = validateConfig(next.config);
       if (invalid) {

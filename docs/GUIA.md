@@ -27,10 +27,11 @@ El estado general se muestra arriba: `Listo`, `Ensamblado`, `Ejecutando`,
 `Esperando entrada`, `Finalizado` o un mensaje de error.
 
 En la barra de estado también están siempre visibles los controles de
-**forwarding** y **modo de saltos** (`Off`, `BTB` o `Delay`). Se pueden cambiar
-directamente desde ahí; cada cambio reinicia la simulación. Si ya se ejecutaron
-ciclos, la app pide confirmación antes de reiniciar. Los valores configurados
-por la metadata de un programa se reflejan automáticamente en estos controles.
+**forwarding** y **modo de saltos** (`Off`, `BTB` o `Delay Slot`). Se pueden
+cambiar directamente desde ahí; cada cambio reinicia la simulación. Si ya se
+ejecutaron ciclos, la app pide confirmación antes de reiniciar. Los valores
+configurados por la metadata de un programa se reflejan automáticamente en
+estos controles.
 
 ## Vistas principales
 
@@ -159,6 +160,7 @@ El modal de **Ajustes** permite cambiar:
 - idioma de la interfaz: español o inglés;
 - tema del sistema, claro u oscuro;
 - tamaño de fuente del editor;
+- paleta de colores de las etapas: **Clásica (WinMIPS64)**, **IBM**, **Okabe & Ito** o **Tol**; el cambio se aplica en vivo sin reiniciar la simulación;
 - nombres de registros: simbólicos (`$zero`, `$at`, …) o numéricos (`R0`, `R1`, …).
 
 Los ajustes y las vistas elegidas se guardan en el navegador. El botón
