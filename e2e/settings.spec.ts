@@ -80,22 +80,3 @@ test('muestra los registros como números y lo persiste', async ({ page }, testI
   await showRegisters(page, testInfo);
   await expect(page.locator('.reg-name').first()).toHaveText('R0');
 });
-
-test('el modo de saltos usa un selector de tres estados', async ({ page }) => {
-  await gotoApp(page);
-  await openSettings(page);
-
-  const branchMode = page
-    .locator('.settings-field')
-    .filter({ hasText: 'Modo de saltos' })
-    .locator('select');
-
-  await branchMode.selectOption('btb');
-  await expect(branchMode).toHaveValue('btb');
-
-  await branchMode.selectOption('delay-slot');
-  await expect(branchMode).toHaveValue('delay-slot');
-
-  await branchMode.selectOption('off');
-  await expect(branchMode).toHaveValue('off');
-});

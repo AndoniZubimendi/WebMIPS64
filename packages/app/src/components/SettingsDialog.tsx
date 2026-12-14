@@ -5,7 +5,6 @@ import { useEffect, useRef } from 'react';
 import { useI18n } from '../hooks/useI18n';
 import { localeFor } from '../lib/i18n';
 import { getPalette, PALETTE_IDS, type PaletteId, STAGE_KEYS } from '../lib/palettes';
-import { branchModeFromConfig, configWithBranchMode } from '../lib/programMetadata';
 import type { AppSettings, ThemeMode } from '../lib/settings';
 import { recommendedSnapshotCap } from '../lib/settings';
 import { textOnStage } from '../lib/stages';
@@ -168,48 +167,6 @@ export function SettingsDialog({
                   {t('settings.resetLayout')}
                 </button>
               </div>
-            </div>
-          </section>
-
-          <section className="settings-section border-b border-line py-3.5 last:border-b-0">
-            <h3 className="settings-section-title mx-0 mb-1 mt-0 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted">
-              {t('settings.architecture')}
-            </h3>
-            <div className="flex flex-col">
-              <label className="settings-toggle flex cursor-pointer items-center justify-between gap-5 py-2.5 max-[560px]:items-start">
-                <span className={SETTINGS_TEXT_CLASS}>
-                  <strong className={SETTINGS_LABEL_CLASS}>{t('settings.forwarding')}</strong>
-                  <small className={SETTINGS_HINT_CLASS}>{t('settings.forwardingHint')}</small>
-                </span>
-                <input
-                  type="checkbox"
-                  className="size-[20px] flex-none accent-brand-text"
-                  checked={settings.config.forwarding}
-                  onChange={(event) => onChangeConfig({ forwarding: event.target.checked })}
-                />
-              </label>
-              <label className={SETTINGS_ROW_CLASS}>
-                <span className={SETTINGS_TEXT_CLASS}>
-                  <span className={SETTINGS_LABEL_CLASS}>{t('settings.branchMode')}</span>
-                  <small className={SETTINGS_HINT_CLASS}>{t('settings.branchModeHint')}</small>
-                </span>
-                <select
-                  className={SETTINGS_CONTROL_CLASS}
-                  value={branchModeFromConfig(settings.config)}
-                  onChange={(event) =>
-                    onChangeConfig(
-                      configWithBranchMode(
-                        settings.config,
-                        event.target.value as 'off' | 'btb' | 'delay-slot',
-                      ),
-                    )
-                  }
-                >
-                  <option value="off">{t('settings.branchModeOff')}</option>
-                  <option value="btb">{t('settings.btb')}</option>
-                  <option value="delay-slot">{t('settings.delaySlot')}</option>
-                </select>
-              </label>
             </div>
           </section>
 

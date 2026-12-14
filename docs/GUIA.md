@@ -26,6 +26,13 @@ versión local de desarrollo.
 El estado general se muestra arriba: `Listo`, `Ensamblado`, `Ejecutando`,
 `Esperando entrada`, `Finalizado` o un mensaje de error.
 
+En la barra de estado también están siempre visibles los controles de
+**forwarding** y **modo de saltos** (`Off`, `BTB` o `Delay Slot`). Se pueden
+cambiar directamente desde ahí; cada cambio reinicia la simulación. Si ya se
+ejecutaron ciclos, la app pide confirmación antes de reiniciar. Los valores
+configurados por la metadata de un programa se reflejan automáticamente en
+estos controles.
+
 ## Vistas principales
 
 En el celular se navega con la barra inferior; en escritorio hay una barra de
@@ -146,7 +153,6 @@ ignoran mientras el foco está en un campo de texto.
 
 El modal de **Ajustes** permite cambiar:
 
-- forwarding, delay slot y BTB (delay slot y BTB son excluyentes);
 - latencias de ADD, MUL y DIV;
 - tamaño de memoria de código y datos;
 - ciclos por «+N»;
