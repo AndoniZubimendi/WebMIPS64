@@ -1,5 +1,6 @@
 import type { Config } from '@webmips64/core';
 import { useI18n } from '../hooks/useI18n';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import {
   type BranchMode,
   branchModeFromConfig,
@@ -14,6 +15,7 @@ interface OptimizationControlsProps {
 
 export function OptimizationControls({ config, disabled, onChange }: OptimizationControlsProps) {
   const { t } = useI18n();
+  const desktop = useMediaQuery('(min-width: 900px)');
   const forwardingState = config.forwarding ? t('config.on') : t('config.off');
   const branchMode = branchModeFromConfig(config);
 
@@ -52,7 +54,9 @@ export function OptimizationControls({ config, disabled, onChange }: Optimizatio
         >
           <option value="off">{t('config.branchOff')}</option>
           <option value="btb">{t('settings.btb')}</option>
-          <option value="delay-slot">{t('config.delaySlotShort')}</option>
+          <option value="delay-slot">
+            {t(desktop ? 'config.delaySlotFull' : 'config.delaySlotShort')}
+          </option>
         </select>
       </label>
     </fieldset>

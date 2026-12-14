@@ -9,12 +9,17 @@ function branchModeSelect(page: import('@playwright/test').Page) {
   return page.getByRole('combobox', { name: 'Modo de saltos' });
 }
 
-test('configura forwarding y saltos desde la barra principal y persiste', async ({ page }) => {
+test('configura forwarding y saltos desde la barra principal y persiste', async ({
+  page,
+}, testInfo) => {
   await gotoApp(page);
 
   await expect(page.locator('.metadata-chip')).toHaveCount(0);
   await expect(forwardingButton(page)).toHaveAttribute('aria-pressed', 'true');
   await expect(branchModeSelect(page)).toHaveValue('off');
+  await expect(branchModeSelect(page).locator('option[value="delay-slot"]')).toHaveText(
+    testInfo.project.name === 'mobile' ? 'Delay' : 'Delay Slot',
+  );
 
   await forwardingButton(page).click();
   await expect(forwardingButton(page)).toHaveAttribute('aria-pressed', 'false');

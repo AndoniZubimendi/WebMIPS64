@@ -89,6 +89,7 @@ const es = {
   'config.off': 'OFF',
   'config.branch': 'Saltos',
   'config.branchOff': 'Off',
+  'config.delaySlotFull': 'Delay Slot',
   'config.delaySlotShort': 'Delay',
   'config.confirmTitle': 'Reiniciar simulación',
   'config.confirmBody':
@@ -412,6 +413,7 @@ const en = {
   'config.off': 'OFF',
   'config.branch': 'Branch',
   'config.branchOff': 'Off',
+  'config.delaySlotFull': 'Delay Slot',
   'config.delaySlotShort': 'Delay',
   'config.confirmTitle': 'Restart simulation',
   'config.confirmBody':
