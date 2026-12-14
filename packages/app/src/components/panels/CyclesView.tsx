@@ -3,15 +3,17 @@ import type { SnapshotView } from '@webmips64/core/view';
 import { useEffect, useRef } from 'react';
 import { useI18n } from '../../hooks/useI18n';
 import { cycleCellCause, cycleCellLabel } from '../../lib/cycles';
+import type { StagePalette } from '../../lib/palettes';
 import { stageColor, textOnStage } from '../../lib/stages';
 import { CYCLE_CELL, type LayoutMode } from '../../lib/ui';
 
 interface CyclesViewProps {
+  palette: StagePalette;
   snapshot: SnapshotView | null;
   layout: LayoutMode;
 }
 
-export function CyclesView({ snapshot, layout }: CyclesViewProps) {
+export function CyclesView({ palette, snapshot, layout }: CyclesViewProps) {
   const { t } = useI18n();
   const cyclesRef = useRef<HTMLElement>(null);
   // El historial puede incluir la entrada de la próxima instrucción antes de
@@ -112,7 +114,7 @@ export function CyclesView({ snapshot, layout }: CyclesViewProps) {
                 >
                   {entry.cells.map((cell, cellIndex) => {
                     if (!cell.stage) return null;
-                    const color = stageColor(cell.stage);
+                    const color = stageColor(cell.stage, palette);
                     const cause = cycleCellCause(entry, cellIndex);
                     return (
                       <span

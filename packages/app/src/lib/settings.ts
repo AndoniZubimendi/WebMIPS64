@@ -1,6 +1,7 @@
 import type { Config } from '@webmips64/core';
 import { DEFAULT_CONFIG, sanitizeConfig } from '@webmips64/core';
 import { isLanguage, type Language } from './i18n';
+import { DEFAULT_PALETTE, isPaletteId, type PaletteId } from './palettes';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
@@ -11,6 +12,7 @@ export interface AppSettings {
   theme: ThemeMode;
   editorFontSize: number;
   language: Language;
+  palette: PaletteId;
 }
 
 export const SETTINGS_STORAGE_KEY = 'webmips.settings.v1';
@@ -22,6 +24,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'system',
   editorFontSize: 14,
   language: 'es',
+  palette: DEFAULT_PALETTE,
 };
 
 export function recommendedSnapshotCap(): number {
@@ -63,6 +66,7 @@ export function readSettings(): AppSettings {
       theme,
       editorFontSize: integerIn(parsed.editorFontSize, 11, 24, defaults.editorFontSize),
       language: isLanguage(parsed.language) ? parsed.language : defaults.language,
+      palette: isPaletteId(parsed.palette) ? parsed.palette : defaults.palette,
     };
   } catch {
     return defaults;

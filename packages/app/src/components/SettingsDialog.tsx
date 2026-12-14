@@ -4,10 +4,19 @@ import type { Dispatch, SetStateAction } from 'react';
 import { useEffect, useRef } from 'react';
 import { useI18n } from '../hooks/useI18n';
 import { localeFor } from '../lib/i18n';
+import { getPalette, PALETTE_IDS, type PaletteId, STAGE_KEYS } from '../lib/palettes';
 import { branchModeFromConfig, configWithBranchMode } from '../lib/programMetadata';
 import type { AppSettings, ThemeMode } from '../lib/settings';
 import { recommendedSnapshotCap } from '../lib/settings';
+import { textOnStage } from '../lib/stages';
 import type { UsageMode } from '../lib/ui';
+
+const PALETTE_LABEL_KEYS = {
+  classic: 'palette.classic',
+  ibm: 'palette.ibm',
+  'okabe-ito': 'palette.okabeIto',
+  tol: 'palette.tol',
+} as const;
 
 interface SettingsDialogProps {
   settings: AppSettings;
@@ -18,6 +27,7 @@ interface SettingsDialogProps {
   onChangeConfig: (patch: Partial<Config>) => void;
   onChangeSettings: Dispatch<SetStateAction<AppSettings>>;
   onChangeMode: (mode: UsageMode) => void;
+  onChangePalette: (palette: PaletteId) => void;
   onResetModeLayout: () => void;
   onReset: () => void;
   onApply: () => void;
@@ -33,12 +43,14 @@ export function SettingsDialog({
   onChangeConfig,
   onChangeSettings,
   onChangeMode,
+  onChangePalette,
   onResetModeLayout,
   onReset,
   onApply,
   onClose,
 }: SettingsDialogProps) {
   const { language, t } = useI18n();
+  const selectedPalette = getPalette(settings.palette);
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -383,6 +395,36 @@ export function SettingsDialog({
                   }}
                 />
               </label>
+              <label className="settings-field flex flex-col gap-[5px] text-[11px] text-ink-muted">
+                <span>{t('settings.palette')}</span>
+                <select
+                  className="min-h-9 rounded-lg border border-line bg-canvas px-[9px] py-1.5 text-[13px] text-ink"
+                  aria-label={t('settings.palette')}
+                  value={settings.palette}
+                  onChange={(event) => onChangePalette(event.target.value as PaletteId)}
+                >
+                  {PALETTE_IDS.map((id) => (
+                    <option key={id} value={id}>
+                      {t(PALETTE_LABEL_KEYS[id])}
+                    </option>
+                  ))}
+                </select>
+                <small className="text-[11px] text-ink-muted">{t('settings.paletteHint')}</small>
+              </label>
+            </div>
+            <div className="palette-preview mt-2 flex flex-wrap gap-1" aria-hidden="true">
+              {STAGE_KEYS.map((key) => {
+                const color = selectedPalette.colors[key];
+                return (
+                  <span
+                    key={key}
+                    className="rounded-[4px] px-1.5 py-0.5 text-[10px] font-bold"
+                    style={{ backgroundColor: color, color: textOnStage(color) }}
+                  >
+                    {key}
+                  </span>
+                );
+              })}
             </div>
             <label className="settings-toggle flex cursor-pointer items-center justify-between gap-4 py-[7px]">
               <span className="flex flex-col gap-0.5">

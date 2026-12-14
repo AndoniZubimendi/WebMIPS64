@@ -1,6 +1,7 @@
 import type { Config } from '@webmips64/core';
 import { useCallback, useEffect, useState } from 'react';
 import { translate } from '../lib/i18n';
+import type { PaletteId } from '../lib/palettes';
 import {
   type AppSettings,
   defaultSettings,
@@ -51,6 +52,13 @@ export function useSettings() {
     setSettingsError(null);
   }, []);
 
+  const setPalette = useCallback((palette: PaletteId) => {
+    setSettings((previous) => (previous.palette === palette ? previous : { ...previous, palette }));
+    setSettingsDraft((previous) =>
+      previous.palette === palette ? previous : { ...previous, palette },
+    );
+  }, []);
+
   return {
     settings,
     setSettings,
@@ -63,5 +71,6 @@ export function useSettings() {
     openSettings,
     updateDraftConfig,
     resetSettingsDraft,
+    setPalette,
   };
 }

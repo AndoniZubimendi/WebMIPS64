@@ -2,6 +2,7 @@
 import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { useI18n } from '../../hooks/useI18n';
 import { currentPc } from '../../lib/currentCycle';
+import type { StagePalette } from '../../lib/palettes';
 import { PANEL_CLASS } from '../../lib/panelStyles';
 import { type LayoutMode, type MachineView, pcHex, type RegisterTab } from '../../lib/ui';
 import { Stat } from '../Stat';
@@ -40,6 +41,7 @@ function tabClass(active: boolean, compact = false): string {
 }
 
 interface MachinePanelProps {
+  palette: StagePalette;
   snapshot: SnapshotView | null;
   program: ProgramView | null;
   machineView: MachineView;
@@ -56,6 +58,7 @@ interface MachinePanelProps {
 }
 
 export function MachinePanel({
+  palette,
   snapshot,
   program,
   machineView,
@@ -127,9 +130,11 @@ export function MachinePanel({
           aria-label={t('machine.contentAria')}
           tabIndex={0}
         >
-          {effectiveView === 'cycles' && <CyclesView snapshot={snapshot} layout={layout} />}
+          {effectiveView === 'cycles' && (
+            <CyclesView palette={palette} snapshot={snapshot} layout={layout} />
+          )}
 
-          {effectiveView === 'pipeline' && <PipelineView snapshot={snapshot} />}
+          {effectiveView === 'pipeline' && <PipelineView palette={palette} snapshot={snapshot} />}
 
           {effectiveView === 'regs' && (
             <RegistersView

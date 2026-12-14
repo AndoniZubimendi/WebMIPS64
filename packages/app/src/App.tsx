@@ -16,6 +16,7 @@ import { useSimulation } from './hooks/useSimulation';
 import { useUiPreferences } from './hooks/useUiPreferences';
 import { findExample } from './lib/examples';
 import { translator } from './lib/i18n';
+import { DEFAULT_PALETTE, getPalette } from './lib/palettes';
 import {
   buildShareUrl,
   decodeProgramFromHash,
@@ -65,6 +66,7 @@ export function App() {
     openSettings,
     updateDraftConfig,
     resetSettingsDraft,
+    setPalette,
   } = useSettings();
 
   const [initialProgram] = useState(readInitialProgram);
@@ -80,6 +82,7 @@ export function App() {
   const layout: LayoutMode = wide ? 'wide' : desktop ? 'tablet' : 'mobile';
   const fullscreen = useFullscreen();
   const t = useMemo(() => translator(settings.language), [settings.language]);
+  const palette = useMemo(() => getPalette(settings.palette), [settings.palette]);
 
   // El editor, la vista de código, Ciclos y Pipeline necesitan el historial
   // aunque la pestaña activa de la máquina no sea Ciclos.
@@ -342,6 +345,7 @@ export function App() {
           desktop={desktop}
           layout={layout}
           mode={mode}
+          palette={palette}
           layoutRevision={layoutRevision}
           tab={tab}
           leftView={leftView}
@@ -419,8 +423,12 @@ export function App() {
             onChangeConfig={updateDraftConfig}
             onChangeSettings={setSettingsDraft}
             onChangeMode={setMode}
+            onChangePalette={setPalette}
             onResetModeLayout={resetModeLayout}
-            onReset={resetSettingsDraft}
+            onReset={() => {
+              resetSettingsDraft();
+              setPalette(DEFAULT_PALETTE);
+            }}
             onApply={() => void applySettings()}
             onClose={closeSettings}
           />

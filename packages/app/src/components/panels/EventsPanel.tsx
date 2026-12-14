@@ -2,6 +2,7 @@ import type { SnapshotView } from '@webmips64/core/view';
 import { useEffect, useRef } from 'react';
 import { useI18n } from '../../hooks/useI18n';
 import { eventLabel, isErrorEvent, isStallEvent } from '../../lib/events';
+import type { StagePalette } from '../../lib/palettes';
 import { PANEL_CLASS, PANEL_HEAD_CLASS, PANEL_TITLE_CLASS } from '../../lib/panelStyles';
 import { stageColor, textOnStage } from '../../lib/stages';
 import type { EventFilter } from '../../lib/ui';
@@ -13,6 +14,7 @@ const EVENT_FILTERS = [
 ] as const;
 
 interface EventsPanelProps {
+  palette: StagePalette;
   snapshot: SnapshotView | null;
   eventFilter: EventFilter;
   onEventFilterChange: (filter: EventFilter) => void;
@@ -20,6 +22,7 @@ interface EventsPanelProps {
 }
 
 export function EventsPanel({
+  palette,
   snapshot,
   eventFilter,
   onEventFilterChange,
@@ -76,7 +79,7 @@ export function EventsPanel({
             <span>{t('events.register')}</span>
           </div>
           {visibleEvents.map((event, index) => {
-            const color = event.stage ? stageColor(event.stage) : undefined;
+            const color = event.stage ? stageColor(event.stage, palette) : undefined;
             return (
               <button
                 type="button"
