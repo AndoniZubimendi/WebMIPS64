@@ -1,5 +1,7 @@
+import type { Config } from '@webmips64/core';
 import { type ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppHeader } from './components/AppHeader';
+import { ConfirmDialog } from './components/ConfirmDialog';
 import { MobileNav } from './components/MobileNav';
 import { PwaUpdatePrompt } from './components/PwaUpdatePrompt';
 import { SettingsDialog } from './components/SettingsDialog';
@@ -72,6 +74,7 @@ export function App() {
   const [fileName, setFileName] = useState<string | null>(initialProgram.name);
   const [qrUrl, setQrUrl] = useState<string | null>(null);
   const [qrWarnings, setQrWarnings] = useState<string[]>([]);
+  const [pendingConfig, setPendingConfig] = useState<Config | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const lastTerminalRef = useRef('');
 
@@ -132,7 +135,6 @@ export function App() {
     busy,
     running,
     status,
-    programMetadata,
     setStatus,
     loadProgram,
     loadExample,
@@ -142,6 +144,7 @@ export function App() {
     stop,
     reset,
     applySettings,
+    applyConfig,
     toggleBreakpoint,
     stepBack,
     stepForward,
@@ -167,7 +170,7 @@ export function App() {
   }, []);
 
   useKeyboardShortcuts({
-    enabled: !settingsOpen,
+    enabled: !settingsOpen && pendingConfig === null,
     running,
     onStep: stepOnce,
     onStepMulti: stepMulti,
@@ -272,6 +275,32 @@ export function App() {
     );
   }, [fileName, running, settings.language, source, setStatus, t]);
 
+  const requestConfigChange = useCallback(
+    (config: Config) => {
+      if (
+        config.forwarding === settings.config.forwarding &&
+        config.delaySlot === settings.config.delaySlot &&
+        config.btb === settings.config.btb
+      ) {
+        return;
+      }
+      if ((snapshot?.cycles ?? 0) > 0) {
+        setPendingConfig(config);
+        return;
+      }
+      void applyConfig(config);
+    },
+    [applyConfig, settings.config, snapshot?.cycles],
+  );
+
+  const confirmConfigChange = useCallback(() => {
+    const config = pendingConfig;
+    setPendingConfig(null);
+    if (config) void applyConfig(config);
+  }, [applyConfig, pendingConfig]);
+
+  const cancelConfigChange = useCallback(() => setPendingConfig(null), []);
+
   const showQr = useCallback(() => {
     const url = buildShareUrl(source, window.location.href);
     window.history.replaceState(null, '', url);
@@ -319,11 +348,12 @@ export function App() {
         <StatusBar
           snapshot={snapshot}
           status={status}
-          metadata={programMetadata}
+          config={snapshot?.config ?? settings.config}
+          disabled={disabled || running}
           fullscreenAvailable={fullscreen.supported}
           fullscreenActive={fullscreen.active}
+          onChangeConfig={requestConfigChange}
           onFocusTerminal={focusTerminal}
-          onOpenSettings={openSettings}
           onToggleFullscreen={() => void fullscreen.toggle()}
         />
 
@@ -423,6 +453,17 @@ export function App() {
             onReset={resetSettingsDraft}
             onApply={() => void applySettings()}
             onClose={closeSettings}
+          />
+        )}
+
+        {pendingConfig && (
+          <ConfirmDialog
+            title={t('config.confirmTitle')}
+            body={t('config.confirmBody')}
+            confirmLabel={t('config.confirmApply')}
+            cancelLabel={t('config.confirmCancel')}
+            onConfirm={confirmConfigChange}
+            onCancel={cancelConfigChange}
           />
         )}
 

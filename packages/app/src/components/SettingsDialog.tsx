@@ -4,7 +4,6 @@ import type { Dispatch, SetStateAction } from 'react';
 import { useEffect, useRef } from 'react';
 import { useI18n } from '../hooks/useI18n';
 import { localeFor } from '../lib/i18n';
-import { branchModeFromConfig, configWithBranchMode } from '../lib/programMetadata';
 import type { AppSettings, ThemeMode } from '../lib/settings';
 import { recommendedSnapshotCap } from '../lib/settings';
 import type { UsageMode } from '../lib/ui';
@@ -145,44 +144,6 @@ export function SettingsDialog({
               </div>
             </div>
             <p className="hint">{t('settings.modeHint')}</p>
-          </section>
-
-          <section className="settings-section border-b border-line py-2.5 pb-3 last:border-b-0">
-            <h3 className="mx-0 mb-2 mt-1 text-[11px] uppercase tracking-[0.08em] text-ink-muted">
-              {t('settings.architecture')}
-            </h3>
-            <label className="settings-toggle flex cursor-pointer items-center justify-between gap-4 py-[7px]">
-              <span className="flex flex-col gap-0.5">
-                <strong>{t('settings.forwarding')}</strong>
-                <small className="text-[11px] text-ink-muted">{t('settings.forwardingHint')}</small>
-              </span>
-              <input
-                type="checkbox"
-                className="size-[18px] flex-none accent-brand-text"
-                checked={settings.config.forwarding}
-                onChange={(event) => onChangeConfig({ forwarding: event.target.checked })}
-              />
-            </label>
-            <label className="settings-field flex flex-col gap-[5px] text-[11px] text-ink-muted">
-              <span>{t('settings.branchMode')}</span>
-              <select
-                className="min-h-9 rounded-lg border border-line bg-canvas px-[9px] py-1.5 text-[13px] text-ink"
-                value={branchModeFromConfig(settings.config)}
-                onChange={(event) =>
-                  onChangeConfig(
-                    configWithBranchMode(
-                      settings.config,
-                      event.target.value as 'off' | 'btb' | 'delay-slot',
-                    ),
-                  )
-                }
-              >
-                <option value="off">{t('settings.branchModeOff')}</option>
-                <option value="btb">{t('settings.btb')}</option>
-                <option value="delay-slot">{t('settings.delaySlot')}</option>
-              </select>
-              <small className="text-[11px] text-ink-muted">{t('settings.branchModeHint')}</small>
-            </label>
           </section>
 
           <section className="settings-section border-b border-line py-2.5 pb-3 last:border-b-0">

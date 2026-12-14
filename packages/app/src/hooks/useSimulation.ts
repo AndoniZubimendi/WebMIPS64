@@ -1,16 +1,11 @@
-import type { AsmError } from '@webmips64/core';
+import type { AsmError, Config } from '@webmips64/core';
 import { validateConfig } from '@webmips64/core';
 import type { EngineClient } from '@webmips64/core/client';
 import type { ProgramView, SnapshotView } from '@webmips64/core/view';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ExampleItem } from '../lib/examples';
 import { type TFunction, translate } from '../lib/i18n';
-import type { ProgramMetadata } from '../lib/programMetadata';
-import {
-  applyProgramMetadata,
-  hasConfigMetadata,
-  parseProgramMetadata,
-} from '../lib/programMetadata';
+import { applyProgramMetadata, parseProgramMetadata } from '../lib/programMetadata';
 import {
   type AppSettings,
   DEFAULT_SETTINGS,
@@ -64,7 +59,6 @@ export function useSimulation({
   const [busy, setBusy] = useState(false);
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState(() => t('app.starting'));
-  const [programMetadata, setProgramMetadata] = useState<ProgramMetadata | null>(null);
 
   const clientRef = useRef<EngineClient | null>(null);
   const stopRef = useRef(false);
@@ -112,9 +106,6 @@ export function useSimulation({
         const next = await client.call('snapshot', snapshotOptions(false));
         if (!active) return;
         assembledSourceRef.current = bootSourceRef.current;
-        setProgramMetadata(
-          hasConfigMetadata(parsedMetadata.metadata) ? parsedMetadata.metadata : null,
-        );
         setProgram(nextProgram);
         setSnapshot(next);
         if (applied.changed) {
@@ -155,12 +146,8 @@ export function useSimulation({
       setStatus(t('app.loading'));
       try {
         let metadataApplied = false;
-        let loadedMetadata: ProgramMetadata | null = null;
-        let updateMetadata = false;
         if (applyMetadata) {
           const parsed = parseProgramMetadata(text);
-          updateMetadata = true;
-          loadedMetadata = hasConfigMetadata(parsed.metadata) ? parsed.metadata : null;
           const applied = applyProgramMetadata(settings.config, parsed.metadata);
           if (applied.changed) {
             const configured = await client.call('setConfig', applied.config);
@@ -178,7 +165,6 @@ export function useSimulation({
           return false;
         }
         assembledSourceRef.current = text;
-        if (updateMetadata) setProgramMetadata(loadedMetadata);
         setProgram(await client.call('program'));
         await refreshForView();
         setStatus(metadataApplied ? `${label} · ${t('app.metadataApplied')}` : label);
@@ -387,6 +373,45 @@ export function useSimulation({
     t,
   ]);
 
+  const applyConfig = useCallback(
+    async (config: Config) => {
+      const client = clientRef.current;
+      if (!client || busy || running) return;
+      const invalid = validateConfig(config);
+      if (invalid) {
+        setStatus(translate(settings.language, 'app.invalidConfig'));
+        return;
+      }
+      setBusy(true);
+      setStatus(t('app.applyingSettings'));
+      try {
+        const configured = await client.call('setConfig', { ...config });
+        if (!configured.ok) {
+          setStatus(configured.error ?? translate(settings.language, 'app.invalidConfig'));
+          return;
+        }
+        const loaded = await client.call('load', source);
+        if (!loaded.ok) {
+          setErrors(loaded.errors);
+          setStatus(translate(settings.language, 'app.assemblyError'));
+        } else {
+          setErrors(null);
+          assembledSourceRef.current = source;
+          setProgram(await client.call('program'));
+          const snap = await client.call('snapshot', snapshotOptions(includeData, includeHistory));
+          setSnapshot(snap);
+          setStatus(t('app.configApplied'));
+        }
+        onSettingsApplied({ ...settings, config: { ...config } });
+      } catch (error) {
+        setStatus(errorText(error));
+      } finally {
+        setBusy(false);
+      }
+    },
+    [busy, includeData, includeHistory, onSettingsApplied, running, settings, source, t],
+  );
+
   const toggleBreakpoint = useCallback(
     async (address: number) => {
       const client = clientRef.current;
@@ -502,7 +527,6 @@ export function useSimulation({
     busy,
     running,
     status,
-    programMetadata,
     setStatus,
     loadProgram,
     loadExample,
@@ -512,6 +536,7 @@ export function useSimulation({
     stop,
     reset,
     applySettings,
+    applyConfig,
     toggleBreakpoint,
     stepBack,
     stepForward,
