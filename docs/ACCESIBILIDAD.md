@@ -10,6 +10,12 @@ el procedimiento reproducible para que la revisión no dependa de memoria.
 
 - **2026-12-04:** revisión manual en **Linux con Orca** y en **Android**. Los
   flujos principales y los paneles probados funcionaron como se esperaba.
+- **Paleta de etapas configurable:** además de la paleta clásica de WinMIPS64,
+  Ajustes ofrece las paletas IBM, Okabe & Ito y Tol. El texto de las celdas se
+  elige automáticamente por contraste (blanco o negro) y las pruebas unitarias
+  verifican un contraste mínimo de 4.5:1 para todas las etapas de cada paleta.
+  Las etiquetas de etapa siguen presentes, por lo que el color no es la única
+  señal.
 - No se cubrió **Windows/macOS** por falta de acceso a esos sistemas; NVDA y
   VoiceOver quedan pendientes si se consigue el entorno.
 - Las pruebas automatizadas con axe sí corren en CI para desktop y mobile.

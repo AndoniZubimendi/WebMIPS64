@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { defaultSettings, recommendedSnapshotCap } from './settings';
+import { defaultSettings, readSettings, recommendedSnapshotCap } from './settings';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -26,5 +26,19 @@ describe('perfil de snapshots', () => {
   it('usa el valor recomendado en los ajustes por defecto', () => {
     vi.stubGlobal('navigator', { deviceMemory: 2, hardwareConcurrency: 8 });
     expect(defaultSettings().snapshotCap).toBe(2_000);
+    expect(defaultSettings().palette).toBe('classic');
+  });
+
+  it('lee la paleta guardada y descarta valores inválidos', () => {
+    const read = (palette: unknown) => {
+      vi.stubGlobal('window', {
+        localStorage: {
+          getItem: () => JSON.stringify({ palette }),
+        },
+      });
+      return readSettings().palette;
+    };
+    expect(read('tol')).toBe('tol');
+    expect(read('desconocida')).toBe('classic');
   });
 });

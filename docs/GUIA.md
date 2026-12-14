@@ -154,6 +154,7 @@ El modal de **Ajustes** permite cambiar:
 - idioma de la interfaz: español o inglés;
 - tema del sistema, claro u oscuro;
 - tamaño de fuente del editor;
+- paleta de colores de las etapas: **Clásica (WinMIPS64)**, **IBM**, **Okabe & Ito** o **Tol**; el cambio se aplica en vivo sin reiniciar la simulación;
 - nombres de registros: simbólicos (`$zero`, `$at`, …) o numéricos (`R0`, `R1`, …).
 
 Los ajustes y las vistas elegidas se guardan en el navegador. El botón
