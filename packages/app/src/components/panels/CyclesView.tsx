@@ -103,7 +103,11 @@ export function CyclesView({ palette, snapshot, layout }: CyclesViewProps) {
                 <div className="cycles-label sticky left-0 z-[4] flex w-24 min-w-0 flex-[0_0_96px] flex-col justify-center overflow-hidden border-r border-line bg-surface px-1.5">
                   <span
                     className="font-mono overflow-hidden text-[10px] leading-[1.1] text-ellipsis whitespace-nowrap"
-                    title={entry.mnemonic}
+                    title={
+                      entry.mnemonic
+                        ? `${entry.mnemonic} @ 0x${entry.addr.toString(16)}`
+                        : `0x${entry.addr.toString(16)}`
+                    }
                   >
                     {entry.mnemonic || `0x${entry.addr.toString(16)}`}
                   </span>

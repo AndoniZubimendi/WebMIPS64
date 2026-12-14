@@ -451,9 +451,14 @@ export function getSnapshotView(s: Sim): SnapshotView {
     const st = h.start(i);
     const addr = h.ir(i);
     const idx = Math.floor(addr / 4);
+    let mnemonic = idx < s.assembly.length ? s.assembly[idx] : '';
+    if (mnemonic === '' && addr + 3 < cpu.code.length) {
+      const word = pack32(cpu.code, addr);
+      mnemonic = word === 0 ? 'nop' : `0x${word.toString(16).padStart(8, '0')}`;
+    }
     const e: HistEntryView = {
       addr,
-      mnemonic: idx < s.assembly.length ? s.assembly[idx] : '',
+      mnemonic,
       startCycle: st,
       cells: [],
     };

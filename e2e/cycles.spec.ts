@@ -96,6 +96,51 @@ test('el ciclo del evento coincide con el ciclo visible del atasco', async ({ pa
   ).toHaveText('RAW');
 });
 
+test('muestra nop para un fetch fuera del código en lugar de la dirección', async ({
+  page,
+}, testInfo) => {
+  await gotoApp(page);
+  const source = `.data
+
+.code
+daddi $sp, $sp, 0x400
+daddi $a0, $0, 1
+jal rec
+halt
+
+rec: bnez $a0, cr
+     daddi $v0, $0, 1
+     jr $ra
+
+cr: daddi $sp, $sp, -16
+     sd $ra, 0($sp)
+     sd $s0, 8($sp)
+     daddi $s0, $a0, 0
+     daddi $a0, $a0, -1
+     jal rec
+     dadd $v0, $s0, $v0
+     ld $ra, 0($sp)
+     ld $s0, 8($sp)
+     daddi $sp, $sp, 16
+     jr $ra
+`;
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'recursion-nop.s',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(source),
+  });
+  await expect(page.locator('.file-name')).toContainText('recursion-nop.s');
+
+  await runAndWaitForHalt(page);
+  await showMachine(page, testInfo);
+  await page.getByRole('tab', { name: 'Ciclos', exact: true }).click();
+
+  const label = page.locator('.cycles-label > span').filter({ hasText: /^nop$/ });
+  await expect(label).toHaveCount(1);
+  await expect(label).toHaveAttribute('title', 'nop @ 0x48');
+  await expect(page.locator('.cycles-label > span').filter({ hasText: '0x48' })).toHaveCount(0);
+});
+
 test('no muestra instrucciones que todavía no entraron al cauce', async ({ page }, testInfo) => {
   await gotoApp(page);
   await page.locator('input[type=file]').setInputFiles({
